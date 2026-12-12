@@ -30,26 +30,20 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
-// Show dates in Korea regardless of the machine running the build.
-const koreanDay = new Intl.DateTimeFormat("en-CA", {
-  timeZone: "Asia/Seoul",
-  year: "numeric",
-  month: "2-digit",
-  day: "2-digit",
-});
-
-function datePartsKR(date) {
-  return Object.fromEntries(koreanDay.formatToParts(date).map(({ type, value }) => [type, value]));
+/** Format date as "2026년 02월 18일" */
+function formatDateKR(date) {
+  return `${date.getFullYear()}년 ${pad2(date.getMonth() + 1)}월 ${pad2(date.getDate())}일`;
 }
 
-function dateLabelKR(date) {
-  const { year, month, day } = datePartsKR(date);
-  return `${year}년 ${month}월 ${day}일`;
-}
-
-function dateISODateKR(date) {
-  const { year, month, day } = datePartsKR(date);
-  return `${year}-${month}-${day}`;
+/** Format date as ISO 8601 with +09:00 offset */
+function dateToXmlSchema(date) {
+  const y = date.getFullYear();
+  const mo = pad2(date.getMonth() + 1);
+  const d = pad2(date.getDate());
+  const h = pad2(date.getHours());
+  const mi = pad2(date.getMinutes());
+  const s = pad2(date.getSeconds());
+  return `${y}-${mo}-${d}T${h}:${mi}:${s}+09:00`;
 }
 
 /** Read a source file relative to ROOT */
@@ -225,7 +219,7 @@ function scanPosts() {
         }
 
         const updated = data.updated ? new Date(data.updated) : null;
-        if (updated && (Number.isNaN(updated.getTime()) || dateISODateKR(updated) < dateISODateKR(date))) {
+        if (updated && (Number.isNaN(updated.getTime()) || updated < date)) {
           throw new Error(`Invalid updated date in ${relative(ROOT, full)}`);
         }
 
@@ -240,8 +234,7 @@ function scanPosts() {
         // slug = filename without date prefix
         const slug = basename(entry, ".md").replace(/^\d{4}-\d{2}-\d{2}-/, "");
         const catPath = categories.join("/");
-        // Retain the existing GitHub Pages URL dates, generated in UTC.
-        const datePath = `${date.getUTCFullYear()}/${pad2(date.getUTCMonth() + 1)}/${pad2(date.getUTCDate())}`;
+        const datePath = `${date.getFullYear()}/${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}`;
         const url = catPath
           ? `/${catPath}/${datePath}/${slug}.html`
           : `/${datePath}/${slug}.html`;
@@ -318,8 +311,10 @@ function renderPostPage(post, prevPost, nextPost) {
   <h1 class="post-title">${post.title}</h1>
 
   <div class="post-meta">
-    <time datetime="${dateISODateKR(post.date)}">${dateLabelKR(post.date)}</time>
-    ${post.updated ? `<span>Updated <time datetime="${dateISODateKR(post.updated)}">${dateLabelKR(post.updated)}</time></span>` : ""}
+    <time datetime="${dateToXmlSchema(post.date)}">
+      ${formatDateKR(post.date)}
+    </time>${post.updated ? `
+    <span>Updated <time datetime="${post.updated.toISOString().slice(0, 10)}">${post.updated.toISOString().slice(0, 10)}</time></span>` : ""}
     ${categoriesHtml ? `\n        ${categoriesHtml}` : ""}
   </div>
 
@@ -359,7 +354,9 @@ function renderPostGroups(posts, emptyMessage) {
 
   // Group posts by first category
   const groups = new Map();
-  for (const p of posts) {
+  const activityDate = (post) => post.updated || post.date;
+  const sortedPosts = [...posts].sort((a, b) => activityDate(b) - activityDate(a));
+  for (const p of sortedPosts) {
     const topic = p.categories[0] || "기타";
     if (!groups.has(topic)) groups.set(topic, []);
     groups.get(topic).push(p);
@@ -372,8 +369,11 @@ function renderPostGroups(posts, emptyMessage) {
     // Sub-group by month (YYYY년 MM월)
     const monthGroups = new Map();
     for (const p of topicPosts) {
-      const { year, month } = datePartsKR(p.date);
-      const monthKey = `${year}년 ${month}월`;
+      // Updated metadata is a calendar date (YYYY-MM-DD), parsed at UTC midnight.
+      const updatedMonth = p.updated?.toISOString().slice(0, 7);
+      const monthKey = updatedMonth
+        ? `${updatedMonth.slice(0, 4)}년 ${updatedMonth.slice(5)}월`
+        : `${p.date.getFullYear()}년 ${pad2(p.date.getMonth() + 1)}월`;
       if (!monthGroups.has(monthKey)) monthGroups.set(monthKey, []);
       monthGroups.get(monthKey).push(p);
     }
@@ -390,10 +390,9 @@ function renderPostGroups(posts, emptyMessage) {
                 .join("\n")}\n                </span>`
             : "";
 
-        const { month, day } = datePartsKR(p.date);
-        const updatedHtml = p.updated
-          ? `<span>Updated <time datetime="${dateISODateKR(p.updated)}">${dateISODateKR(p.updated)}</time></span>`
-          : "";
+        const dateStr = p.updated
+          ? `Updated ${p.updated.toISOString().slice(5, 10).replace("-", ".")}`
+          : `${pad2(p.date.getMonth() + 1)}.${pad2(p.date.getDate())}`;
         const thumbnail = p.thumbnail
           ? `<span class="post-list-thumb" style="background-image:url('${p.thumbnail}')"></span>`
           : "";
@@ -401,10 +400,7 @@ function renderPostGroups(posts, emptyMessage) {
             <a href="${p.url}" class="post-list-link">
               ${thumbnail}
               <span class="post-list-link-title">${p.title}</span>${badges}
-              <span class="post-list-date">
-                <time datetime="${dateISODateKR(p.date)}">${month}.${day}</time>
-                ${updatedHtml}
-              </span>
+              <span class="post-list-date">${dateStr}</span>
             </a>
           </li>\n`;
       }
