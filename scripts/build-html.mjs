@@ -363,8 +363,13 @@ function renderPostGroups(posts, emptyMessage) {
   }
 
   let html = "";
-  for (const [topic, topicPosts] of groups) {
-    html += `\n    <section class="post-group">\n      <h2 class="post-group-title">${topic}</h2>\n`;
+  const sectionOrder = new Map([["research", 0], ["Projects", 1], ["lecture", 2]]);
+  const sectionTitles = new Map([["research", "Research"], ["Projects", "Toy Projects"]]);
+  const rank = (topic) => sectionOrder.get(topic) ?? sectionOrder.size;
+  const orderedGroups = [...groups].sort(([a], [b]) => rank(a) - rank(b));
+  for (const [topic, topicPosts] of orderedGroups) {
+    const heading = sectionTitles.get(topic) ?? topic;
+    html += `\n    <section class="post-group">\n      <h2 class="post-group-title">${heading}</h2>\n`;
 
     // Sub-group by month (YYYY년 MM월)
     const monthGroups = new Map();
