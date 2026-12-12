@@ -2,6 +2,7 @@
 layout: post
 title: "Must Read Articles"
 date: 2026-06-26 16:02:16 +0900
+updated: 2026-11-25
 categories: [research, reading-list]
 author: hyogon
 listed: true

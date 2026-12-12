@@ -69,7 +69,7 @@ npm run dev
 - 사이트 스타일은 주로 `assets/css/landing.css`, `assets/css/custom-theme.css`, `assets/css/top-menu.css`, `assets/css/post.css`를 확인합니다.
 - 새 글은 `_posts/<category>/YYYY-MM-DD-slug.md` 형식으로 추가합니다.
 - 공개할 글에는 front matter에 `listed: true`를 설정합니다. 생략하거나 `false`로 두면 목록과 개별 페이지 모두 배포하지 않습니다.
-- 글 front matter에는 보통 `title`, `date`, `categories`, `tags`를 둡니다. URL은 첫 번째/이후 카테고리와 날짜, slug로 생성됩니다.
+- 글 front matter에는 보통 `title`, `date`, `categories`, `tags`를 둡니다. 실제로 내용을 수정한 날은 `updated: YYYY-MM-DD`로 따로 기록합니다. 발행일 기준으로 글을 묶고, 발행일과 수정일은 한국 시간으로 표시합니다. 기존 링크를 유지하기 위해 URL의 날짜는 종전과 같은 UTC 기준입니다.
 - `dist/`는 빌드 산출물이므로 원본 변경은 `index.md`, `playground/index.md`, `_posts/`, `assets/`, `scripts/` 쪽에 하세요.
 
 ## Playground 작업 시 주의

@@ -30,20 +30,26 @@ function pad2(n) {
   return String(n).padStart(2, "0");
 }
 
-/** Format date as "2026년 02월 18일" */
-function formatDateKR(date) {
-  return `${date.getFullYear()}년 ${pad2(date.getMonth() + 1)}월 ${pad2(date.getDate())}일`;
+// Show dates in Korea regardless of the machine running the build.
+const koreanDay = new Intl.DateTimeFormat("en-CA", {
+  timeZone: "Asia/Seoul",
+  year: "numeric",
+  month: "2-digit",
+  day: "2-digit",
+});
+
+function datePartsKR(date) {
+  return Object.fromEntries(koreanDay.formatToParts(date).map(({ type, value }) => [type, value]));
 }
 
-/** Format date as ISO 8601 with +09:00 offset */
-function dateToXmlSchema(date) {
-  const y = date.getFullYear();
-  const mo = pad2(date.getMonth() + 1);
-  const d = pad2(date.getDate());
-  const h = pad2(date.getHours());
-  const mi = pad2(date.getMinutes());
-  const s = pad2(date.getSeconds());
-  return `${y}-${mo}-${d}T${h}:${mi}:${s}+09:00`;
+function dateLabelKR(date) {
+  const { year, month, day } = datePartsKR(date);
+  return `${year}년 ${month}월 ${day}일`;
+}
+
+function dateISODateKR(date) {
+  const { year, month, day } = datePartsKR(date);
+  return `${year}-${month}-${day}`;
 }
 
 /** Read a source file relative to ROOT */
@@ -218,6 +224,11 @@ function scanPosts() {
           }
         }
 
+        const updated = data.updated ? new Date(data.updated) : null;
+        if (updated && (Number.isNaN(updated.getTime()) || dateISODateKR(updated) < dateISODateKR(date))) {
+          throw new Error(`Invalid updated date in ${relative(ROOT, full)}`);
+        }
+
         const categories = data.categories || [];
         const tags = data.tags || [];
         const title = data.title || basename(entry, ".md");
@@ -229,7 +240,8 @@ function scanPosts() {
         // slug = filename without date prefix
         const slug = basename(entry, ".md").replace(/^\d{4}-\d{2}-\d{2}-/, "");
         const catPath = categories.join("/");
-        const datePath = `${date.getFullYear()}/${pad2(date.getMonth() + 1)}/${pad2(date.getDate())}`;
+        // Retain the existing GitHub Pages URL dates, generated in UTC.
+        const datePath = `${date.getUTCFullYear()}/${pad2(date.getUTCMonth() + 1)}/${pad2(date.getUTCDate())}`;
         const url = catPath
           ? `/${catPath}/${datePath}/${slug}.html`
           : `/${datePath}/${slug}.html`;
@@ -237,6 +249,7 @@ function scanPosts() {
         posts.push({
           title,
           date,
+          updated,
           categories,
           tags,
           listed,
@@ -305,9 +318,8 @@ function renderPostPage(post, prevPost, nextPost) {
   <h1 class="post-title">${post.title}</h1>
 
   <div class="post-meta">
-    <time datetime="${dateToXmlSchema(post.date)}">
-      ${formatDateKR(post.date)}
-    </time>
+    <time datetime="${dateISODateKR(post.date)}">${dateLabelKR(post.date)}</time>
+    ${post.updated ? `<span>Updated <time datetime="${dateISODateKR(post.updated)}">${dateLabelKR(post.updated)}</time></span>` : ""}
     ${categoriesHtml ? `\n        ${categoriesHtml}` : ""}
   </div>
 
@@ -360,7 +372,8 @@ function renderPostGroups(posts, emptyMessage) {
     // Sub-group by month (YYYY년 MM월)
     const monthGroups = new Map();
     for (const p of topicPosts) {
-      const monthKey = `${p.date.getFullYear()}년 ${pad2(p.date.getMonth() + 1)}월`;
+      const { year, month } = datePartsKR(p.date);
+      const monthKey = `${year}년 ${month}월`;
       if (!monthGroups.has(monthKey)) monthGroups.set(monthKey, []);
       monthGroups.get(monthKey).push(p);
     }
@@ -377,7 +390,10 @@ function renderPostGroups(posts, emptyMessage) {
                 .join("\n")}\n                </span>`
             : "";
 
-        const dateStr = `${pad2(p.date.getMonth() + 1)}.${pad2(p.date.getDate())}`;
+        const { month, day } = datePartsKR(p.date);
+        const updatedHtml = p.updated
+          ? `<span>Updated <time datetime="${dateISODateKR(p.updated)}">${dateISODateKR(p.updated)}</time></span>`
+          : "";
         const thumbnail = p.thumbnail
           ? `<span class="post-list-thumb" style="background-image:url('${p.thumbnail}')"></span>`
           : "";
@@ -385,7 +401,10 @@ function renderPostGroups(posts, emptyMessage) {
             <a href="${p.url}" class="post-list-link">
               ${thumbnail}
               <span class="post-list-link-title">${p.title}</span>${badges}
-              <span class="post-list-date">${dateStr}</span>
+              <span class="post-list-date">
+                <time datetime="${dateISODateKR(p.date)}">${month}.${day}</time>
+                ${updatedHtml}
+              </span>
             </a>
           </li>\n`;
       }

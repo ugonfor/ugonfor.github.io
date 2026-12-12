@@ -317,6 +317,9 @@
 }
 
 .post-list-date {
+  display: inline-flex;
+  flex-wrap: wrap;
+  gap: 0 0.65em;
   font-family: inherit;
   font-size: 0.85em;
   color: var(--muted);
