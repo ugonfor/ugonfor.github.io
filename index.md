@@ -55,7 +55,7 @@ html.landing-page .wrapper > section { width: 100%; margin: 0; padding: 0; }
 <div class="paper"><p>DGQ: Distribution-Aware Group Quantization for Text-to-Image Diffusion Models</p><p class="meta">Hyogon Ryu, NaHyeon Park, Hyunjung Shim</p><p><i>ICLR 2025</i><a href="https://arxiv.org/abs/2501.04304">Paper</a><a href="https://ugonfor.kr/DGQ/">Project</a><a href="https://github.com/ugonfor/DGQ">Code</a></p></div>
 <div class="paper"><p>Memory-Efficient Fine-Tuning for Quantized Diffusion Model</p><p class="meta">Hyogon Ryu, Seohyun Lim, Hyunjung Shim</p><p><i>ECCV 2024</i><a href="https://github.com/ugonfor/TuneQDM">Code</a></p></div>
 <h2>Experience</h2>
-<ul><li>LLM Engineering Team Lead, AI Model Research Dept. 1, KRAFTON AI<br><span class="meta">June 2026 – present</span></li><li>Research Engineer, Simulation AI Team, KRAFTON AI<br><span class="meta">April 2025 – May 2026</span></li><li>Software Engineer Intern, NAVER<br><span class="meta">January – February 2022</span></li></ul>
+<ul><li>LLM Engineering Team Lead, KRAFTON AI<br><span class="meta">June 2026 – present</span></li><li>Research Engineer, Simulation AI Team, KRAFTON AI<br><span class="meta">April 2025 – May 2026</span></li><li>Software Engineer Intern, NAVER<br><span class="meta">January – February 2022</span></li></ul>
 <h2>Education</h2>
 <ul><li>M.S. in Artificial Intelligence, KAIST<br><span class="meta">2023 – 2025<br>Advisor: <a href="https://kaist-cvml.github.io/">Hyunjung Shim</a></span></li><li>B.S. in Cyber Defense, Korea University<br><span class="meta">2019 – 2023</span></li><li>Korea Science Academy of KAIST<br><span class="meta">2016 – 2019</span></li></ul>
 <footer>Last updated: December 2026.</footer>
