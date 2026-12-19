@@ -1,3 +1,17 @@
+/* Keep the two lines of Python visible together on narrow screens. */
+@media (max-width: 452px) {
+  .essay { --code-gutter: clamp(0px, 226px - 50vw, 24px); }
+  .essay :is(.exp-edition, .post-content) {
+    margin-inline: calc(-1 * var(--code-gutter));
+    padding-inline: var(--code-gutter);
+  }
+  .essay .post-content > pre:first-child {
+    max-width: none;
+    margin-inline: calc(-1 * var(--code-gutter));
+    padding-inline: 8px;
+    font-size: clamp(10px, 3.55vw - 1.5px, 13px);
+  }
+}
 .essay #query { font-size: clamp(15px,4.75vw,1.18em); }
 .essay #query span { white-space: nowrap; }
 .essay .post-content a code { color: inherit; }
