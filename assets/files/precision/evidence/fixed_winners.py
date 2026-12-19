@@ -27,7 +27,7 @@ for k in sorted(early):
 assert len(pairs)==1046
 def dump(name,rows):
     with (root/name).open('w',newline='') as f:
-        w=csv.DictWriter(f,fieldnames=rows[0])
+        w=csv.DictWriter(f,fieldnames=rows[0],lineterminator="\n" if name=="paired-summary.csv" else "\r\n")
         w.writeheader()
         w.writerows(rows)
 dump('paired-positions.csv',pairs)
@@ -35,8 +35,19 @@ out=[]
 for step,key in [(60000,'early_deg'),(90000,'late_deg')]:
     vals=[r[key] for r in pairs]
     out.append(dict(step=step,n=len(vals),median_deg=median(vals),
-               **{'gt_'+str(c):sum(x>c for x in vals) for c in (1,5,10)}))
+               **{'gt_'+str(c):sum(x>c for x in vals) for c in (1,5,10,2.07)}))
 assert [[x['gt_1'],x['gt_5'],x['gt_10']] for x in out]==[[5,0,0],[1010,78,1]]
+# The angle in the proof is used here as a reporting threshold for the same pairs.
+# No premise of that proof is inferred from the measured angle.
+larger = [r for r in pairs if r['late_deg'] > r['early_deg']]
+above = [r for r in pairs if r['late_deg'] > 2.07]
+assert max(r['early_deg'] for r in pairs) < 2.07
+assert all(r['late_deg'] > r['early_deg'] for r in above)
+assert [r['gt_2.07'] for r in out] == [0, len(above)]
+assert (len(larger), len(above), len(larger) - len(above)) == (1045, 666, 379)
+assert sum(r['late_deg'] < r['early_deg'] for r in pairs) == 1
+print('Above 2.07 degrees at step 90000:', len(above))
+print('Increased but still at or below 2.07 degrees:', len(larger) - len(above))
 dump('paired-summary.csv',out)
 print(out)
 print('Strictly larger angle at the later checkpoint:',sum(r['early_deg']<r['late_deg'] for r in pairs))

@@ -20,19 +20,19 @@ There are only two tokens. The correct one scores 1/32 and the other scores zero
 
 <figure id="fig-round">
 <div class="paper-figure">
-<div class="fig-heading"><span>Figure 1</span><b>By the second line, the scores are already tied.</b></div>
+<div class="fig-heading"><span>Figure 1</span><b>At a shift of 16, BF16 stores the same score twice.</b></div>
 <!-- graphic: round-en -->
 </div>
 <figcaption>Try FP32. The gap survives at 16 and disappears at 2²⁰. <a href="rounding.html#q1">Reproduce the two-line example</a></figcaption>
 </figure>
 
-At 16, the next larger BF16 number is 16.125. So 16.03125 rounds to 16. What can <code>.float()</code> recover from two copies of 16?
+The next BF16 number above 16 is 16.125. Both 16 and 16.03125 round to 16. By the time <code>.float()</code> runs, there’s no difference left to recover.
 
 [A Fix for Softmax and Cross-Entropy](https://arxiv.org/abs/2610.31642) had me looking for rounding errors inside the loss. Here the loss computed [exactly the right gradient for a tie](rounding.html#gradient-sum). The gap vanished one line earlier.
 
 <h2 id="offset">I used one symbol for two tensors</h2>
 
-On paper I pass *Wh* straight to the loss. In code I store the result first. Let <span class="cast">Q</span> stand for just that one rounding step.
+I used *Wh* for two things. One is the product of the LM head weights *W* and hidden state *h*. The other is the tensor the loss actually reads. Let <span class="cast">Q</span> stand for the rounding that happens when I store that product.
 
 <!-- graphic: equations-en -->
 
@@ -40,7 +40,7 @@ Even with the same dtypes, the order matters. Subtract the maximum **before** st
 
 The equation leaves out both the precision of the intermediate result and when I round it. Here I chose the dtypes myself. [AMP](https://docs.pytorch.org/docs/stable/amp.html) can make some of those choices for me.
 
-**If a change cancels out in the equation, how far can it travel in the program?**
+**If a change cancels out on paper, how far can it travel in the program? And how would I catch it during training?**
 
 <h2 id="intervention">Same text, different inputs to the cast</h2>
 
@@ -50,25 +50,23 @@ I replayed the same 2,048 positions from *Tiny Shakespeare* at [eight Pythia-70M
 
 From step 60,000 to 90,000, the median lead stayed near 0.75. The winning logits grew. BF16 spacing near their median went from **1/8 to 1**, wider than a typical lead.
 
-<p id="positions">What if the right token still wins? At both checkpoints, in both precisions, the model correctly finished this word from <a href="https://www.folger.edu/explore/shakespeares-works/the-tempest/read/1/2/"><em>The Tempest</em></a>. I measured how far the cast turned the cross-entropy gradient with respect to the logits.</p>
+<p id="positions">What if the right token still wins? Take a line from <a href="https://www.folger.edu/explore/shakespeares-works/the-tempest/read/1/2/"><em>The Tempest</em></a>. After “That beasts shall trem”, both checkpoints predicted “ble”. Storing the logits in BF16 kept “ble” in first place.</p>
+
+At each checkpoint I took the logits just before the cast and the values that came back. I evaluated the cross-entropy gradient with respect to the logits at both inputs in FP64, then measured the angle between the two vectors.
 
 <figure id="fig-pairs">
 <div class="paper-figure" id="angles">
-<div class="fig-heading"><span>Figure 2</span><b>One line per position where the same token won all four times.</b></div>
+<div class="fig-heading"><span>Figure 2</span><b>The model finished the same word. Its gradient turned further.</b></div>
 <!-- graphic: word-en -->
-<details class="all-pairs">
-<summary>Explore the original 2,048 positions by angle</summary>
-<!-- graphic: pairs-en -->
-</details>
 </div>
-<figcaption>At each step I compared the original and rounded logit gradients in FP64. The highlighted text is the target. The prediction appears below it. <a href="rounding.html#winner-check">How I matched the positions</a></figcaption>
+<figcaption>The angle compares two precisions at one checkpoint. I picked “ble” because both angles were close to their respective medians. <a href="rounding.html#winner-check">How I matched the positions</a></figcaption>
 </figure>
 
-At **1,045 of the 1,046 matched positions**, the cast caused a larger turn at step 90,000. Does that mean worse training? My [small training runs](rounding.html#q6) gave no consistent answer.
+I kept the **1,046 positions** where the same token won outright before and after storage at both checkpoints. At **1,045** of them, the angle grew. A larger turn alone tells me little about the next update. My [small training runs](rounding.html#q6) showed no consistent effect on training quality.
 
-The weights had changed too. I froze them at step 60,000 and [added 1,024 to every logit](rounding.html#q4) before the cast. This time I compared the gradients of **all the weights** against the original FP32 gradient. Across 16 passages the median angle went from 0.46° to 26.81°.
+The weights had changed too. To isolate the shift, I froze the model at step 60,000 and [added 1,024 to every logit](rounding.html#q4) before the cast. This time I followed the effect all the way back to **the gradient of the model parameters**. Across 16 passages its median angle from the FP32 reference went from 0.46° to 26.81°.
 
-What else could I shift without changing the answer on paper? I wanted to try it in FP32, well before the loss.
+How much of this depended on BF16? I went looking for another place where adding a constant should have no effect. This time I used FP32.
 
 <h2 id="inside">A comma took a different route</h2>
 
@@ -94,15 +92,19 @@ In [Anthropic’s Rattle ray tracer](https://github.com/anthropics/rattle/tree/m
 
 My first guess was the winner. [Z3 found two distinct scores](rounding.html#q2) that round to a tie. But “ble” kept winning. What would a check on rank tell me about its gradient?
 
-<p id="direction">Go back to the opening example. With the correct token first, the exact gradient always points along (−1, 1). Even the tie leaves its direction intact. With <em>two</em> wrong answers, the gap between them can change while their order stays the same.</p>
+<p id="direction">In the opening example the correct token comes first. The exact logit gradient always points along (−1, 1), even at a tie. Give it two wrong answers, A and B, and a gap between them starts to matter.</p>
 
-In [a three-token example](rounding.html#q5), I proved in Lean that **every rank survives and the gradient turns by more than 2.06°**. I could bound that turn by tracking how much the gaps between wrong answers changed. This covers one token’s logit gradient before any backward rounding.
+Let *z* be a logit and *g* its cross-entropy gradient component. For the two wrong answers, the components are their softmax probabilities. Their common denominator cancels.
+
+<div class="formula"><i>g</i><sub>A</sub> / <i>g</i><sub>B</sub> = exp(<i>z</i><sub>A</sub> − <i>z</i><sub>B</sub>)</div>
+
+The remaining component is −(*g*<sub>A</sub> + *g*<sub>B</sub>). With three tokens, that ratio fixes the direction. Rounding can stretch the gap without changing the order. In [one such case](rounding.html#q5) I proved in Lean that **all three ranks survive and the gradient turns by more than 2.06°**. The proof concerns the logit gradient at one position, before any rounding in the backward pass.
 
 <h2 id="query">Where should I check?</h2>
 
-For the router, rank matters. Could I catch every change in the top eight just by checking for a tie between eighth and ninth?
+At the router, I did care about rank. First and second can trade places and both still get the token. Eighth and ninth are competing for the last slot. Could I catch every switch by looking for a tie there?
 
-I ran two separate experiments on the same 30,720 positions. Another comma, this time after “father”, switched from expert 45 to expert 6 in both.
+I ran two separate tests on the same 30,720 positions. Look at another comma, this time after “father”. In both tests expert 6 took the last slot from expert 45.
 
 <figure id="fig-cutoff">
 <div class="paper-figure">
@@ -120,19 +122,35 @@ Now I needed a range for each score. If the lowest possible score among the chos
 
 <h2 id="coverage">How long does the guarantee last?</h2>
 
-Back to “ble”. For FP32 logits in a specified range, [the Lean proof](rounding.html#q5) bounds the turn from one BF16 cast by 2.07°. That number comes from the proof. I don’t know what angle matters for learning.
+Back to “ble”. I knew the angle grew from 0.301° to 2.488°. How big a turn could I have ruled out before seeing the logits?
 
-At step 60,000, all 2,048 positions met the condition. At step 90,000, **none did**.
+[The Lean proof](rounding.html#q5) gives a conditional answer. If every FP32 logit at one position lies in [−32, 32], storing them once in BF16 turns the logit gradient by at most **2.07°**. I don’t know what angle would affect learning.
+
+I went back to the same 1,046 positions. The angle grew at 1,045. **How many actually crossed 2.07°?**
+
+<figure id="fig-turns">
+<div class="paper-figure">
+<div class="fig-heading"><span>Figure 5</span><b>One dot per position. Two ways to read the same angles.</b></div>
+<!-- graphic: pairs-en -->
+</div>
+<figcaption>Above the dashed line the angle grew. Above the horizontal line it exceeded the selected cutoff at step 90,000. Both axes use log scales. <a href="rounding.html#paired-threshold">Check the counts</a></figcaption>
+</figure>
+
+At step 60,000, all 1,046 angles were within 2.07°. At step 90,000, **666 exceeded it**. Another 379 grew but stayed within 2.07°. The diamond below the dashed line marks the only decrease.
+
+That comparison left out ties and changes of winner. During training I’d want to know how often I could rely on the proof at **any** position. I put all 2,048 back in.
 
 <figure id="fig-time">
 <div class="paper-figure">
-<div class="fig-heading"><span>Figure 5</span><b>At step 90,000, coverage fell to 0%. The angle exceeded 2.07° at 62.6% of positions.</b></div>
+<div class="fig-heading"><span>Figure 6</span><b>At step 60,000 the proof covered every position. At 90,000 it covered none.</b></div>
 <!-- graphic: timeline-en -->
 </div>
-<figcaption>At step 90,000, the gradient for “ble” turned by 2.488°. But 766 positions stayed within 2.07° despite having no guarantee from this check. <a href="rounding.html#range-replay">Counts at all eight checkpoints</a></figcaption>
+<figcaption>The check uses the same 2,048 positions at each checkpoint. Each bar is a separate measurement. <a href="rounding.html#range-replay">See all eight checkpoints</a></figcaption>
 </figure>
 
-I’d plot two rates alongside the loss. How often can I guarantee the property? How often does a higher-precision replay find a violation?
+At step 90,000, the measured angle exceeded 2.07° at **1,282 positions (62.6%)**. The other 766 stayed within 2.07° even though the proof gave me no answer for them.
+
+I’d put two rates next to the loss. How often do the inputs meet the premise of the proof? How often does a higher-precision replay actually find a turn beyond the bound?
 
 **I can prove the implication once. Training keeps changing how often its premise holds.**
 

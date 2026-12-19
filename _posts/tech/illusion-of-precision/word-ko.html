@@ -1,22 +1,10 @@
-<div class="paired-story">
-<div class="paired-token" aria-live="polite" aria-atomic="true">
-<div lang="en"><span class="paired-prefix">That beasts shall trem</span><mark class="paired-target">ble</mark></div>
-<small>두 시점의 예측 <strong class="paired-winner" lang="en">ble</strong> <span aria-hidden="true">·</span> <span class="paired-coordinate">13번 구간, 99번 위치</span></small>
-</div>
-<div class="paired-values">
-<div><span>60,000스텝</span><strong class="angle-early">0.301°</strong></div>
-<div><span>90,000스텝</span><strong class="angle-late">2.488°</strong></div>
-</div>
-<div class="pair-interactive" hidden>
-<div class="angle-plot" role="slider" aria-label="비교할 입력 위치. 방향키로 다른 선을 선택할 수 있다." aria-valuemin="1" aria-valuemax="1046" aria-valuenow="895" tabindex="0">
-<canvas aria-hidden="true"></canvas>
-<svg aria-hidden="true" width="100%" height="234" class="angle-axis"></svg>
-</div>
-<div class="pair-choices">
-<button type="button" data-point="ble" aria-pressed="true" lang="en">“ble”</button>
-<button type="button" data-point="lower" aria-pressed="false">유일한 감소</button>
-<button type="button" data-point="max" aria-pressed="false">최대 각도</button>
-</div>
-<div class="plot-instruction">선을 선택하면 해당 토큰이 보인다. 두 축 모두 로그 눈금이다. ↵는 줄바꿈이다.</div>
-</div>
-</div>
+<div class="word-line" lang="en">That beasts shall trem<mark>ble</mark></div>
+<table class="case-table" aria-label="1위 토큰 ble의 점수와 전체 로짓 그래디언트 회전각">
+<thead><tr><th scope="col">학습 스텝</th><th scope="col">60,000</th><th scope="col">90,000</th></tr></thead>
+<tbody>
+<tr><th scope="row">FP32 점수</th><td>27.043</td><td>146.419</td></tr>
+<tr><th scope="row">BF16 한 칸</th><td>1/8</td><td>1</td></tr>
+<tr><th scope="row">BF16 저장값</th><td>27</td><td>146</td></tr>
+<tr class="case-angle"><th scope="row">회전각</th><td>0.301°</td><td>2.488°</td></tr>
+</tbody></table>
+<div class="case-note">13번 구간, 99번 위치 · 저장 전후 예측 토큰 <b lang="en">ble</b></div>
