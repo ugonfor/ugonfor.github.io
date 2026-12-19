@@ -1,0 +1,26 @@
+<div class="timeline">
+<div class="timeline-head">
+<strong>Step <span class="selected-step">90,000</span></strong>
+<span class="time-token" lang="en">trem<mark>ble</mark> <b class="selected-ble">2.488°</b></span>
+</div>
+<fieldset class="times">
+<legend>Select a checkpoint</legend>
+<div class="time-axis" aria-hidden="true"><span>100%</span><span>50%</span><span>0%</span></div>
+<div class="time-bars">
+<label><input type="radio" name="training-time" id="time-0" value="0" aria-label="Step 0. 2,048 guaranteed, 0 within tolerance without a guarantee, 0 over the limit."><span class="stage-bar" style="--proved:100.00000%;--over:0.00000%"><i></i><i></i></span><span>0</span></label>
+<label><input type="radio" name="training-time" id="time-1" value="1" aria-label="Step 1,000. 2,048 guaranteed, 0 within tolerance without a guarantee, 0 over the limit."><span class="stage-bar" style="--proved:100.00000%;--over:0.00000%"><i></i><i></i></span><span>1k</span></label>
+<label><input type="radio" name="training-time" id="time-2" value="2" aria-label="Step 10,000. 2,048 guaranteed, 0 within tolerance without a guarantee, 0 over the limit."><span class="stage-bar" style="--proved:100.00000%;--over:0.00000%"><i></i><i></i></span><span>10k</span></label>
+<label><input type="radio" name="training-time" id="time-3" value="3" aria-label="Step 30,000. 2,048 guaranteed, 0 within tolerance without a guarantee, 0 over the limit."><span class="stage-bar" style="--proved:100.00000%;--over:0.00000%"><i></i><i></i></span><span>30k</span></label>
+<label><input type="radio" name="training-time" id="time-4" value="4" aria-label="Step 60,000. 2,048 guaranteed, 0 within tolerance without a guarantee, 0 over the limit."><span class="stage-bar" style="--proved:100.00000%;--over:0.00000%"><i></i><i></i></span><span>60k</span></label>
+<label><input type="radio" name="training-time" id="time-5" value="5" aria-label="Step 90,000. 0 guaranteed, 766 within tolerance without a guarantee, 1,282 over the limit." checked><span class="stage-bar" style="--proved:0.00000%;--over:62.59766%"><i></i><i></i></span><span>90k</span></label>
+<label><input type="radio" name="training-time" id="time-6" value="6" aria-label="Step 120,000. 0 guaranteed, 15 within tolerance without a guarantee, 2,033 over the limit."><span class="stage-bar" style="--proved:0.00000%;--over:99.26758%"><i></i><i></i></span><span>120k</span></label>
+<label><input type="radio" name="training-time" id="time-7" value="7" aria-label="Step 143,000. 0 guaranteed, 6 within tolerance without a guarantee, 2,042 over the limit."><span class="stage-bar" style="--proved:0.00000%;--over:99.70703%"><i></i><i></i></span><span>143k</span></label>
+</div>
+</fieldset>
+<div class="time-readout" aria-live="polite" aria-atomic="true">
+<div class="covered"><span>Guaranteed ≤ 2.07°</span><b>0</b><small>0%</small></div>
+<div class="unresolved"><span>Within 2.07° without a guarantee</span><b>766</b><small>37.4%</small></div>
+<div class="over"><span>Measured above 2.07°</span><b>1,282</b><small>62.6%</small></div>
+</div>
+<div class="plot-instruction">Choose a bar to revisit all 2,048 positions at that checkpoint.</div>
+</div>

@@ -1,0 +1,22 @@
+<div class="route-compare">
+<div class="other-comma" lang="en">… thank my good father<mark>,</mark></div>
+<div class="route-key">
+<span class="key-45">전문가 45</span>
+<span class="key-6">전문가 6</span>
+<span><b>Q</b> 추가 BF16 저장</span>
+</div>
+<div class="route-columns">
+<div class="route-panel">
+<div class="route-stage"><b>라우터 점수</b><span class="route-formula" lang="en">s = <b>Q</b>(W x)</span></div>
+<svg role="img" aria-label="라우터 점수 반올림 뒤 전문가 45번과 6번은 동점이다. CPU는 6번을 고른다." viewBox="0 0 288 168" width="288" height="168"><text x="54" y="13" text-anchor="middle" class="r-label">FP32</text><text x="234" y="13" text-anchor="middle" class="r-label">BF16</text><path d="M96 23V149 M192 23V149" stroke="#d3dce4" stroke-dasharray="2 3" fill="none"/><path d="M96 41.13 L192 60.23" class="r-track first" pathLength="1" fill="none" stroke-width="2.2"/><circle cx="96" cy="41.13" r="4.3" class="r-dot first"/><circle cx="192" cy="60.23" r="4.3" class="r-dot first finish"/><text x="47" y="45.13" text-anchor="middle" class="r-value first">−0.081309</text><path d="M96 77.39 L192 60.23" class="r-track second" pathLength="1" fill="none" stroke-width="2.2"/><circle cx="96" cy="77.39" r="4.3" class="r-dot second"/><circle cx="192" cy="60.23" r="4.3" class="r-dot second finish"/><text x="47" y="81.39" text-anchor="middle" class="r-value second">−0.081753</text><circle cx="192" cy="60.23" r="5.1" fill="#fff" stroke="#273645" stroke-width="1.9" class="finish"/><text x="241" y="64.22999999999999" text-anchor="middle" class="r-value finish">−0.081543</text><text x="144" y="164" text-anchor="middle" class="r-result finish">동점</text></svg>
+<div class="route-caught"><span>검출한 교체</span><strong>97 / 97</strong></div>
+</div>
+<div class="route-panel">
+<div class="route-stage"><b>RMSNorm</b><span class="route-formula" lang="en">x = Q(γ ⊙ <b>Q</b>(u))</span></div>
+<svg role="img" aria-label="RMSNorm에서 반올림을 추가하자 6번이 45번을 앞선다. 동점은 없다." viewBox="0 0 288 168" width="288" height="168"><text x="54" y="13" text-anchor="middle" class="r-label">곱한 뒤</text><text x="234" y="13" text-anchor="middle" class="r-label">곱하기 전후</text><path d="M96 23V149 M192 23V149" stroke="#d3dce4" stroke-dasharray="2 3" fill="none"/><path d="M96 27.07 L192 136.93" class="r-track first" pathLength="1" fill="none" stroke-width="2.2"/><circle cx="96" cy="27.07" r="4.3" class="r-dot first"/><circle cx="192" cy="136.93" r="4.3" class="r-dot first finish"/><text x="47" y="31.07" text-anchor="middle" class="r-value first">−0.081138</text><text x="241" y="140.93" text-anchor="middle" class="r-value first finish">−0.082481</text><path d="M96 81.49 L192 63.59" class="r-track second" pathLength="1" fill="none" stroke-width="2.2"/><circle cx="96" cy="81.49" r="4.3" class="r-dot second"/><circle cx="192" cy="63.59" r="4.3" class="r-dot second finish"/><text x="47" y="85.49" text-anchor="middle" class="r-value second">−0.081803</text><text x="241" y="67.59" text-anchor="middle" class="r-value second finish">−0.081584</text><text x="144" y="164" text-anchor="middle" class="r-result finish">역전</text></svg>
+<div class="route-caught"><span>검출한 교체</span><strong>0 / 249</strong></div>
+</div>
+</div>
+<div class="route-note">두 실험 모두 6번을 고른다. 동점이 난 쪽만 재검사 대상이다.
+<button type="button" class="route-again" hidden><span aria-hidden="true">↻</span> 다시 보기</button></div>
+</div>

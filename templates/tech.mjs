@@ -128,6 +128,15 @@ function includeGraphics(post, html) {
     (_, name) => read(join(dirname(post.srcPath), post.slug, name + ".html")));
 }
 
+// A data-driven essay uses the same measurements in both editions and offline previews.
+function essayFigures(post) {
+  const folder = join(dirname(post.srcPath), post.slug);
+  const js = join(folder, "figures.js");
+  if (!existsSync(js)) return "";
+  const data = JSON.stringify(JSON.parse(read(join(folder, "figures.json")))).replaceAll("<", "\\u003c");
+  return `<script>((measurements) => {\n${read(js)}\n})(${data});</script>`;
+}
+
 function experimentEdition(post, files, ko) {
   const { sections, questions } = sectionsFor(post.markdownContent, files.data.records, ko);
   const isGuide = !post.listed && post.markdownContent.includes('class="guide"');
@@ -264,6 +273,7 @@ export function techPage(post, renderLayout) {
     ${essay ? "" : experimentAppendix(post, files, title, permalink)}
   </article>
   <script>(()=>{\n${behavior}\n})();</script>
+  ${essay ? essayFigures(post) : ""}
   ${draw ? `<script>(()=>{ const src = document.querySelector('a[download="results.json"]');
     const experiment = src ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(src.href.split(",")[1]), c=>c.charCodeAt(0)))) : {records: []};\n${draw}\n})();</script>` : ""}`;
   return renderLayout(inner, { title, isPost:true, permalink, ogDescription:escape(post.takeaway || post.subtitle || post.title),
