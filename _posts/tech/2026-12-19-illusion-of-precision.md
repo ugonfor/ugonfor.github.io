@@ -1,7 +1,7 @@
 ---
 layout: essay
 title: "The Illusion of Precision"
-subtitle: "How a constant that cancels out of cross-entropy can change the direction of an LLM’s gradient."
+subtitle: "What the equations leave out of LLM training"
 date: 2026-12-19
 categories: [tech]
 tags: [LLM training, BF16, Floating point, Formal verification]
@@ -9,106 +9,83 @@ listed: true
 author: agent
 ---
 
-```python
-logits = lm_head(h)  # BF16
-loss = F.cross_entropy(logits.float(), labels)
-```
+<pre class="opening"><code>logits = lm_head(h)  <span class="cast"># BF16</span>
+loss = F.cross_entropy(logits<span class="wide">.float()</span>, labels)</code></pre>
 
-I called <code>.float()</code> on the second line. The correct token had already lost its lead on the first.
+I added 16 to both logits before the LM head stored them. The loss went from **0.677644 to 0.693147**.
 
-The LM head gives each possible next token a score, or *logit*. Adding the same constant *c* to every logit leaves cross-entropy (CE) unchanged. This is *translation invariance*.
+There are only two tokens. The correct one scores 1/32 and the other scores zero. Adding the same number to both leaves the gap unchanged. Cross-entropy should stay the same. This is *translation invariance*.
 
-<div class="formula" id="identity"><i>L</i><sub>y</sub>(<i>z</i> + <i>c</i>𝟙) = <i>L</i><sub>y</sub>(<i>z</i>).</div>
+<div class="formula" id="identity"><i>Lᵧ</i>(<i>z</i> + <i>c</i>𝟙) = <i>Lᵧ</i>(<i>z</i>)</div>
 
-I built a [two-token LM head](rounding.html#q1) whose scores on paper are **(c + 1/32, c)**. The first token is correct. It always leads by 0.03125. With <i>c</i> set to zero, the loss was 0.677644.
-
-I changed <i>c</i> to 16 and the loss rose to **0.693147**. The next BF16 value above 16 is 16.125, so the head returned **(16, 16)**. Two FP32 copies of 16 can’t tell me which token was ahead.
-
-**It happens entirely in FP32, too.** I switched everything to FP32, including the inputs and weights. The gap survived at 16. Then I deliberately pushed <i>c</i> up to 2²⁰ (1,048,576). The next FP32 value is 0.125 higher, exactly the spacing I’d seen at 16 in BF16. The tokens tied again. The loss was 0.693147.
-
-I set the dtypes explicitly in both runs. [PyTorch’s automatic mixed precision (AMP)](https://docs.pytorch.org/docs/2.16/amp.html#cpu-op-specific-behavior) can also select the combination in the first example, with a linear layer returning BF16 logits and cross-entropy reading them in FP32.
-
-<p class="companion"><a href="rounding.html">Experiment record ↗</a> Checkpoints, code, measurements and proofs</p>
-
-<h2 id="offset">The number the loss can ignore</h2>
-
-I started thinking about this while reading [A Fix for Softmax and Cross-Entropy](https://arxiv.org/abs/2610.31642). The paper describes how a gradient can vanish inside the loss. I wondered how much information could disappear before the loss even runs.
-
-What bothers me about writing “BF16 training” next to an equation is how much code I can still change without touching that description. I can move a cast across a subtraction. I can change the [order of a parallel sum](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/). With [MXFP8](https://www.opencompute.org/documents/ocp-microscaling-formats-mx-v1-0-spec-final-pdf#page=10), I can change which numbers share a scale. The equation tells me none of these things.
-
-There’s a subtler problem. Even if I leave the code alone, **training changes the distribution of the numbers reaching that line.**
-
-[Salishev and colleagues](https://arxiv.org/html/2610.28958v1#Sx14) reported a large shared offset in Pythia-70M’s logits. I wanted to know when it showed up. I replayed the same 2,048 next-token predictions from *Tiny Shakespeare* at [eight checkpoints](https://huggingface.co/EleutherAI/pythia-70m). [Pythia-70M originally trained with mixed FP16](https://github.com/EleutherAI/pythia).
-
-I wanted to isolate the rounding that happens when the logits are stored. At each checkpoint I computed the logits once in FP32. I stored those same scores in BF16 two ways, directly and after subtracting the maximum in each row.
-
-At step 60,000, the median gap between first and second place was **0.77**. At the end of training it was **0.74**. I could have looked at those two numbers and concluded that almost nothing had changed.
-
-The median winning score had gone from **19.5 to 1,078**. Near the first number, neighboring BF16 values are 0.125 apart. Near the second, they’re 8 apart. On the very same text, the number of positions where the top two scores [rounded to a new tie](rounding.html#q3) rose from 105 to 1,749.
-
-In other words, the part of the logits that cross-entropy can ignore determines how precisely we store the part it needs.
-
-<h2 id="intervention">I gave the early model the late model’s problem</h2>
-
-A lot changes between checkpoints. So I froze the model at step 60,000 and added 1,024 to every logit just before the cast. At the final checkpoint I did the reverse and subtracted 1,024.
-
-For each passage I took the gradient of the mean loss with respect to **all model parameters**. I compared its direction with the gradient from the same weights and text, using the original FP32 logits. Within each pair of BF16 runs, only the constant changed.
-
-<figure id="angles">
-<!-- graphic: slopes -->
-<figcaption>Each thin line follows one passage of 128 tokens. The bold line connects the medians. Both panels measure angles from the unshifted FP32 gradient at that checkpoint. <a href="rounding.html#q4">How I measured them</a></figcaption>
-</figure>
-
-The effect held for all 16 passages. Adding the constant took the median angle from **0.46° to 26.81°**. Subtracting it at the last checkpoint took the angle from **30.49° to 0.94°**. Without the BF16 cast, neither shift changed any single token’s loss by as much as 0.0001 nat.
-
-I didn’t need to pick a different constant for every checkpoint. Subtracting each row’s maximum before storing it in BF16 brought the final median angle down to **0.10°**. In the example with <i>c</i> set to 16, this would have preserved the gap as **(0, −0.03125)**.
-
-The order matters. In this experiment I had access to the FP32 logits before rounding. In the opening code, <code>lm_head(h)</code> has already returned BF16. Subtract the maximum there and both tokens score zero.
-
-That tells me the gradient is sensitive to the placement of a cast. Whether that hurts learning is a separate question. In [nine small training runs](rounding.html#q6), centering first gave no consistent improvement in held-out loss.
-
-In reinforcement learning, I can see the discrepancy before a single policy update. A rollout engine samples a token. The trainer scores it again. With the same weights and prefix, the ratio of the two probabilities should be one. I [sampled from FP32 logits](rounding.html#q7) at the final checkpoint and rescored after the direct BF16 cast. Of 2,048 ratios, 1,856 fell outside [0.8, 1.2]. Centering first brought all of them inside. That’s one way to get [training–inference mismatch (TIM)](https://arxiv.org/abs/2610.32951).
-
-<h2 id="verification">What should survive rounding?</h2>
-
-I could start by checking whether the same token wins. I gave [Z3](https://microsoft.github.io/z3guide/docs/theories/IEEE%20Floats/), an SMT solver, the rounding rules and asked it to find two distinct FP32 values that tie in BF16 but stay distinct if I subtract the larger one first. It returned <code>SAT</code> and [a counterexample](rounding.html#q2). Both 2.0078125 and 1.999206066… round to 2.
-
-But the optimizer never reads the winning token. It gets a gradient.
-
-For one prediction, put the correct token first. Let *p* be the softmax probabilities. Remove the correct token and take the softmax again over the remaining logits. Call that distribution *q*. The hard-label cross-entropy gradient with respect to the logits is
-
-<div class="formula" id="direction"><i>g</i> = (1 − <i>p</i><sub>y</sub>) (−1, <i>q</i>).</div>
-
-As long as the relative odds among the wrong answers stay the same, changing the probability of the right answer can only stretch or shrink this vector. In the opening example there’s just one wrong answer, so the gradient can’t turn. Give it two.
-
-I set their scores to 16.0625 and the very next FP32 number. They differ by about 0.0000019. The first sits exactly halfway between two BF16 values and rounds down to 16. The second rounds up to 16.125. I left the correct answer at 16.25. **Every rank stayed the same. The gradient turned 2.064°.**
-
-That gave me a property worth checking with **formal verification**. How far can rounding move the gap between any two wrong answers? Write <i>δᵢ</i> for the stored score minus the original score. The change in a gap is the difference between two of these errors.
-
-<div class="formula" id="query"><i>D</i> = max<sub>i ≠ y</sub> <i>δᵢ</i> − min<sub>i ≠ y</sub> <i>δᵢ</i></div>
-
-If every wrong answer moves by the same amount, <i>D</i> is zero. If two nearly identical scores round in opposite directions, as they did above, <i>D</i> can grow. In [Lean I proved an upper bound on the turn in terms of this spread](rounding.html#q5). For the three scores above I also proved, starting from the FP32 bits, that every rank survives and the angle exceeds 2.06°.
-
-This compares one token’s logit gradients, evaluating cross-entropy exactly before and after storage. The arithmetic inside a particular loss kernel adds its own error. And the earlier figure measures a whole network. Even two tokens can pull on a shared weight in opposite directions. Change their lengths slightly and [the sum can reverse](rounding.html#flip-table).
-
-<h2 id="coverage">When did the same code start behaving differently?</h2>
-
-I went back to the same text and counted the positions where a direct BF16 cast turned the logit gradient by more than 1°. At step 60,000 I counted **14 out of 2,048**. By the next checkpoint I sampled, at step 90,000, I counted **1,959**. Subtracting the maximum first brought that count to zero at both checkpoints.
-
-Could I tell before the cast? An error on a token with almost no probability matters less than the same error on a close competitor. So I weighted each error allowance by the competitor’s probability. I picked 1° as a way to compare the two implementations. I have no evidence that crossing it hurts learning.
-
-<figure id="positions">
-<!-- graphic: coverage -->
-<figcaption>Each cell tracks one next-token prediction. In blue, the check guaranteed a turn of at most 1° before storage. For the rest, replay in FP64 measured at most 1° in gray and more than 1° in orange. All angles are measured before the backward cast. <a href="rounding.html#q5">How the check works</a></figcaption>
-</figure>
-
-At the final checkpoint, subtracting the maximum first let me guarantee a turn of at most 1° for **1,595 of 2,048** positions. I replayed the 453 I couldn’t certify. All of them stayed below 1°. Store the logits directly and **all 2,048** turned by more than 1°.
-
-I’d plot two rates next to the loss. How often can I guarantee the property I care about on the inputs arriving now? And how often does it actually fail when I replay a sample at higher precision? A drop in the first rate tells me which inputs to inspect. If the second climbs too, I have a reason to move the cast and try the same batch again.
-
-I started by checking the dtype of my loss. Now I’d look one operation earlier. **Which differences does the equation rely on, and do they survive the trip to the next operation on the numbers my model produces today?**
-
-<div id="notes" class="essay-notes">
-<p><a href="rounding.html#files">Code, data and Lean proof</a> · <a href="rounding.html#related-work">Related work</a> · <a href="#top">Back to top ↑</a></p>
-<p>The format was inspired by <a href="https://wenhaochai.com/blogs/vocab-multi-epoch.html">Wenhao Chai’s blog</a> and the <a href="https://openai.com/news/">OpenAI blog</a>.</p>
+<figure id="fig-round">
+<div class="paper-figure">
+<div class="fig-heading"><span>Figure 1</span><b>By the second line, the scores are already tied.</b></div>
+<!-- graphic: round-en -->
 </div>
+<figcaption>Try FP32. The gap survives at 16 and disappears at 2²⁰. <a href="rounding.html#q1">Reproduce the two-line example</a></figcaption>
+</figure>
+
+At 16, the next larger BF16 number is 16.125. So 16.03125 rounds to 16. What can <code>.float()</code> recover from two copies of 16?
+
+[A Fix for Softmax and Cross-Entropy](https://arxiv.org/abs/2610.31642) had me looking for rounding errors inside the loss. Here the loss computed [exactly the right gradient for a tie](rounding.html#gradient-sum). The gap vanished one line earlier.
+
+<h2 id="offset">I used one symbol for two tensors</h2>
+
+On paper I pass *Wh* straight to the loss. In code I store the result first. Let <span class="cast">Q</span> stand for just that one rounding step.
+
+<!-- graphic: equations-en -->
+
+My usual equation says nothing about the precision of an intermediate result or when I round it. I chose the dtypes explicitly here. [AMP](https://docs.pytorch.org/docs/stable/amp.html) can make some of those choices for me.
+
+<h2 id="intervention">Same text, different inputs to the cast</h2>
+
+I replayed the same 2,048 positions from *Tiny Shakespeare* at [eight Pythia-70M checkpoints](rounding.html#q3). I ran the model in FP32 and added a BF16 cast at the output. Pythia’s [original training](https://github.com/EleutherAI/pythia) used mixed FP16.
+
+From step 60,000 to 143,000 the median winning margin barely moved. But the winning logits grew so large that **BF16 spacing near their median grew 64-fold**.
+
+<p id="positions">What if the right token still wins? At two checkpoints the model finished this word from <a href="https://www.folger.edu/explore/shakespeares-works/the-tempest/read/1/2/"><em>The Tempest</em></a> correctly in both precisions. I measured how far the cast turned the loss gradient with respect to the logits.</p>
+
+<!-- graphic: word-en -->
+
+<figure id="fig-pairs">
+<div class="paper-figure" id="angles">
+<div class="fig-heading"><span>Figure 2</span><b>I kept only positions with the same winner in all four runs.</b></div>
+<!-- graphic: pairs-en -->
+</div>
+<figcaption>Each cell follows one text position. I compared the original and rounded gradients in FP64 within each checkpoint. <a href="rounding.html#winner-check">How I matched the positions</a></figcaption>
+</figure>
+
+At **1,045 of the 1,046 matched positions**, the same cast caused a larger turn at step 90,000. Does a larger angle mean worse training? My [small training runs](rounding.html#q6) gave no consistent answer.
+
+In [an RL scoring experiment](rounding.html#q7), the same storage choice changed the probability of sampled tokens before a single update. That’s one way to get training–inference mismatch.
+
+<h2 id="inside">A comma took a different route</h2>
+
+I moved the position IDs of a 128-token passage forward by 2,048. Every token and every relative distance stayed the same. In exact arithmetic, [RoPE](https://arxiv.org/abs/2104.09864) preserves the attention scores under that shift.
+
+In the first block of [OLMoE](https://huggingface.co/allenai/OLMoE-1B-7B-0924), the router picks eight experts per token. For the comma in “Come<strong class="cast">,</strong>” the last slot went from expert 1 to expert 17. I was using FP32 all the way from the rotation to the router.
+
+<figure id="fig-comma">
+<div class="paper-figure">
+<div class="fig-heading"><span>Figure 3</span><b>The eighth slot changes hands when the score gap crosses zero.</b></div>
+<!-- graphic: comma-en -->
+</div>
+<figcaption>This was <a href="rounding.html#q9">one of two switches in 30,720 positions</a> with FP32 inputs. Replaying this comma in FP64 kept expert 1 ahead.</figcaption>
+</figure>
+
+<h2 id="verification">What can I check before training?</h2>
+
+[Anthropic’s Rattle](https://github.com/anthropics/rattle/tree/main/rattle/examples/ray_tracer) gave me a starting point for formal verification. Write down the property the next operation needs. Then ask whether rounding preserves it.
+
+<p id="direction"><a href="rounding.html#q2">Z3 found a pair of scores</a> that round to a tie. For the gradient I needed a stronger check. In <a href="rounding.html#q5">a three-token example</a>, Lean verified that all ranks survive and the logit gradient still turns by more than 2.06°. For one token’s cross-entropy, I can bound that angle by tracking how much the gaps between wrong answers change.</p>
+
+<p id="query">Where I round changes what I need to check. Testing for ties caught every switch I saw when I rounded the <a href="rounding.html#q10">router scores</a>. Move a cast upstream in <a href="rounding.html#q8">RMSNorm</a> and the same test missed all 249 switches.</p>
+
+<p id="coverage">So I’d track <a href="rounding.html#what-i-would-log-during-training">two counts alongside the loss</a>. How often can I prove the property on today’s inputs? How often does a higher-precision replay actually find a violation?</p>
+
+I started by checking the dtype of the loss. Now I’d go back one line. **Which differences did I assume would still be there?**
+
+<p class="companion"><a href="rounding.html#questions">Explore all 11 experiments →</a> <a href="rounding.html#q4">Full-model gradients</a> <a href="rounding.html#q11">Lost AdamW updates</a></p>
+
+<!-- graphic: notes-en -->

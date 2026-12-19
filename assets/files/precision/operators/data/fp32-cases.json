@@ -1,0 +1,110 @@
+[
+  {
+    "variant": "bf_inputs",
+    "source_index": 16920,
+    "position": 5,
+    "prefix": "gown for thy master's",
+    "values": {
+      "fp32_0": {
+        "expert8": 61,
+        "expert9": 16,
+        "score8": -0.11738757789134979,
+        "score9": -0.11739134043455124,
+        "gap": 3.762543201446533e-06
+      },
+      "fp32_2048": {
+        "expert8": 16,
+        "expert9": 61,
+        "score8": -0.11738713085651398,
+        "score9": -0.11740168184041977,
+        "gap": 1.4550983905792236e-05
+      },
+      "fp64_0": {
+        "expert8": 61,
+        "expert9": 16,
+        "score8": -0.11738717010092094,
+        "score9": -0.11739194608891915,
+        "gap": 4.775987998209552e-06
+      },
+      "fp64_2048": {
+        "expert8": 61,
+        "expert9": 16,
+        "score8": -0.11738717010093767,
+        "score9": -0.11739194608893776,
+        "gap": 4.7759880000830535e-06
+      }
+    }
+  },
+  {
+    "variant": "float_inputs",
+    "source_index": 19912,
+    "position": 87,
+    "prefix": "\nAnd wander we to see thy honest son,\nWho will of thy arrival be full joyous.\n\nVINCENTIO:\nBut is it true? or else is it your pleasure,\nLike pleasant travellers, to break a jest\nUpon the company you overtake?\n\nHORTENSIO:\nI do assure thee, father, so it is.\n\nPETRUCHIO:\nCome,",
+    "values": {
+      "fp32_0": {
+        "expert8": 1,
+        "expert9": 17,
+        "score8": 0.26899608969688416,
+        "score9": 0.26899492740631104,
+        "gap": 1.1622905731201172e-06
+      },
+      "fp32_2048": {
+        "expert8": 17,
+        "expert9": 1,
+        "score8": 0.2690061032772064,
+        "score9": 0.26899948716163635,
+        "gap": 6.616115570068359e-06
+      },
+      "fp64_0": {
+        "expert8": 1,
+        "expert9": 17,
+        "score8": 0.26899531985475145,
+        "score9": 0.2689942294972455,
+        "gap": 1.0903575059506565e-06
+      },
+      "fp64_2048": {
+        "expert8": 1,
+        "expert9": 17,
+        "score8": 0.2689953198547662,
+        "score9": 0.2689942294972747,
+        "gap": 1.0903574915177572e-06
+      }
+    }
+  },
+  {
+    "variant": "float_inputs",
+    "source_index": 23063,
+    "position": 72,
+    "prefix": "chio! Tranio hits you now.\n\nLUCENTIO:\nI thank thee for that gird, good Tranio.\n\nHORTENSIO:\nConfess, confess, hath he not hit you here?\n\nPETRUCHIO:\nA' has a little gall'd me, I confess;\nAnd",
+    "values": {
+      "fp32_0": {
+        "expert8": 56,
+        "expert9": 19,
+        "score8": -0.11222126334905624,
+        "score9": -0.11223313957452774,
+        "gap": 1.1876225471496582e-05
+      },
+      "fp32_2048": {
+        "expert8": 19,
+        "expert9": 56,
+        "score8": -0.11223021894693375,
+        "score9": -0.11224214732646942,
+        "gap": 1.1928379535675049e-05
+      },
+      "fp64_0": {
+        "expert8": 56,
+        "expert9": 19,
+        "score8": -0.1122222287970968,
+        "score9": -0.11223275771419122,
+        "gap": 1.052891709442394e-05
+      },
+      "fp64_2048": {
+        "expert8": 56,
+        "expert9": 19,
+        "score8": -0.11222222879707425,
+        "score9": -0.11223275771419315,
+        "gap": 1.0528917118904357e-05
+      }
+    }
+  }
+]

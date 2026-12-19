@@ -1,0 +1,7 @@
+panel,n,certified,abstained,unsupported,switches,uncertified_but_unchanged,switched_inside
+5k,2048,161,1887,0,59,1828,0
+250k,2048,852,1196,0,22,1174,0
+500k,2048,908,1140,0,21,1119,0
+1000k,2048,1058,990,0,18,972,0
+Release,2048,1145,903,0,19,884,0
+Second,30720,17613,13107,1,249,12858,0

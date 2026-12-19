@@ -7,6 +7,7 @@ import { site } from "../scripts/site-config.mjs";
 
 const read = path => readFileSync(path, "utf8");
 const css = read(new URL("./tech.css", import.meta.url));
+const chartCss = read(new URL("./tech-figures.css", import.meta.url));
 const escape = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
 const behavior = read(new URL("./tech.js", import.meta.url));
@@ -122,6 +123,11 @@ function record(q, ko, final = false) {
   return `<details class="runs"><summary>${title} <small>· ${summary}</small></summary>${table}</details>`;
 }
 
+function includeGraphics(post, html) {
+  return html.replace(/<!-- graphic: ([a-z0-9-]+) -->/g,
+    (_, name) => read(join(dirname(post.srcPath), post.slug, name + ".html")));
+}
+
 function experimentEdition(post, files, ko) {
   const { sections, questions } = sectionsFor(post.markdownContent, files.data.records, ko);
   const isGuide = !post.listed && post.markdownContent.includes('class="guide"');
@@ -156,6 +162,7 @@ function experimentEdition(post, files, ko) {
       if (s.id === "setup" && files.links) body += `<p class="exp-links"><a href="#files">${files.data.lean_sha256 ? (ko ? "코드, 데이터, 증명" : "Code, data and proof") : (ko ? "코드와 데이터" : "Code and data")}</a></p>`;
     }
   }
+  body = includeGraphics(post, body);
   const recordTitle = ko ? "실험 기록" : "Experiment record";
   contents.push({name:recordTitle,id:"record"}, {name:ko ? "인용" : "Citation",id:"citation"});
   const toc = contents.map(s => `<a href="#${s.id}"${s.state ? ' class="sub"' : ""}>${s.state ?
@@ -178,7 +185,7 @@ function experimentEdition(post, files, ko) {
   </div>`;
   // All interactive controls and links must resolve to the same experiment in either language.
   const shape = JSON.stringify([sections.map(s => [s.id, s.state, s.figures]), Boolean(takeaway), Boolean(post.subtitle),
-    [...body.matchAll(/\b(?:id|value|href)="([^"]+)"|<details\b/g)].map(m => m[0])]);
+    [...body.matchAll(/\b(?:id|value|href)="([^"]+)"|<details\b/g)].map(m => m[0].replace(".html?lang=ko", ".html"))]);
   return { html, shape };
 }
 
@@ -210,8 +217,7 @@ function experimentAppendix(post, files, title, permalink) {
 // Essays use continuous prose. All languages share the same plotted data.
 function essayEdition(post, _files, ko) {
   const date = post.date.toISOString().slice(0, 10);
-  const body = marked.parse(post.markdownContent).replace(/<!-- graphic: ([a-z0-9-]+) -->/g,
-    (_, name) => read(join(dirname(post.srcPath), post.slug, name + ".html")));
+  const body = includeGraphics(post, marked.parse(post.markdownContent));
   const html = `<div class="exp-edition" lang="${ko ? "ko" : "en"}">
     <h1 class="post-title">${escape(post.title)}</h1>
     ${post.subtitle ? `<p class="exp-subtitle">${escape(post.subtitle)}</p>` : ""}
@@ -241,7 +247,8 @@ export function techPage(post, renderLayout) {
   const title = escape(post.title);
   const permalink = site.canonical + post.url;
   const figureCss = join(dirname(post.srcPath), post.slug, "figures.css");
-  const figureStyle = essay && existsSync(figureCss) ? read(figureCss) : "";
+  const figureStyle = (en.html.includes('class="paper-figure"') ? chartCss : "") +
+    (existsSync(figureCss) ? read(figureCss) : "");
   const inner = `<article class="post-article ${post.layout}" id="top">
     <div class="exp-toolbar">
       <a class="post-back" href="/posts/">← ${bilingual("All writing", "전체 글")}</a>

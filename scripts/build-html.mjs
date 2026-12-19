@@ -560,6 +560,7 @@ function copyStaticFiles() {
     "assets/css/top-menu.css",
     "assets/files/CV_HyogonRyu.pdf",
     "assets/files/how-to-use-git.pdf",
+    "assets/files/precision",
     "assets/files/secure-coding-slide.v2.pdf",
     "assets/images/playground-og.png",
     "assets/images/research",

@@ -1,0 +1,70 @@
+{
+  "stats": {
+    "rms": {
+      "components": 1085158,
+      "total": 4194304,
+      "rows": 2048,
+      "early_rel": 0.0023214305489927724,
+      "late_rel": 0.0016535357791658096,
+      "early_turn": 0.1326201760735568,
+      "late_turn": 0.09408450485838261,
+      "grad_equal": 0,
+      "early_route64": 17,
+      "late_route64": 13,
+      "swap": 22,
+      "strict_swap": 22,
+      "safe": 1696,
+      "late_closer": 2048,
+      "late_equal": 0
+    },
+    "router": {
+      "ties": 42,
+      "pre": 0,
+      "swaps": 16,
+      "low": 23,
+      "high": 19,
+      "gap50": 0.024539276957511902,
+      "gap01": 0.0003394659608602523,
+      "stable": 2006,
+      "guard": 1593,
+      "fallback": 0
+    },
+    "native": {
+      "hf_max_error": 0.0,
+      "hf_bf16_route_diff": 95,
+      "hf_bf16_boundary_ties": 48
+    }
+  },
+  "rope": [
+    {
+      "checkpoint": "250k",
+      "mode": "fp32",
+      "offset": 2048,
+      "head_rows": 32768,
+      "top_unique": 32768,
+      "top_switch": 0,
+      "tv50": 2.039596438407898e-07,
+      "tv99": 8.839902502586466e-06,
+      "tvmax": 2.74985286523588e-05,
+      "norm99": 6.73174938037313e-08,
+      "routes": 0,
+      "strict_routes": 0,
+      "ties": 0
+    },
+    {
+      "checkpoint": "250k",
+      "mode": "full_bf",
+      "offset": 2048,
+      "head_rows": 32768,
+      "top_unique": 32762,
+      "top_switch": 940,
+      "tv50": 0.000671128771500662,
+      "tv99": 0.009055658935533293,
+      "tvmax": 0.019855059683322906,
+      "norm99": 0.0034860132090608342,
+      "routes": 131,
+      "strict_routes": 131,
+      "ties": 0
+    }
+  ]
+}

@@ -1,0 +1,70 @@
+{
+  "z3": "5.5.0",
+  "torch": "2.16.0",
+  "queries": {
+    "rms_two_outputs": "sat",
+    "rope_stored_table": "sat",
+    "router_example": "sat",
+    "strict_inversion_after_rne": "unsat",
+    "unit_cell_escape": "unsat",
+    "normal_bf16_decay_change": "unsat"
+  },
+  "rms": {
+    "x": [
+      1.0,
+      3.0
+    ],
+    "u": [
+      0.44721317291259766,
+      1.341639518737793
+    ],
+    "weight": 1.125,
+    "early": [
+      0.50390625,
+      1.515625
+    ],
+    "late": [
+      0.50390625,
+      1.5078125
+    ]
+  },
+  "rope": {
+    "cos": 0.5390625,
+    "sin": 0.83984375,
+    "dot0": 1.0,
+    "dot1": 0.9959259033203125
+  },
+  "router": {
+    "block": "4",
+    "position": "58",
+    "score8": "0.3939221501350403",
+    "score9": "0.3938678503036499",
+    "expert8": "56",
+    "expert9": "11",
+    "bf8": "0.39453125",
+    "bf9": "0.39453125",
+    "moe_delta": "0.1434318350826485",
+    "block_delta": "0.0592198487412638"
+  },
+  "decay": {
+    "torch.float32": {
+      "dtype": "torch.float32",
+      "step": 1200,
+      "value": 0.9646615386009216,
+      "read": 0.96484375
+    },
+    "torch.bfloat16": {
+      "dtype": "torch.bfloat16",
+      "step": 1200,
+      "value": 1.0,
+      "read": 1.0
+    }
+  },
+  "adam_bound": {
+    "last": 1200,
+    "maxC": 6.0783577579503,
+    "step_max": 1200,
+    "certified_delta": 0.001854,
+    "half_gap": 0.001953125
+  }
+}

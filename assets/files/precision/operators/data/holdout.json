@@ -1,0 +1,20 @@
+{
+  "rms": 249,
+  "rms_tie": 0,
+  "rope32": 1,
+  "rope32_tie": 0,
+  "rope_bf": 1292,
+  "rope_bf_tie": 0,
+  "base_tie": 0,
+  "cast_tie": 198,
+  "swap": 97,
+  "expert_relative0": 0.001203092703764899,
+  "expert_relative1": 0.11410015672710655,
+  "mask_relative0": 0.0,
+  "mask_relative1": 0.11397790490742023,
+  "block_relative0": 0.00056613643416167,
+  "block_relative1": 0.05053985862057546,
+  "n": 30720,
+  "blocks": 240,
+  "swap_blocks": 87
+}
