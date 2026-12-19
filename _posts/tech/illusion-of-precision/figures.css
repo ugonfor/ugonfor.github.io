@@ -1,28 +1,29 @@
-.essay .post-content pre.opening{border:0;border-radius:0;background:#f6f7f8;color:var(--fg);padding:15px 18px; margin-bottom:1.1em}
+.essay .post-content pre.opening{border:0;border-radius:0;background:var(--fig-panel);color:var(--fg);padding:15px 18px; margin-bottom:1.1em}
 .essay .fig-heading { display:flex; gap:14px; margin:0 0 16px; align-items:baseline; }
-.essay .fig-heading>span {color:var(--b); font-size:13px; font-weight:600; white-space:nowrap;}
+.essay .fig-heading>span {color:var(--fig-ink); font-size:13px; font-weight:600; white-space:nowrap;}
 .essay .fig-heading>b {font-family:var(--font-serif);font-size:18px;font-weight:600; text-wrap:pretty;}
-.essay .basin{ fill:#fbf1e6 }
-.essay .guide {stroke:var(--o);stroke-width:1;stroke-dasharray:3 3}
-.essay .ok-path{stroke:var(--b);stroke-width:2}
-.essay .token-path {stroke:var(--o);stroke-width:2}
+.essay .basin{ fill:var(--fig-accent-wash) }
+.essay .guide {stroke:var(--fig-accent);stroke-width:1;stroke-dasharray:3 3}
+.essay .ok-path{stroke:var(--fig-ink);stroke-width:2}
+.essay .token-path {stroke:var(--fig-accent);stroke-width:2}
 .essay .dial{justify-content:space-between;gap:0 12px; max-width:580px; margin:0 auto}
 .essay .swatches .hollow::before{background:transparent;border:1.6px solid var(--fg)}
 .essay .swatches .tiny::before{border-radius:0;width:6px;height:6px}
-.essay .swatches .big::before{border-radius:0;background:var(--o)}
-.essay .swatches .blank::before{border-radius:0;background:#f1f4f5;box-shadow:inset 0 0 0 1px #c4ced8;}
+.essay .swatches .big::before{border-radius:0;background:var(--fig-accent)}
+.essay .swatches .blank::before{border-radius:0;background:var(--fig-panel);box-shadow:inset 0 0 0 1px var(--fig-rule);}
 .essay .projection,.essay .both-strips{display:none}
 .essay .readout{justify-content:space-evenly;color:var(--m);font-size:14px;gap:8px}
 .essay .readout strong{margin-left:6px;font:600 1.23em var(--font-serif);color:var(--fg)}
 .essay .striphead{justify-content:space-between;margin:18px 0 7px}
 .essay .striphead span{font-size:14px;color:var(--m)}
 .essay .striphead b{font-size:17px}
-.essay .map{aspect-ratio:8;min-height:72px; background:#f0f3f6;}
+.essay .map{aspect-ratio:8;min-height:72px; background:var(--fig-panel);}
 .essay .equations {display:grid;grid-template-columns:1fr 1fr;text-align:center;margin:1.6em 0}
 .essay .equations>div+div{border-left:1px solid var(--g)}
 .essay .equations div>span{display:block;margin-bottom:8px;color:var(--m)}
 .essay .equations strong{font:normal 23px var(--font-serif)}
-.essay mark{color:var(--b);background:#deebfc;padding:2px 4px 2px 0}
+.essay .equations .cast { background:var(--fig-accent-wash); padding:1px 3px; }
+.essay mark{color:var(--fig-accent);background:var(--fig-accent-wash);padding:2px 4px 2px 0}
 @media (max-width:620px){
  .essay .dial{justify-content:center;column-gap:12px}
  .essay .fig-heading{gap:10px}
@@ -43,12 +44,12 @@
  .essay .post-content pre.opening{margin-inline:-24px}
 }
 .essay .pair-controls{display:flex;flex-wrap:wrap;gap:3px 25px;align-items:center;justify-content:center}
-.essay .findword{display:inline-flex;align-items:center;gap:7px;accent-color:var(--b);cursor:pointer;min-height:36px;color:var(--m)}
+.essay .findword{display:inline-flex;align-items:center;gap:7px;accent-color:var(--fig-accent);cursor:pointer;min-height:36px;color:var(--m)}
 .essay .findword input{margin:0;cursor:pointer}
 .essay .mapbox{position:relative}
-.essay .beacon{display:none;position:absolute;top:84.375%;left:77.734375%;width:17px;height:17px;border:1.6px solid #222;box-shadow:0 0 0 1.5px white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
-.essay .beacon b{position:absolute;bottom:22px;left:50%;white-space:nowrap;transform:translateX(-50%);font-size:12px;padding:4px 7px;line-height:1.3;border-radius:3px;color:white;background:#1f2934;box-shadow:0 0 0 1px white}
-.essay .beacon b::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:#1f2934}
+.essay .beacon{display:none;position:absolute;top:84.375%;left:77.734375%;width:17px;height:17px;border:1.6px solid var(--fig-ink);box-shadow:0 0 0 1.5px white;border-radius:50%;transform:translate(-50%,-50%);pointer-events:none}
+.essay .beacon b{position:absolute;bottom:22px;left:50%;white-space:nowrap;transform:translateX(-50%);font-size:12px;padding:4px 7px;line-height:1.3;border-radius:3px;color:white;background:var(--fig-ink);box-shadow:0 0 0 1px white}
+.essay .beacon b::after{content:'';position:absolute;top:100%;left:50%;transform:translateX(-50%);border:5px solid transparent;border-top-color:var(--fig-ink)}
 .essay .paper-figure:has(#ble-show:checked) .beacon{display:block}
 .essay .paper-figure:has(#fmt-b:checked):has(#add-0:checked) .proj-b-0 {display:block}
 .essay .paper-figure:has(#fmt-b:checked):has(#add-4:checked) .proj-b-4 {display:block}
@@ -76,47 +77,47 @@
 .essay .paired-prefix { min-width:0; overflow:hidden; text-overflow:ellipsis; direction:rtl; text-align:left; unicode-bidi:plaintext; }
 .essay .paired-target { flex-shrink:0; max-width:62%; overflow:hidden; text-overflow:ellipsis; }
 .essay .paired-token small { font-size:13px; color:var(--m); display:block; margin-top:4px; }
-.essay .paired-winner { color:var(--b); }
+.essay .paired-winner { color:var(--fig-ink); }
 .essay .paired-values { display:grid; grid-template-columns:34% 34%; justify-content:space-between; text-align:center; }
 .essay .paired-values span { color:var(--m); font-size:13px; white-space:nowrap; }
-.essay .paired-values strong { display:block; font:600 22px/1.4 var(--font-serif); color:var(--o); }
+.essay .paired-values strong { display:block; font:600 22px/1.4 var(--font-serif); color:var(--fig-accent); }
 .essay .angle-plot { position:relative; height:234px; cursor:crosshair; margin-bottom:2px; }
 .essay .angle-plot :is(canvas,svg) { position:absolute; inset:0; width:100%; height:234px; }
-.essay .angle-spine { stroke:#94a7b7; stroke-width:1px; }
+.essay .angle-spine { stroke:var(--fig-axis); stroke-width:1px; }
 .essay .paper-figure .degree-tick { fill:var(--m); font-size:12px; }
 .essay .pair-choices, .essay .route-key { display:flex; gap:3px 9px; flex-wrap:wrap; justify-content:center; }
 .essay .pair-choices button, .essay .route-again {
-  font:500 13px/1.3 var(--doc-ui); color:var(--b); background:transparent; border:0; border-bottom:2px solid transparent;
+  font:500 13px/1.3 var(--doc-ui); color:var(--fig-ink); background:transparent; border:0; border-bottom:2px solid transparent;
   padding:8px 10px; cursor:pointer; min-height:36px;
 }
-.essay .pair-choices button[aria-pressed=true] { border-color:var(--b); background:#eef4fb; color:var(--fg); }
-.essay :is(.pair-choices button,.route-again):hover { border-color:var(--b); }
-.essay :is(.angle-plot,.pair-choices button,.route-again):focus-visible { outline:2px solid var(--b); outline-offset:1px; }
+.essay .pair-choices button[aria-pressed=true] { border-color:var(--fig-accent); background:var(--fig-panel); color:var(--fg); }
+.essay :is(.pair-choices button,.route-again):hover { border-color:var(--fig-ink); }
+.essay :is(.angle-plot,.pair-choices button,.route-again):focus-visible { outline:2px solid var(--fig-ink); outline-offset:1px; }
 .essay .plot-instruction { margin-top:9px; text-align:center; font-size:12.5px; color:var(--m); text-wrap:pretty; }
 .essay .all-pairs { text-align:center; margin:13px 0 0; }
-.essay .all-pairs summary { cursor:pointer; color:var(--b); font-size:13px; padding:6px 0; }
+.essay .all-pairs summary { cursor:pointer; color:var(--fig-ink); font-size:13px; padding:6px 0; }
 .essay .all-pairs[open] .pair-controls { margin:10px 0 0; }
 .essay .all-pairs summary:hover { text-decoration:underline; }
 
 /* Two score traces use the same scale and the same expert colours. */
-.essay .other-comma mark { color:var(--o); background:#ffebda; font-weight:700; padding-inline:2px 5px; }
+.essay .other-comma mark { color:var(--fig-accent); background:var(--fig-accent-wash); font-weight:700; padding-inline:2px 5px; }
 .essay .route-key { column-gap:20px; align-items:center; font-size:13px; color:var(--m); }
 .essay .route-key span { display:inline-flex; align-items:center; gap:5px; }
-.essay .route-key :is(.key-45,.key-6)::before { content:"";width:9px;height:9px;border-radius:50%;background:var(--b); }
-.essay .route-key .key-6::before { background:var(--o); }
+.essay .route-key :is(.key-45,.key-6)::before { content:"";width:9px;height:9px;border-radius:50%;background:var(--fig-ink); }
+.essay .route-key .key-6::before { width:8px; height:8px; border-radius:0; transform:rotate(45deg); background:var(--fig-accent); }
 .essay .route-columns { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); margin:18px 0 12px; }
 .essay .route-panel { min-width:0; padding-right:14px; }
 .essay .route-panel + .route-panel { border-left:1px solid var(--g); padding:0 0 0 14px; }
 .essay .route-stage { display:grid; gap:6px; justify-items:center; }
 .essay .route-stage > b { font-size:15px; }
 .essay .route-formula { font:18px/1.5 var(--font-serif); }
-.essay .route-formula b, .essay .route-key b { background:#fff0d7; color:#78380d; padding:1px 3px; font-weight:600; }
+.essay .route-formula b, .essay .route-key b { background:var(--fig-accent-wash); color:var(--fig-accent); padding:1px 3px; font-weight:600; }
 .essay .route-panel svg { width:100%; height:auto; margin:12px auto 8px; max-width:325px; }
 .essay .route-panel .r-label { font-size:12.5px; fill:var(--m); }
 .essay .route-panel .r-value { font-size:14px; font-weight:550; }
 .essay .route-panel .r-result { font-size:14px; font-weight:600; }
-.essay .route-panel .first { color:var(--b); }
-.essay .route-panel .second { color:var(--o); }
+.essay .route-panel .first { color:var(--fig-ink); }
+.essay .route-panel .second { color:var(--fig-accent); }
 .essay .route-panel .r-track { stroke:currentColor; }
 .essay .route-panel :is(.r-dot,.r-value.first,.r-value.second) { fill:currentColor; }
 .essay .route-caught { display:flex; align-items:baseline; justify-content:center; gap:10px; font-size:13px; color:var(--m); }
@@ -126,22 +127,25 @@
 .essay .route-again span { font-size:16px; }
 
 /* At each checkpoint the three disjoint groups account for every position. */
-.essay .timeline { --h:154px; --hatch:repeating-linear-gradient(135deg,#f3f6f8 0 3px,#b6c3cd 3px 4.5px); }
+.essay .timeline { --h:154px; --hatch:repeating-linear-gradient(135deg,var(--fig-panel) 0 3px,var(--fig-axis) 3px 4.5px); }
 .essay .timeline-head { display:flex; align-items:baseline; justify-content:space-between; flex-wrap:wrap; gap:5px 12px; margin:0 0 20px; }
 .essay .timeline-head strong { font-size:16px; font-weight:550; }
 .essay .time-token { font-size:20px; }
-.essay .time-token b { font-style:normal; font-size:19px; color:var(--b); margin-left:7px; }
-.essay .time-token .hot { color:var(--o); }
+.essay .time-token b { font-style:normal; font-size:19px; color:var(--fig-ink); margin-left:7px; }
+.essay .time-token .hot { color:var(--fig-accent); }
 .essay .times { position:relative; border:none; padding:0 0 0 41px; margin:0; min-width:0; }
 .essay .times legend { position:absolute; width:1px;height:1px;overflow:hidden;clip-path:inset(50%); }
 .essay .time-axis { position:absolute; white-space:nowrap; inset:-7px auto auto 0; display:flex; flex-direction:column; justify-content:space-between; width:35px; height:calc(var(--h) + 15px); font-size:12px; color:var(--m); text-align:right; }
 .essay .time-bars { display:grid; position:relative; grid-template-columns:repeat(8,minmax(0,1fr)); }
-.essay .time-bars::before { position:absolute; inset:0 0 auto; content:""; height:var(--h); box-sizing:border-box; border-block:1px solid #d2dbe2; background:linear-gradient(transparent calc(50% - .5px),#d2dbe2 calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)); }
+.essay .time-bars::before { position:absolute; inset:0 0 auto; content:""; height:var(--h); box-sizing:border-box; border-block:1px solid var(--fig-rule); background:linear-gradient(transparent calc(50% - .5px),var(--fig-rule) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px)); }
 .essay .time-bars label { position:relative; text-align:center; color:var(--m); font-size:12.5px; min-width:0; }
 .essay .time-bars input { appearance:none; position:absolute; cursor:pointer; margin:0; inset:0; width:100%;height:100%; z-index:2; opacity:0; }
 .essay .stage-bar { display:flex; flex-direction:column; justify-content:space-between; align-items:stretch; height:var(--h); width:65%; margin:0 auto 8px; background:var(--hatch); }
-.essay .stage-bar i:first-child { height:var(--over); background:var(--o); }
-.essay .stage-bar i:last-child { height:var(--proved); background:var(--b); }
+.essay .stage-bar i:first-child { height:var(--over); background:var(--fig-accent); }
+.essay .stage-bar i:last-child { height:var(--proved); }
+.essay .stage-bar i:last-child, .essay .time-readout .covered span::before {
+  background:white; box-shadow:inset 0 0 0 1.6px var(--fig-ink);
+}
 .essay .time-bars input:is(:checked,:focus-visible,:hover)+span { outline:1px solid var(--fg); outline-offset:2px; }
 .essay .time-bars input:checked+span { outline-width:2px; }
 .essay .time-bars input:checked~span:last-child { color:var(--fg);font-weight:700; }
@@ -149,9 +153,9 @@
 .essay .time-readout { margin:18px auto 0; max-width:440px; }
 .essay .time-readout > div { display:grid; align-items:baseline; grid-template-columns:1fr 56px 64px; gap:8px; padding:4px 0; font-size:14px; }
 .essay .time-readout span { position:relative; padding-left:20px; }
-.essay .time-readout span::before { content:""; width:11px; height:11px; top:4px; left:0; position:absolute; background:var(--b); }
-.essay .time-readout .unresolved span::before { background:var(--hatch);box-shadow:inset 0 0 0 1px #acbcc6; }
-.essay .time-readout .over span::before { background:var(--o); }
+.essay .time-readout span::before { content:""; width:11px; height:11px; top:4px; left:0; position:absolute; }
+.essay .time-readout .unresolved span::before { background:var(--hatch);box-shadow:inset 0 0 0 1px var(--fig-axis); }
+.essay .time-readout .over span::before { background:var(--fig-accent); }
 .essay .time-readout :is(b,small) { text-align:right; white-space:nowrap; }
 .essay .time-readout small { font-size:13px; color:var(--m); }
 

@@ -29,6 +29,17 @@ author: human
 
 </details>
 
+<details class="guide" open>
+<summary>Author notes · palette and figures</summary>
+
+Download editable HTML and CSS from the [experiment figure template](https://ugonfor.kr/experiments/template/).
+
+- Use ink `#131215` for type and the reference, gray `#CBCBCC` for context and KU crimson `#872434` for the change to follow. Use a white background.
+- Reuse `var(--fig-ink)`, `var(--fig-gray)` and `var(--fig-accent)`. Keep labels dark enough to read.
+- Align shared inputs and highlight the operation that moves. Compare values on one scale with circles and diamonds or solid and dashed lines. Check the figure in grayscale and on narrow screens.
+
+</details>
+
 <div class="sample-cover">[Cover · animate the central measurement here]</div>
 
 ## Setup

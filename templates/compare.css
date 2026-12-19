@@ -1,0 +1,105 @@
+/* Two paths share an input. Highlight the operation that moves. */
+.flow-compare, .paired-chart {
+  --fig-ui: -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Malgun Gothic", sans-serif;
+  font: 14px/1.42 var(--fig-ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--fig-ink);
+  text-align: center;
+  max-width: 580px;
+  margin: 0 auto;
+  break-inside: avoid;
+}
+.flow-compare *, .paired-chart * { box-sizing: border-box; }
+.flow-compare b, .flow-out strong { font: 600 18px/1.36 Georgia, serif; font-variant-numeric: lining-nums tabular-nums; }
+.flow-start { margin: 0 auto; color: var(--fig-muted); }
+.flow-start b { margin-left: .4em; color: var(--fig-ink); white-space: nowrap; }
+.flow-lanes { position:relative; display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin-top: 19px; }
+.flow-lane { position: relative; padding: 19px 0 0; }
+.flow-lane::before {
+  content: ""; position:absolute; top:0; width:50%; right:0; height:18px;
+  border: solid var(--fig-axis); border-width:1px 0 0 1px;
+}
+.flow-lane + .flow-lane::before { left:0; border-width:1px 1px 0 0; }
+.flow-lanes::before { content:""; position:absolute; height:12px; margin-top:-12px; left:50%; border-left:1px solid var(--fig-axis); }
+.flow-step {
+  width:86%; max-width:196px; padding:7px 2px; margin:0 auto 24px; position:relative;
+  background:var(--fig-panel); color:var(--fig-ink); border:1px solid var(--fig-rule);
+}
+.flow-step::after { content:""; position:absolute; top:100%; left:50%; height:18px; border-left:1px solid var(--fig-axis); }
+.flow-step::before {
+  content:""; position:absolute; top:calc(100% + 15px); left:calc(50% - 3px);
+  border-left:3.5px solid transparent; border-right:3.5px solid transparent; border-top:5px solid var(--fig-muted);
+}
+.flow-write { background:var(--fig-accent-wash); border-color:var(--fig-accent); }
+.flow-write span { color:var(--fig-accent); font-weight:600; }
+.flow-step b, .flow-out strong { display:block; margin-top:2px; }
+.flow-out strong { font-size:21px; color:inherit; }
+.flow-out.ref, .paired-chart .ref { color:var(--fig-ink); }
+.flow-out.changed, .paired-chart .changed { color:var(--fig-accent); }
+.flow-out span::before, .paired-chart .method::before {
+  content:""; display:inline-block; margin-right:7px; background:currentColor; width:8px; height:8px;
+  vertical-align: .08em; border-radius:50%;
+}
+.flow-out.changed span::before, .paired-chart .changed .method::before { border-radius:0; transform:rotate(45deg); width:7px; height:7px; background:white; border:1.5px solid currentColor; }
+.flow-unit { font-size:13px; text-wrap:balance; color:var(--fig-muted); margin-top:13px; }
+@media(max-width:480px) {
+  .flow-compare, .paired-chart { font-size:13px; }
+  .flow-start b, .flow-step b { font-size:16px; }
+  .flow-out strong { font-size:18px; }
+  .flow-step { width:93%; }
+  .flow-unit { font-size:12px; }
+}
+@media print { .flow-compare, .paired-chart { print-color-adjust:exact; } }
+
+/* Labeled horizontal dumbbells. The values in the last column are in the axis unit. */
+.paired-chart .pair-key { display:flex; justify-content:center; gap:24px; margin:0 auto 15px; }
+.paired-chart .pair-row {
+  display:grid; grid-template-columns:56px minmax(0,1fr) 92px;
+  align-items:center; text-align:right; gap:16px; min-height:42px;
+}
+.paired-chart .pair-row > :first-child { text-align:left; }
+.paired-chart .pair-row > b { font-weight:500; }
+.paired-chart .pair-scale {
+  --x1:calc((var(--a) - var(--low)) * 100% / (var(--high) - var(--low)));
+  --x2:calc((var(--b) - var(--low)) * 100% / (var(--high) - var(--low)));
+  height:100%; position:relative;
+  border-inline:1px solid var(--fig-grid);
+  background:linear-gradient(to right, transparent calc(50% - .5px),var(--fig-grid) calc(50% - .5px) calc(50% + .5px),transparent calc(50% + .5px));
+}
+.paired-chart .pair-scale i { display:block; position:absolute; top:50%; }
+.paired-chart .pair-link { left:min(var(--x1),var(--x2)); width:calc(max(var(--x1),var(--x2)) - min(var(--x1),var(--x2))); height:1.5px; background:var(--fig-muted); }
+.paired-chart .point-a, .paired-chart .point-b { transform:translate(-50%,-50%); }
+.paired-chart .point-a { left:var(--x1); width:8px; height:8px; border-radius:50%; background:var(--fig-ink); }
+.paired-chart .point-b {
+  left:var(--x2); width:14px; height:14px; border:2px solid var(--fig-accent);
+  background:white; transform:translate(-50%,-50%) rotate(45deg);
+}
+.paired-chart .pair-axis, .paired-chart .pair-ticks { color:var(--fig-muted); font-size:13px; min-height:32px; }
+.paired-chart .pair-axis > :nth-child(2) { text-align:center; }
+.paired-chart .pair-ticks > :nth-child(2) { position:relative; }
+.paired-chart .pair-ticks b { position:absolute; transform:translate(-50%,-50%); font-weight:400; }
+.paired-chart .pair-ticks b:first-child { left:0; }
+.paired-chart .pair-ticks b:nth-child(2) { left:50%; }
+.paired-chart .pair-ticks b:last-child { left:100%; }
+.sample-result { margin:0 auto 1.8em; padding-top:16px; border-top:1px solid var(--fig-rule); break-inside:avoid; }
+.comparison-heading { margin-bottom:20px; line-height:1.32; }
+.comparison-heading > span {
+  font:600 12px/1.5 -apple-system,BlinkMacSystemFont,sans-serif; display:block;
+  color:var(--fig-muted); margin-bottom:4px; letter-spacing:.025em;
+}
+.comparison-heading > b { font-size:1.06em; text-wrap:pretty; }
+.sample-result figcaption { font-size:15px; color:var(--fig-muted); margin-top:15px; line-height:1.5; }
+@media(max-width:480px){
+  .paired-chart .pair-row { grid-template-columns:38px minmax(0,1fr) 74px; gap:10px; min-height:37px; }
+  .paired-chart .pair-axis, .paired-chart .pair-ticks { font-size:11.5px; }
+  .paired-chart .pair-axis { margin-bottom:5px; }
+  .paired-chart .pair-ticks { min-height:26px; }
+  .paired-chart .pair-key { gap:15px; }
+  .paired-chart .pair-row > :last-child { white-space:nowrap; }
+  .paired-chart .pair-row > :nth-child(2) { min-width:0; }
+}
+@media(max-width:365px){
+  .paired-chart .pair-row { grid-template-columns:36px minmax(0,1fr) 68px; gap:7px; font-size:12px; }
+  .paired-chart .pair-ticks { font-size:10.5px; }
+  .paired-chart .pair-axis { font-size:11px; }
+}

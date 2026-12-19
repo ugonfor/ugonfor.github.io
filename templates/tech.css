@@ -1,5 +1,22 @@
-/* The shared post theme owns the typography, column, navigation and colors. */
-.experiment { --signal: #a04422; --shade: #edf2fa; }
+/* Only the essay, the experiments and their guide load this stylesheet. */
+:root {
+  --ink: var(--fig-ink);
+  --link: var(--fig-ink);
+  --link-hover: var(--fig-accent);
+}
+.post-article .post-content a, .post-article .exp-end a {
+  text-decoration: underline;
+  text-decoration-color: var(--fig-axis);
+  text-decoration-thickness: 1px;
+  text-underline-offset: .17em;
+}
+.post-article .post-content a:hover, .post-article .exp-end a:hover,
+.post-article summary:hover, .post-article .exp-language button:hover {
+  color: var(--fig-accent);
+  text-decoration-color: currentColor;
+}
+.post-article .exp-language button[aria-pressed=true] { box-shadow: inset 0 -2px var(--fig-accent); }
+.experiment { --signal: var(--fig-accent); --shade: var(--fig-panel); }
 .experiment :is(h2,h3,figure) { scroll-margin-top: 64px; }
 .experiment .standfirst { margin: 16px 0 0; font-style: italic; }
 .exp-layout { position: relative; margin-top: 24px; }
@@ -10,7 +27,7 @@
     margin-right: 36px; position: sticky; top: 56px; align-self: start; max-height: calc(100vh - 74px);
     overflow: auto; font-size: 14px; line-height: 1.34; }
   .exp-layout aside a { display: block; margin-top: 9px; color: var(--muted); }
-  .exp-layout aside a.active, .exp-layout aside a:hover { color: var(--link); text-decoration: underline; }
+  .exp-layout aside a.active, .exp-layout aside a:hover { color: var(--fig-accent); text-decoration: underline; }
   .exp-layout aside .sub { padding-left: 15px; text-indent: -13px; font-size: 13px; }
   .exp-layout aside span { color: var(--link); font-size: 10px; }
 }
@@ -29,7 +46,7 @@
 .experiment .guide { border-left: 2px solid var(--line); padding-left: 16px; color: var(--ink-soft); margin: 18px 0; }
 .experiment .sample-cover, .experiment .sample-chart {
   display: grid; place-items: center; aspect-ratio: 16/9; text-align: center; padding: 1em;
-  background: #fafafa; border: 1px dashed var(--line); color: var(--muted); font-size: .94em;
+  background: var(--fig-panel); border: 1px dashed var(--line); color: var(--muted); font-size: .94em;
 }
 .experiment .exp-map { padding-left: 20px; }
 .experiment .exp-map li { padding: 4px 0 6px 3px; }
@@ -38,7 +55,8 @@
 .experiment .exp-map time { flex-shrink: 0; font-size: 13px; line-height: 2; }
 .experiment .paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 16px 0; font-size: 15px; line-height: 1.5; }
 .experiment .paths > div { padding: 0 14px; border-left: 2px solid var(--line); }
-.experiment .paths > div:last-child { border-color: var(--link); }
+.experiment .paths > div:first-child { border-color: var(--fig-ink); }
+.experiment .paths > div:last-child { border-color: var(--fig-accent); }
 .experiment .paths b { display: block; margin-bottom: 4px; }
 .experiment .record-scroll { overflow-x: auto; }
 .experiment .runs table { margin: .5em 0; font-variant-numeric: tabular-nums; }
@@ -50,7 +68,7 @@
 .experiment svg text { font-family: var(--font-serif); font-variant-numeric: tabular-nums; }
 .experiment button, .experiment select { background: white; border: 1px solid var(--line); color: var(--link); padding: 3px 9px; font: inherit; cursor: pointer; border-radius: 3px; }
 .experiment button:hover { background: var(--shade); }
-.experiment input[type=range] { accent-color: var(--link); min-width: 0; width: 100%; cursor: pointer; }
+.experiment input[type=range] { accent-color: var(--fig-accent); min-width: 0; width: 100%; cursor: pointer; }
 .experiment .controls { display: flex; align-items: center; gap: 12px; font-size: 15px; font-variant-numeric: tabular-nums; line-height: 1.4; }
 .experiment .controls label, .experiment .controls button { white-space: nowrap; }
 .experiment .controls output { min-width: 3ch; display: inline-block; }

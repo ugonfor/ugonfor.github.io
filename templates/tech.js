@@ -21,7 +21,7 @@ if (chooser) {
   const buttons = chooser.querySelectorAll("button");
   chooser.hidden = false;
   const landmarks = () => [...article.querySelectorAll(
-    ".post-title,.exp-subtitle,.standfirst,.post-content > :is(h2,h3,p,figure,ul,div[id],.paths,.formula,pre),.exp-map li,details > :is(summary,p,div[id],ul)"
+    ".post-title,.exp-subtitle,.standfirst,.post-content > :is(h2,h3,p,figure,ul,div[id],.paths,.formula,pre),.figure-examples > figure,.exp-map li,details > :is(summary,p,div[id],ul)"
   )];
   function switchLanguage(lang, initial = false) {
     const active = article.querySelector(".exp-edition");

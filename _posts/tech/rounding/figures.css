@@ -1,22 +1,22 @@
-.paper-figure .interval{stroke:var(--b);stroke-width:3}
-.paper-figure .gridline{stroke:#dce2e6;stroke-width:1}
+.paper-figure .interval{stroke:var(--fig-ink);stroke-width:3}
+.paper-figure .gridline{stroke:var(--fig-grid);stroke-width:1}
 .paper-figure .dashed:not(.mark){stroke-dasharray:4.5 3}
-.paper-figure .mark.dashed{stroke:var(--o);fill:white;stroke-width:1.8}
-.paper-figure .strand{stroke:var(--b);opacity:.24;stroke-width:1.35}
+.paper-figure .mark.dashed{stroke:var(--fig-accent);fill:white;stroke-width:1.8}
+.paper-figure .strand{stroke:var(--fig-ink);opacity:.24;stroke-width:1.35}
 .paper-figure .series{justify-content:flex-start;margin:4px 0 18px}
-.paper-figure .series span::before{border-radius:0;height:0;width:22px;border-top:2px solid var(--b);background:transparent}
-.paper-figure .series span.ds::before{border-top:2px dashed var(--o)}
+.paper-figure .series span::before{border-radius:0;height:0;width:22px;border-top:2px solid var(--fig-ink);background:transparent}
+.paper-figure .series span.ds::before{border-top:2px dashed var(--fig-accent)}
 .paper-figure .slope-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:18px;text-align:center;margin-top:13px}
 .paper-figure .pair-values{display:flex;align-items:center;justify-content:space-between;padding:0 4% 0 13%;margin:6px 0;font-weight:400;color:var(--m)}
-.paper-figure .pair-values b{font:600 19px var(--font-serif);color:var(--b)}
+.paper-figure .pair-values b{font:600 19px var(--font-serif);color:var(--fig-ink)}
 .paper-figure .cov{margin-top:14px;text-align:center;}
 .paper-figure .cov>strong{display:block;margin-bottom:4px}
 .paper-figure .witness-table{margin:18px auto 8px;max-width:490px}
-.paper-figure .witness-table>div{display:grid;grid-template-columns:1fr 1.8fr .52fr 1fr;text-align:right;padding:6px 2px;border-top:1px solid #e9edf0}
+.paper-figure .witness-table>div{display:grid;grid-template-columns:1fr 1.8fr .52fr 1fr;text-align:right;padding:6px 2px;border-top:1px solid var(--fig-grid)}
 .paper-figure .witness-table>div span:first-child{text-align:left}
 .paper-figure .witness-table .cast{text-align:center}
 .paper-figure .witness-table>div:first-child{border-top:0;color:var(--m)}
-.paper-figure .witness-table>div:last-child{color:var(--b);font-weight:600;border-top-color:var(--g)}
+.paper-figure .witness-table>div:last-child{color:var(--fig-ink);font-weight:600;border-top-color:var(--g)}
 @media (max-width:620px){
  .paper-figure .slope-pair{grid-template-columns:minmax(0,1fr);max-width:345px;margin:0 auto}
 }
@@ -26,7 +26,7 @@
 .paper-figure .ratio-counts table :is(th,td){padding:7px 3px;text-align:right;white-space:nowrap}
 .paper-figure .ratio-counts table tr th:first-child{text-align:left}
 .paper-figure .ratio-counts table th{font-weight:500}
-.paper-figure .ratio-counts tbody tr:first-child td:not(:nth-child(3)){font-weight:600;color:var(--o)}
+.paper-figure .ratio-counts tbody tr:first-child td:not(:nth-child(3)){font-weight:600;color:var(--fig-accent)}
 .paper-figure .op-final {margin-top:16px;padding-top:12px;border-top:1px solid var(--g)}
 .paper-figure .op-final b {font-weight:600;font-size:1.12em;white-space:nowrap}
 .paper-figure .op-cap {margin:12px auto 9px;color:var(--fg)}
@@ -34,11 +34,11 @@
 .paper-figure .op-plot .op-display {display:none}
 .paper-figure .op-plot:has(#op-which-rms:checked) .show-rms,.paper-figure .op-plot:has(#op-which-rope:checked) .show-rope,.paper-figure .op-plot:has(#op-which-gate:checked) .show-gate,.paper-figure .op-plot:has(#op-lr-high:checked) .show-high,.paper-figure .op-plot:has(#op-lr-low:checked) .show-low {display:block}
 .paper-figure .op-plot .pick {justify-content:center;gap:3px 12px;margin:0 auto 12px}
-.paper-figure .op-plot .pick input:focus-visible+span {outline:2px solid var(--b);outline-offset:-1px}
+.paper-figure .op-plot .pick input:focus-visible+span {outline:2px solid var(--fig-ink);outline-offset:-1px}
 @media(max-width:420px){.paper-figure .op-plot .pick span{padding-inline:6px}.paper-figure .op-plot,.paper-figure .op-row{font-size:12.5px}.paper-figure .op-row {column-gap:12px}}
 @media print{.paper-figure .op-plot .pick{display:none}.paper-figure .op-plot .op-display{display:block!important;break-inside:avoid}}
-.paper-figure .navy{stroke:var(--b);stroke-width:2}
-.paper-figure .rust{stroke:var(--o);stroke-width:2}
+.paper-figure .reference{stroke:var(--fig-ink);stroke-width:2}
+.paper-figure .highlight{stroke:var(--fig-accent);stroke-width:2}
 .paper-figure .bold{stroke-width:3}
 @media(max-width:444px){.paper-figure .ratio-counts{font-size:12px}}
 @supports not selector(:has(*)){.paper-figure .op-plot .pick{display:none}.paper-figure .op-plot .op-display{display:block}}

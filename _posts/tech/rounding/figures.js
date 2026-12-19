@@ -82,7 +82,10 @@ const num = n=>n.toLocaleString("en-US");
 const pct=(part,whole,decimals=1)=>(100*part/whole).toFixed(decimals)+'%';
 const fmt=(n,d=3)=>n.toFixed(d);
 const angle=n=>(n>=1?n.toFixed(2):n>=.01?n.toFixed(3):n.toFixed(4))+'°';
-const ink='#191919', gray='#555', blue='#29549b', red='#a04422', green='#267268', grid='#e3e3e3';
+const ink='var(--fig-ink)', gray='var(--fig-muted)', grid='var(--fig-grid)';
+const accent='var(--fig-accent)';
+// Keep marker shape and line style tied to the series, even when its order changes.
+const symbol = color => color===ink ? 0 : color===accent ? 1 : 2;
 const txt=(x,y,v,anchor='start',color=gray,size=14,bold=false)=>
   `<text x="${x}" y="${y}" text-anchor="${anchor}" fill="${color}" font-size="${size}" font-weight="${bold?600:400}">${v}</text>`;
 const ln=(x,y,a,b,color=grid,weight=1,dash='')=>
@@ -97,7 +100,7 @@ function table(id,headers,rows) {
     <tbody>${rows.map(row=>'<tr>'+row.map(c=>'<td>'+local(c)+'</td>').join('')+'</tr>').join('')}</tbody></table></div>`;
 }
 function legend(items) {
-  return '<div class="lm-legend">'+items.map(({label,color},i)=>`<span style="color:${color}">${['●','◆','■'][i]} ${label}</span>`).join('')+'</div>';
+  return '<div class="lm-legend">'+items.map(({label,color})=>`<span style="color:${color}">${['●','◆','■'][symbol(color)]} ${label}</span>`).join('')+'</div>';
 }
 function trace(id,{title,labels,series,ticks,unit='',log=false,active=-1,axis='Checkpoint (step)'}) {
   title=local(title);
@@ -114,11 +117,12 @@ function trace(id,{title,labels,series,ticks,unit='',log=false,active=-1,axis='C
   }
   labels.forEach((t,i)=>{
     const k=small?10.6:13;
-    items.push(txt(x(i),bottom+18,shortStep(t),'middle',i===active?blue:gray,k,i===active));
+    items.push(txt(x(i),bottom+18,shortStep(t),'middle',i===active?ink:gray,k,i===active));
   });
   items.push(txt((left+right)/2,h-6,axis,'middle',gray,small?12:14));
   if(active>=0) items.push(ln(x(active),top,x(active),bottom,gray,1,'3 4'));
-  for (const [index,s] of series.entries()) {
+  for (const s of series) {
+    const index = symbol(s.color);
     const coords=s.data.map((v,i)=>[x(i),y(v)]);
     items.push(`<polyline points="${coords.join(' ')}" fill="none" stroke="${s.color}" stroke-width="1.9" stroke-dasharray="${['','6 3','2 3'][index]}"/>`);
     coords.forEach(([px,py],i)=>{
@@ -138,20 +142,20 @@ function demo(){
   const a=[txt(0,top+4,local(small?'Logits':'LM head output'),'start',ink,small?13:15),
     txt(0,low+4,local(small?'BF16':'Stored in BF16'),'start',ink,small?13:15),
     ln(left-18,top,right+18,top),ln(left-18,low,right+18,low),
-    ln(left,top,left,low,gray,1.6),ln(right,top,tied?left:right,low,blue,2.2),
-    txt(left,top-14,c,'middle',gray,small?13:16),txt(right,top-14,t,'middle',blue,small?13:16,true),
-    dot(left,top,4.6,gray),dot(right,top,5.2,blue)];
+    ln(left,top,left,low,gray,1.6),ln(right,top,tied?left:right,low,tied?accent:ink,2.2),
+    txt(left,top-14,c,'middle',gray,small?13:16),txt(right,top-14,t,'middle',ink,small?13:16,true),
+    dot(left,top,4.6,gray),dot(right,top,5.2,ink)];
   if(tied){
-    a.push(dot(left,low,7,blue),dot(left,low,3,'white'),txt(left,low+25,u,'middle',blue,small?14:16,true),
-      txt(right,low+5,local('Tie'),'middle',red,15,true));
+    a.push(dot(left,low,7,ink),dot(left,low,3,'white'),txt(left,low+25,u,'middle',ink,small?14:16,true),
+      txt(right,low+5,local('Tie'),'middle',accent,15,true));
   }else{
-    a.push(dot(left,low,4.6,gray),dot(right,low,5.2,blue),
-      txt(left,low+25,v,'middle',gray,small?13:16),txt(right,low+25,u,'middle',blue,small?13:16,true));
+    a.push(dot(left,low,4.6,gray),dot(right,low,5.2,ink),
+      txt(left,low+25,v,'middle',gray,small?13:16),txt(right,low+25,u,'middle',ink,small?13:16,true));
   }
   svg("demo-plot",w,157,korean() ? `공통으로 ${c} 더하기. 로짓 ${t}, ${c}를 반올림하면 ${u}, ${v}.` : `Shift ${c}. Logits ${t} and ${c} round to ${u} and ${v}.`,a);
   $("offset").value=c;
   $("translation").setAttribute("aria-valuetext",String(c));
-  $("demo-readout").innerHTML=`<div class="lm-pair"><span>${local('Cast first')} <b style="color:${tied?red:blue}">${fmt(row.raw[i],6)}</b></span><span>${local('Center first')} <b>${fmt(row.centered[i],6)}</b></span></div><small>${korean()?"교차 엔트로피의 단위는 nat이다. 파란색은 정답 토큰이다.":"Cross-entropy in nats. Blue marks the target token."}</small>`;
+  $("demo-readout").innerHTML=`<div class="lm-pair"><span>${local('Cast first')} <b style="color:${tied?accent:ink}">${fmt(row.raw[i],6)}</b></span><span>${local('Center first')} <b>${fmt(row.centered[i],6)}</b></span></div><small>${korean()?"교차 엔트로피의 단위는 nat이다. 위쪽의 굵은 숫자가 정답 로짓이다.":"Cross-entropy in nats. The bold input is the target logit."}</small>`;
 }
 const reduced=matchMedia("(prefers-reduced-motion: reduce)");
 let timer;
@@ -181,15 +185,15 @@ function exposure(){
   const view=$("quantity").value;
   if(view==="scale") {
     trace("distribution",{title:"Scale near the top logit · log axis",labels:steps,active:index,log:true,ticks:[.01,.1,1,10],
-      series:[{label:"Median top gap",color:blue,data:probes.map(p=>p.margin.p50)},
-        {label:"BF16 spacing at median maximum",color:red,data:probes.map(p=>2**(Math.floor(Math.log2(p.zmax.p50))-7))}]});
+      series:[{label:"Median top gap",color:ink,data:probes.map(p=>p.margin.p50)},
+        {label:"BF16 spacing at median maximum",color:accent,data:probes.map(p=>2**(Math.floor(Math.log2(p.zmax.p50))-7))}]});
   } else if(view==="offset") {
     trace("distribution",{title:"Maximum logit per token · log axis",labels:steps,active:index,log:true,ticks:[1,10,100,1000,2000],
-      series:[{label:"Median",color:blue,data:probes.map(p=>p.zmax.p50)},
-        {label:"95th percentile",color:red,data:probes.map(p=>p.zmax.p95)}]});
+      series:[{label:"Median",color:ink,data:probes.map(p=>p.zmax.p50)},
+        {label:"95th percentile",color:accent,data:probes.map(p=>p.zmax.p95)}]});
   } else trace("distribution",{title:'Share of token positions',labels:steps,active:index,ticks:[0,25,50,75,100],unit:'%',
-    series:[{label:'Loss gap > 0.01 nat',color:blue,data:probes.map(p=>100*p.gt01/p.n)},
-            {label:'New tie at the top',color:red,data:probes.map(p=>100*p.ties/p.n)}]});
+    series:[{label:'Loss gap > 0.01 nat',color:ink,data:probes.map(p=>100*p.gt01/p.n)},
+            {label:'New tie at the top',color:accent,data:probes.map(p=>100*p.ties/p.n)}]});
   const ulp=2**(Math.floor(Math.log2(d.zmax.p50))-7);
   const gap=ulp<1 ? '1/'+(1/ulp) : ulp;
   table('exposure',[korean()?num(s)+'스텝':'At step '+num(s),'Value'],[
@@ -207,8 +211,8 @@ function rotation(){
   const stats=steps.map(s=>at("angles",s).summary);
   const median=(k,d)=>d[k][mode].p50;
   trace("rotation",{title:'Angle to the FP32 gradient · log scale',labels:steps,log:true,ticks:[.0001,.001,.01,.1,1,10,100],unit:'°',
-    series:[{label:'Cast first',color:red,data:stats.map(d=>median('raw_ref',d))},
-      {label:'Center first',color:blue,data:stats.map(d=>median('center_ref',d))}]});
+    series:[{label:'Cast first',color:accent,data:stats.map(d=>median('raw_ref',d))},
+      {label:'Center first',color:ink,data:stats.map(d=>median('center_ref',d))}]});
   table("rotation-values",['Final checkpoint','Median','Maximum'],
     [['Cast first','raw_ref'],['Center first','center_ref'],['Between paths','shift']].map(([label,k])=>{
       const d=stats.at(-1)[k][mode];return [label,angle(d.p50),angle(d.max)];
@@ -220,14 +224,14 @@ function budget(){
   if ($("budget-quantity").value==="coverage") {
 
     trace("budget-plot",{title:'Share of token positions at or below 1°',labels:steps,ticks:[0,25,50,75,100],unit:'%',
-      series:[{label:'Observed ≤ 1°',color:blue,data:rows.map(d=>100*(d.angle.n-d.beyond_one)/d.angle.n)},
-              {label:'Certified ≤ 1°',color:red,data:rows.map(d=>100*d.certified1/d.angle.n)}]});
+      series:[{label:'Observed ≤ 1°',color:ink,data:rows.map(d=>100*(d.angle.n-d.beyond_one)/d.angle.n)},
+              {label:'Certified ≤ 1°',color:accent,data:rows.map(d=>100*d.certified1/d.angle.n)}]});
     table("budget-table",['Step','Guaranteed','Unresolved','Measured > 1°'],rows.map((d,i)=>
       [shortStep(steps[i]),num(d.certified1),num(d.angle.n-d.certified1),num(d.beyond_one)]));
   } else {
     trace("budget-plot",{title:'Median turn per token · log scale',labels:steps,log:true,ticks:[.0001,.001,.01,.1,1,10,100],unit:'°',
-      series:[{label:'Observed in FP64',color:blue,data:rows.map(d=>d.angle.p50)},
-              {label:'Pre-cast upper bound',color:red,data:rows.map(d=>d.best.p50)}]});
+      series:[{label:'Observed in FP64',color:ink,data:rows.map(d=>d.angle.p50)},
+              {label:'Pre-cast upper bound',color:accent,data:rows.map(d=>d.best.p50)}]});
     table("budget-table",["Step","Bound · median","Turn · median","Turn · max"],rows.map((d,i)=>
       [shortStep(steps[i]),fmt(Math.ceil(1000*d.best.p50)/1000,3)+'°',angle(d.angle.p50),angle(d.angle.max)]));
   }
@@ -259,7 +263,7 @@ function blocks(){
 
 function tim(){
   const reverse=$("rollout").value==="raw";
-  const names=reverse?[['FP32','raw_to_float',red]]:[['Raw BF16','float_to_raw',red],['Centered BF16','float_to_centered',blue],['FP16','float_to_half',green]];
+  const names=reverse?[['FP32','raw_to_float',accent]]:[['Raw BF16','float_to_raw',accent],['Centered BF16','float_to_centered',ink],['FP16','float_to_half',gray]];
   trace("tim-chart",{title:'Rescored token ratios outside [0.8, 1.2]',labels:steps,ticks:[0,25,50,75,100],unit:'%',
     series:names.map(([label,k,color])=>({label,color,data:steps.map(s=>{
       const v=at("tim",s)[k];return 100*(v.above+v.below)/v.tokens;
@@ -272,7 +276,7 @@ function training(){
   const traces=[0,1,2].map(i=>at('replay',i).trace);
   const ix=[0,100,300,500,750,1000,1500,2000];
   trace("training-chart",{title:'Loss gaps above 0.01 nat · character LM',labels:ix,ticks:[0,5,10,15,20],unit:'%',
-    series:[{label:'Same-weight replay across three seeds',color:blue,data:ix.map(step=>
+    series:[{label:'Same-weight replay across three seeds',color:ink,data:ix.map(step=>
        traces.reduce((a,t)=>a+t.find(d=>d.step===step).metrics.shift.gt1e2,0)*100/(8192*3))}]});
   table('training-table',['Final loss','Cast first','Center first','FP32'],[0,1,2].map(seed=>
     ['Seed '+seed,...['raw','centered','float'].map(name=>fmt(at(name,seed).final.native,4))]));

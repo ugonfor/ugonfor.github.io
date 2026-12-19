@@ -5,7 +5,8 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, rmSync } from "node:fs";
 import { resolve, dirname, basename, join, extname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { techPage, previewTechPost } from "../templates/tech.mjs";
+import { techPage, previewTechPost, buildExperimentTemplate } from "../templates/tech.mjs";
+import { paletteDots, templatePath } from "../templates/figure-design.mjs";
 import matter from "gray-matter";
 import { marked } from "marked";
 
@@ -376,7 +377,11 @@ function renderPostGroups(posts, emptyMessage) {
   const orderedGroups = [...groups].sort(([a], [b]) => Number(b === "research") - Number(a === "research"));
   for (const [topic, topicPosts] of orderedGroups) {
     const heading = sectionTitles.get(topic) ?? topic;
-    html += `\n    <section class="post-group">\n      <h2 class="post-group-title">${heading}</h2>\n`;
+    const title = `<h2 class="post-group-title">${heading}</h2>`;
+    const header = topic === "Experiments"
+      ? `<div class="experiment-heading">${title}<a href="${templatePath}">${paletteDots}Palette &amp; template</a></div>`
+      : title;
+    html += `\n    <section class="post-group">\n      ${header}\n`;
 
     // Sub-group by month (YYYY년 MM월)
     const monthGroups = new Map();
@@ -643,9 +648,10 @@ for (let i = 0; i < posts.length; i++) {
 // 6. Build posts listing page
 console.log("[5/5] Building posts listing...");
 writeDist("posts/index.html", renderPostsListing(posts));
+buildExperimentTemplate(renderLayout, writeDist);
 
 // Summary
 console.log(`\n✅ Build complete!`);
 console.log(`   ${posts.length} posts`);
-console.log(`   4 static pages (home, about, playground, posts)`);
+console.log(`   5 static pages (home, about, playground, posts, experiment template)`);
 console.log(`   Output: ${DIST}\n`);

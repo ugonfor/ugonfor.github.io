@@ -1,0 +1,40 @@
+/* The experiment guide stays in the site's normal reading column. */
+.figure-guide .post-content [id] { scroll-margin-top:68px; }
+.figure-guide .exp-subtitle { line-height:1.45; margin:8px 0 24px; }
+.figure-guide .palette-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.figure-guide .palette-strip button {
+  padding:0; margin:0; border:0; background:none; border-radius:0; text-align:left;
+  font:14px/1.45 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif; color:var(--fig-ink);
+}
+.figure-guide .palette-strip button::before { content:""; display:block; height:clamp(58px,13vw,96px); margin-bottom:11px; background:var(--swatch); }
+.figure-guide .palette-strip button:is(:hover,:focus-visible) code { text-decoration:underline; text-underline-offset:3px; }
+.figure-guide .palette-strip button:focus-visible { outline:2px solid var(--fig-ink); outline-offset:3px; position:relative; }
+.figure-guide .palette-strip strong { font-size:15px; margin-right:9px; }
+.figure-guide .palette-strip code { font-size:13px; color:var(--fig-ink); background:none; padding:0; }
+.figure-guide .palette-strip button:last-child code { color:var(--fig-accent); }
+.figure-guide .palette-strip span { display:block; margin-top:3px; color:var(--fig-muted); }
+.palette-actions, .design-tools, .design-links {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap; gap:6px 10px;
+  font-size:15px; color:var(--fig-muted);
+}
+.palette-actions { margin-top:14px; }
+.design-tools { margin:2em 0 .7em; }
+.design-tools label { display:inline-flex; align-items:center; cursor:pointer; gap:6px; }
+.design-tools input { accent-color:var(--fig-ink); margin:0; width:15px; height:15px; cursor:pointer; }
+.figure-examples:has(#monochrome:checked) .sample-result { filter:grayscale(1); }
+.figure-guide .post-content .sample-result { margin:0 auto 1.8em; }
+.figure-guide .design-links { justify-content:flex-start; gap:6px 24px; font-size:16px; }
+.figure-guide .design-source { margin-top:-1.35em; font-size:15px; }
+.figure-guide .design-references { font-size:14px; color:var(--fig-muted); }
+.figure-guide .design-credit { border-top:1px solid var(--fig-rule); margin-top:2em; padding-top:1.2em; font-size:14px; color:var(--fig-muted); }
+@media(max-width:590px) {
+  .figure-guide .palette-strip strong, .figure-guide .palette-strip code { display:block; margin:0 0 2px; }
+  .figure-guide .palette-strip button { font-size:12px; align-self:start; }
+  .figure-guide .palette-strip strong { font-size:14px; }
+  .palette-actions,.design-tools { font-size:14px; }
+}
+@media(max-width:375px) {
+  .figure-guide .palette-strip button { font-size:11px; }
+  .figure-guide .palette-strip strong, .figure-guide .palette-strip code { font-size:12px; }
+}
+@media print { .palette-actions,.design-tools,.figure-guide .exp-toolbar {display:none} .palette-strip {print-color-adjust:exact} }

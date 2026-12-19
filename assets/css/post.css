@@ -270,6 +270,22 @@
   letter-spacing: 0;
 }
 
+.experiment-heading {
+  display:flex;
+  justify-content:space-between;
+  align-items:baseline;
+  flex-wrap:wrap;
+  gap:4px 12px;
+  border-bottom:1px solid var(--line);
+  padding-bottom:5px;
+  margin-bottom:6px;
+}
+html.posts-page .experiment-heading .post-group-title { border:0; padding:0; margin:0; }
+.experiment-heading a { font-size: .85em; white-space:nowrap; color:var(--ink); text-decoration:none; }
+.experiment-heading a:hover { text-decoration:underline; }
+.palette-dots { display:inline-flex; gap:3px; margin-right:7px; vertical-align:.02em; }
+.palette-dots i { width:8px; height:8px; border-radius:50%; }
+
 .post-month { margin-bottom: 0; }
 .post-month-title {
   font-size: 0.85em;

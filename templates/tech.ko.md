@@ -23,6 +23,17 @@ title: "실험 글 템플릿"
 
 </details>
 
+<details class="guide" open>
+<summary>작성 메모 · 색과 그림</summary>
+
+[그림 템플릿과 색상표](https://ugonfor.kr/experiments/template/?lang=ko)에서 HTML 도식과 CSS를 내려받을 수 있습니다.
+
+- 흰 바탕 위에 본문과 기준선은 먹색 `#131215`, 보조 데이터는 회색 `#CBCBCC`으로 표시합니다. 달라진 연산이나 따라갈 값에만 고려대 크림슨 `#872434`를 씁니다.
+- `var(--fig-ink)`, `var(--fig-gray)`, `var(--fig-accent)`를 그대로 씁니다. 작은 글자는 흰 바탕에서 잘 보이도록 먹색으로 둡니다.
+- 같은 입력은 같은 자리에 두고 달라진 연산 하나만 강조합니다. 비교할 값은 한 축에 놓고 원과 마름모, 실선과 점선으로도 구별합니다. 아래 예시를 바꾼 뒤 좁은 화면과 흑백에서 확인합니다.
+
+</details>
+
 <div class="sample-cover">[첫 그림 · 핵심 측정값이 어떻게 변하는지 보여 줍니다]</div>
 
 ## 실험 설정

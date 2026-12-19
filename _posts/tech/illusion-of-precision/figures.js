@@ -42,8 +42,8 @@ function connectPairs() {
     }
   }
   const shadow = add(axis, 'line', {x1:'17%', x2:'83%', pathLength:1, stroke:'white', 'stroke-width':5});
-  const stroke = add(axis, 'line', {x1:'17%', x2:'83%', pathLength:1, stroke:'#ad421d', 'stroke-width':2.6});
-  const points = ['17%', '83%'].map(cx => add(axis, 'circle', {cx, r:4.8, stroke:'white', 'stroke-width':1.8, fill:'#ad421d'}));
+  const stroke = add(axis, 'line', {x1:'17%', x2:'83%', pathLength:1, stroke:'var(--fig-accent)', 'stroke-width':2.6});
+  const points = ['17%', '83%'].map(cx => add(axis, 'circle', {cx, r:4.8, stroke:'white', 'stroke-width':1.8, fill:'var(--fig-accent)'}));
   function select(index) {
     selection = Math.max(0, Math.min(index, pairs.length-1));
     const [position, early, late, winner] = pairs[selection];
@@ -96,7 +96,8 @@ function connectPairs() {
     const ctx = canvas.getContext('2d');
     ctx.scale(ratio,ratio);
     ctx.lineWidth = .8;
-    ctx.strokeStyle = 'rgba(39,84,137,.064)';
+    ctx.strokeStyle = getComputedStyle(canvas).getPropertyValue('--fig-ink').trim();
+    ctx.globalAlpha = .033;
     for (const [a,b] of lines) {
       ctx.beginPath();
       ctx.moveTo(.17*w, a);

@@ -4,9 +4,11 @@ import { createHash } from "node:crypto";
 import { marked } from "marked";
 import matter from "gray-matter";
 import { site } from "../scripts/site-config.mjs";
+import { paletteCSS, compareCSS, comparePaths, templatePath, templateTitle, templateEdition,
+  templateFiles, templateCSS, templateJS } from "./figure-design.mjs";
 
 const read = path => readFileSync(path, "utf8");
-const css = read(new URL("./tech.css", import.meta.url));
+const css = paletteCSS + read(new URL("./tech.css", import.meta.url));
 const chartCss = read(new URL("./tech-figures.css", import.meta.url));
 const escape = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -171,7 +173,7 @@ function experimentEdition(post, files, ko) {
       if (s.id === "setup" && files.links) body += `<p class="exp-links"><a href="#files">${files.data.lean_sha256 ? (ko ? "코드, 데이터, 증명" : "Code, data and proof") : (ko ? "코드와 데이터" : "Code and data")}</a></p>`;
     }
   }
-  body = includeGraphics(post, body);
+  body = includeGraphics(post, body.replace("<!-- compare: bf16-order -->", () => comparePaths(files.data, ko)));
   const recordTitle = ko ? "실험 기록" : "Experiment record";
   contents.push({name:recordTitle,id:"record"}, {name:ko ? "인용" : "Citation",id:"citation"});
   const toc = contents.map(s => `<a href="#${s.id}"${s.state ? ' class="sub"' : ""}>${s.state ?
@@ -194,7 +196,7 @@ function experimentEdition(post, files, ko) {
   </div>`;
   // All interactive controls and links must resolve to the same experiment in either language.
   const shape = JSON.stringify([sections.map(s => [s.id, s.state, s.figures]), Boolean(takeaway), Boolean(post.subtitle),
-    [...body.matchAll(/\b(?:id|value|href)="([^"]+)"|<details\b/g)].map(m => m[0].replace(".html?lang=ko", ".html"))]);
+    [...body.matchAll(/\b(?:id|value|href)="([^"]+)"|<details\b/g)].map(m => m[0].replace(/(\.html|\/)\?lang=ko(?=#|")/, "$1"))]);
   return { html, shape };
 }
 
@@ -235,8 +237,38 @@ function essayEdition(post, _files, ko) {
   </div>`;
   // The language switch preserves the current paragraph or figure by index.
   const shape = JSON.stringify([...html.matchAll(/<(?:h[123]|p|figure|pre|ul|details)\b|\b(?:id|value|href)="[^"]+"/g)]
-    .map(m => m[0].replace(".html?lang=ko", ".html")));
+    .map(m => m[0].replace(/(\.html|\/)\?lang=ko(?=#|")/, "$1")));
   return { html, shape };
+}
+
+function languageToolbar(ko) {
+  return `<div class="exp-toolbar">
+      <a class="post-back" href="/posts/">← ${bilingual("All writing", "전체 글")}</a>
+      ${ko ? `<div class="exp-language" hidden role="group" aria-label="Language" lang="en">
+        <button type="button" data-lang="en" aria-pressed="true">English</button>
+        <span aria-hidden="true">/</span>
+        <button type="button" data-lang="ko" aria-pressed="false">Korean</button>
+      </div>` : ""}
+    </div>`;
+}
+
+// A permanent resource in Experiments, separate from dated results or unpublished drafts.
+export function buildExperimentTemplate(renderLayout, write) {
+  const data = JSON.parse(read(new URL("../_posts/tech/rounding/results.json", import.meta.url)));
+  const dir = templatePath.slice(1);
+  for (const [name, content] of Object.entries(templateFiles(data))) write(dir + name, content);
+  const body = `<article class="post-article experiment figure-guide" id="top">
+    ${languageToolbar(true)}
+    ${templateEdition(data,false)}
+    <template id="translation-source">${templateEdition(data,true)}</template>
+  </article>
+  <script>(()=>{\n${behavior}\n${templateJS}\n})();</script>`;
+  write(dir+"index.html",renderLayout(body,{
+    title:templateTitle, isPost:true, permalink:site.canonical+templatePath,
+    ogDescription:"A crimson accent, two editable figures and bilingual Markdown templates for experiment notes.",
+    extraHead:`<script>document.documentElement.classList.add("post-page")</script>
+    <style>${css}${compareCSS}${templateCSS}</style>`
+  }));
 }
 
 export function techPage(post, renderLayout) {
@@ -257,16 +289,10 @@ export function techPage(post, renderLayout) {
   const permalink = site.canonical + post.url;
   const figureCss = join(dirname(post.srcPath), post.slug, "figures.css");
   const figureStyle = (en.html.includes('class="paper-figure"') ? chartCss : "") +
+    (en.html.includes('class="flow-compare"') ? compareCSS : "") +
     (existsSync(figureCss) ? read(figureCss) : "");
   const inner = `<article class="post-article ${post.layout}" id="top">
-    <div class="exp-toolbar">
-      <a class="post-back" href="/posts/">← ${bilingual("All writing", "전체 글")}</a>
-      ${ko ? `<div class="exp-language" hidden role="group" aria-label="Language" lang="en">
-        <button type="button" data-lang="en" aria-pressed="true">English</button>
-        <span aria-hidden="true">/</span>
-        <button type="button" data-lang="ko" aria-pressed="false">Korean</button>
-      </div>` : ""}
-    </div>
+    ${languageToolbar(ko)}
     ${draw ? "<noscript>Enable JavaScript to explore the interactive figures. You can also download the code and data from the experiment record.</noscript>" : ""}
     ${en.html}
     ${ko ? `<template id="translation-source">${ko.html}</template>` : ""}
