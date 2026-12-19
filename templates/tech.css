@@ -1,0 +1,190 @@
+/* The shared post theme owns the typography, column, navigation and colors. */
+.experiment { --signal: #a04422; --shade: #edf2fa; }
+.experiment :is(h2,h3,figure) { scroll-margin-top: 64px; }
+.experiment .standfirst { margin: 16px 0 0; font-style: italic; }
+.exp-layout { position: relative; margin-top: 24px; }
+.exp-layout aside { display: none; }
+@media (min-width: 1120px) {
+  .exp-layout { display: grid; grid-template-columns: 0 minmax(0,1fr); }
+  .exp-layout aside { display: block; width: min(204px, calc(50vw - 384px)); justify-self: end;
+    margin-right: 36px; position: sticky; top: 56px; align-self: start; max-height: calc(100vh - 74px);
+    overflow: auto; font-size: 14px; line-height: 1.34; }
+  .exp-layout aside a { display: block; margin-top: 9px; color: var(--muted); }
+  .exp-layout aside a.active, .exp-layout aside a:hover { color: var(--link); text-decoration: underline; }
+  .exp-layout aside .sub { padding-left: 15px; text-indent: -13px; font-size: 13px; }
+  .exp-layout aside span { color: var(--link); font-size: 10px; }
+}
+.exp-layout .post-content { min-width: 0; }
+.experiment .post-content h2 { margin: 1.9em 0 .6em; border-bottom: 1px solid var(--line); padding-bottom: 5px; }
+.experiment .post-content h3 { margin: 2em 0 .4em; }
+.experiment h3 small { display: block; font-size: 14px; font-weight: 400; margin-bottom: 5px; color: var(--link); }
+.experiment figure { margin: 1.35em 0 .85em; }
+.experiment figure:first-child { margin-top: 0; }
+.experiment figcaption, .experiment .credit, .experiment .exp-links { font-size: 15px; color: var(--muted); line-height: 1.45; }
+.experiment figcaption { margin-top: 9px; }
+.experiment summary { color: var(--link); cursor: pointer; }
+.experiment summary:hover { text-decoration: underline; }
+.experiment details { font-size: 15px; margin: 10px 0; }
+.experiment details[open] > summary { margin-bottom: .5em; }
+.experiment .guide { border-left: 2px solid var(--line); padding-left: 16px; color: var(--ink-soft); margin: 18px 0; }
+.experiment .sample-cover, .experiment .sample-chart {
+  display: grid; place-items: center; aspect-ratio: 16/9; text-align: center; padding: 1em;
+  background: #fafafa; border: 1px dashed var(--line); color: var(--muted); font-size: .94em;
+}
+.experiment .exp-map { padding-left: 20px; }
+.experiment .exp-map li { padding: 4px 0 6px 3px; }
+.experiment .exp-map li div { display: flex; justify-content: space-between; gap: 8px; }
+.experiment .exp-map span, .experiment .exp-map time { display: block; color: var(--muted); font-size: 15px; line-height: 1.45; }
+.experiment .exp-map time { flex-shrink: 0; font-size: 13px; line-height: 2; }
+.experiment .paths { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); margin: 16px 0; font-size: 15px; line-height: 1.5; }
+.experiment .paths > div { padding: 0 14px; border-left: 2px solid var(--line); }
+.experiment .paths > div:last-child { border-color: var(--link); }
+.experiment .paths b { display: block; margin-bottom: 4px; }
+.experiment .record-scroll { overflow-x: auto; }
+.experiment .runs table { margin: .5em 0; font-variant-numeric: tabular-nums; }
+.experiment .runs td, .experiment .runs th { padding: 5px; white-space: nowrap; }
+.experiment .runs td:first-child { white-space: normal; }
+.experiment .runs small { font-size: .93em; }
+.experiment .runs + .runs { margin-top: 4px; }
+.experiment svg { display: block; width: 100%; overflow: visible; }
+.experiment svg text { font-family: var(--font-serif); font-variant-numeric: tabular-nums; }
+.experiment button, .experiment select { background: white; border: 1px solid var(--line); color: var(--link); padding: 3px 9px; font: inherit; cursor: pointer; border-radius: 3px; }
+.experiment button:hover { background: var(--shade); }
+.experiment input[type=range] { accent-color: var(--link); min-width: 0; width: 100%; cursor: pointer; }
+.experiment .controls { display: flex; align-items: center; gap: 12px; font-size: 15px; font-variant-numeric: tabular-nums; line-height: 1.4; }
+.experiment .controls label, .experiment .controls button { white-space: nowrap; }
+.experiment .controls output { min-width: 3ch; display: inline-block; }
+.experiment .formula { text-align: center; margin: 1em 0; font-variant-numeric: tabular-nums; }
+.experiment .exp-data { font-variant-numeric: tabular-nums; }
+.experiment .exp-data :is(th,td):not(:first-child) { text-align: right; }
+.experiment .exp-data :is(th,td) { padding: 5px 4px; }
+@media(max-width: 550px) {
+  .experiment .exp-map li div { display: block; }
+  .experiment .exp-map time { line-height: 1.45; margin-bottom: 4px; }
+  .experiment .paths { grid-template-columns: 1fr; gap: 10px; }
+  .experiment .controls { gap: 6px; font-size: 14px; }
+  .experiment .exp-data { font-size: 14px; }
+  .experiment .controls button { padding: 3px 6px; }
+}
+.experiment .post-title { text-wrap: balance; }
+.experiment #count { margin: 8px 0 0; font-variant-numeric: tabular-nums; font-size: 15px; }
+.experiment #values { font-size: .96em; }
+.experiment .exp-data { table-layout: fixed; }
+.experiment .runs summary { line-height: 1.5; }
+.experiment #files { scroll-margin-top: 12em; }
+@media (max-width: 410px) {
+  .experiment #values { font-size: 12px; }
+  .experiment #fig-1 .exp-data { table-layout: auto; }
+  .experiment .exp-data :is(th,td) { padding-inline: 2px; }
+  .experiment #all-runs table { min-width: 355px; }
+}
+.experiment .post-meta + .exp-links { margin: .65em 0; }
+.experiment .guide pre { font-size: .875em; }
+.experiment .lm-legend { display:flex; flex-wrap:wrap; gap: 2px 18px; font-size: 14px; margin: 6px 0 9px; line-height: 1.45; }
+.experiment .lm-pair { display: flex; gap: 8px 30px; font-variant-numeric: tabular-nums; flex-wrap: wrap; margin: 14px 0 0; }
+.experiment .lm-pair b { color: var(--link); padding-left: 4px; }
+.experiment .exp-kicker { font-weight: 600; margin-bottom: .5em; }
+.experiment .chart-title { display:block; margin-top:16px; line-height:1.4; }
+.experiment .record-scroll .exp-data { table-layout:auto; margin:.75em 0; }
+.experiment .record-scroll .exp-data :is(td,th) { vertical-align:middle; padding-inline:5px; line-height:1.4; }
+.experiment .record-scroll .exp-data :is(td,th):not(:first-child) { white-space:nowrap; }
+.experiment #checkpoint-label { min-width: 7ch; text-align:right; }
+.experiment #offset { min-width: 4.5ch; }
+.experiment #demo-readout { line-height:1.45; }
+.experiment #proof-table td:last-child { font: 12px var(--font-mono); }
+.experiment #gradient,.experiment #proof-case { max-width:75%; }
+@media(max-width: 450px) {
+  .experiment .lm-pair { font-size:14px; gap: 5px 13px; }
+  .experiment .lm-legend { gap: 4px 10px; font-size: 13px; }
+  .experiment .lm-pair b { padding:0; }
+  .experiment .record-scroll .exp-data { font-size:13px; }
+  .experiment .record-scroll .exp-data :is(td,th) { padding-inline:4px; }
+  .experiment .record-scroll .exp-data th:not(:first-child) { white-space:normal; }
+  .experiment .controls :is(select,button) { min-height:32px; }
+  .experiment .controls select { min-width:0; }
+}
+@media (max-width: 355px) {
+  .experiment .post-meta { font-size: 13px; gap: 4px; }
+  .experiment .exp-kicker { font-size: 16px; }
+}
+
+/* The language control stays in reach when comparing a figure or a table. */
+.post-article .exp-toolbar {
+  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  position: sticky; top: 0; z-index: 3; background: var(--bg);
+  margin: -8px 0 16px; padding: 6px 0; line-height: 1.3;
+}
+.post-article .exp-toolbar .post-back { margin: 0; font-size: .92em; }
+.post-article .exp-language { color: var(--muted); font-size: .92em; white-space: nowrap; }
+.post-article .exp-language button { border: 0; padding: 6px 4px; background: none; font: inherit; }
+.post-article .exp-language button:last-child { padding-right: 0; }
+.post-article .exp-language button:hover { text-decoration: underline; }
+.post-article .exp-language button[aria-pressed="true"] { color: var(--ink); font-weight: 600; cursor: default; text-decoration: none; }
+.post-article .exp-language button:focus-visible { outline: 2px solid var(--link); outline-offset: 2px; }
+.post-article .exp-edition { overflow-anchor: none; }
+.post-article .exp-edition:lang(ko) { word-break: keep-all; overflow-wrap: anywhere; }
+.post-article .exp-edition:lang(ko) .standfirst { font-style: normal; color: var(--ink-soft); text-wrap: pretty; }
+.post-article .exp-edition:lang(ko) .post-content { line-height: 1.72; }
+.post-article .exp-edition:lang(ko) :is(h1,h2,h3) { line-height: 1.43; }
+.post-article .exp-edition:lang(ko) .runs :is(th,td) { font-size: .96em; }
+.post-article .exp-edition:lang(ko) .lm-legend { gap: 4px 14px; }
+.experiment .exp-end { margin-top: 10px; }
+@media(max-width: 450px) {
+  .post-article .exp-toolbar { font-size: 15px; }
+  .post-article .exp-language button { min-height: 34px; padding-inline: 3px; }
+  .post-article .exp-edition:lang(ko) .controls { font-size: 13px; }
+  .post-article .exp-edition:lang(ko) .exp-map li span { line-height: 1.55; }
+}
+
+
+.post-article .exp-subtitle {
+  margin: .25em 0 .5em; color: var(--ink-soft); line-height: 1.36;
+  font-size: 1.1em; text-wrap: balance;
+}
+.experiment .formula { overflow-wrap: anywhere; }
+.experiment #fig-5 .controls { display: grid; grid-template-columns: auto max-content auto max-content; justify-content: start; }
+.experiment #fig-5 .controls select { max-width: 100%; }
+.experiment #flip-table tr:nth-child(2) td:last-child { color: var(--signal); font-weight: 600; }
+.experiment #block-table td:first-child { text-align: left; }
+.experiment .post-content :is(code,pre) { overflow-wrap: anywhere; }
+@media (max-width: 560px) {
+  .experiment #fig-5 .controls { grid-template-columns: auto 1fr; column-gap: 16px; }
+  .experiment :is(#block-table,#boundary-table,#budget-table,#flip-table) table th { white-space: normal; }
+  .experiment .exp-subtitle { font-size: 1.04em; }
+}
+.experiment .exp-end pre, .experiment details pre { white-space: pre-wrap; }
+.experiment .exp-end pre code, .experiment details pre code { overflow-wrap: anywhere; word-break: normal; }
+@media(max-width: 410px) {
+  .experiment details pre { font-size: 12px; padding-inline: 8px; }
+  .experiment #toy-table .exp-data :is(th,td) { padding-inline: 2px; }
+}
+
+/* Short essays share the site's reading column and the notebook's language switch. */
+.essay .post-title { font-size: 1.9em; line-height: 1.2; text-wrap: balance; }
+.essay .exp-subtitle { margin-top: .48em; font-size: 1.12em; }
+.essay .post-meta { margin: 13px 0 26px; }
+.essay .post-content { line-height: 1.63; }
+.essay .post-content p { margin: 0 0 .95em; text-wrap: pretty; }
+.essay .post-content h2 { margin-top: 1.95em; margin-bottom: .7em; text-wrap: balance; font-size: 1.29em; }
+.essay .post-content [id] { scroll-margin-top: 64px; }
+.essay .post-content .formula { font-size: 1.18em; text-align: center; margin: .92em 0; }
+.essay .exp-language button { color: var(--link); cursor: pointer; }
+.essay .post-content pre { max-width: 100%; margin: 1em 0 1.27em; line-height: 1.65; font-size: 14px; }
+.essay .post-content .companion { color: var(--muted); font-size: .92em; padding: 8px 0 8px 14px; margin: 1.6em 0;
+  border-left: 2px solid var(--link); line-height: 1.5; }
+.essay .companion a { white-space: nowrap; margin-right: .5em; }
+.essay .post-content figure { margin: 1.75em 0 1.2em; }
+.essay figcaption, .essay-notes { color: var(--muted); font-size: 15px; line-height: 1.48; }
+.essay figcaption { margin: 14px 0 0; }
+.essay .exp-edition:lang(ko) :is(figcaption,.essay-notes) { line-height: 1.6; }
+.essay-notes { margin-top: 2.15em; border-top: 1px solid var(--line); padding-top: 1.25em; }
+.essay .essay-notes p { margin-bottom: .55em; }
+@media(max-width: 520px) {
+  .essay .post-title { font-size: 1.65em; }
+  .essay .post-content pre { font-size: clamp(10.6px, calc(4.8vw - 4.7px), 13px); padding-inline: 9px; }
+  .essay .post-content .companion a { display: block; }
+  .essay .post-meta { display: block; margin-bottom: 20px; }
+}
+@media(max-width: 360px) {
+  .essay .post-meta { font-size: 13px; }
+}

@@ -5,6 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, rmSync } from "node:fs";
 import { resolve, dirname, basename, join, extname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { techPage, previewTechPost } from "../templates/tech.mjs";
 import matter from "gray-matter";
 import { marked } from "marked";
 
@@ -120,13 +121,13 @@ function renderLayout(content, opts = {}) {
     <title>${titleTag}</title>
     <meta name="description" content="${ogDescription || site.description}">
     <meta name="keywords" content="${site.keywords}">
-    <link rel="canonical" href="${site.canonical}"/>
+    <link rel="canonical" href="${opts.permalink || site.canonical}"/>
 
     <!-- Open Graph -->
     <meta property="og:title" content="${titleTag}">
     <meta property="og:description" content="${ogDescription || site.description}">
     <meta property="og:type" content="website">
-    <meta property="og:url" content="${site.canonical}">
+    <meta property="og:url" content="${opts.permalink || site.canonical}">
     ${ogImage ? `<meta property="og:image" content="${site.canonical}${ogImage}">
     <meta property="og:image:width" content="1024">
     <meta property="og:image:height" content="1024">` : ""}
@@ -204,6 +205,9 @@ function scanPosts() {
         const raw = readFileSync(full, "utf-8");
         const { data, content } = matter(raw);
 
+        // Each bilingual article has a single URL and a single list entry.
+        if (["experiment-translation", "essay-translation"].includes(data.layout)) continue;
+
         // Parse date from front matter or filename
         let date;
         if (data.date) {
@@ -250,6 +254,9 @@ function scanPosts() {
           thumbnail,
           url,
           slug,
+          layout: data.layout,
+          subtitle: data.subtitle,
+          takeaway: data.takeaway,
           markdownContent: content,
           srcPath: full,
         });
@@ -270,6 +277,7 @@ function scanPosts() {
 // ---------------------------------------------------------------------------
 
 function renderPostPage(post, prevPost, nextPost) {
+  if (["experiment", "essay"].includes(post.layout)) return techPage(post, renderLayout);
   const htmlContent = marked.parse(post.markdownContent);
   const thumbnailHtml = post.thumbnail
     ? `<figure class="post-thumbnail">
@@ -358,7 +366,7 @@ function renderPostGroups(posts, emptyMessage) {
   const activityDate = (post) => post.updated || post.date;
   const sortedPosts = visiblePosts.sort((a, b) => activityDate(b) - activityDate(a));
   for (const p of sortedPosts) {
-    const topic = p.categories[0] || "기타";
+    const topic = p.layout === "experiment" ? "Experiments" : p.categories[0] || "기타";
     if (!groups.has(topic)) groups.set(topic, []);
     groups.get(topic).push(p);
   }
@@ -589,6 +597,12 @@ function copyStaticFiles() {
 // ---------------------------------------------------------------------------
 // Main build
 // ---------------------------------------------------------------------------
+
+// Write the preview to stdout so drafts stay out of the deployment directory.
+if (process.argv[2] === "--preview") {
+  writeFileSync(1, previewTechPost(process.argv[3] || "templates/tech.md", renderLayout));
+  process.exit(0);
+}
 
 console.log("\n🔨 Building site...\n");
 
