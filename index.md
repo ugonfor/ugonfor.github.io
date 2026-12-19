@@ -42,8 +42,8 @@ html.landing-page .wrapper > section { width: 100%; margin: 0; padding: 0; }
 
 <div id="hyogon-simple">
 <main>
-<header><img src="/assets/img/avatar.jfif" width="150" height="188" alt="Hyogon Ryu"><div><h1>Hyogon Ryu</h1><p>LLM Engineering Team Lead at KRAFTON AI</p><nav class="links" aria-label="Profile links"><a href="mailto:ugonfor@gmail.com">Email</a><a href="https://x.com/ugonfor">X</a><a href="https://github.com/ugonfor">GitHub</a><a href="https://scholar.google.com/citations?user=Xq5B3LQAAAAJ">Scholar</a><a href="https://www.linkedin.com/in/hyogon-ryu/">LinkedIn</a><a href="/posts/">Writing</a><a href="/assets/files/CV_HyogonRyu.pdf">CV</a></nav></div></header>
-<p>I am a research engineer and lead the LLM Engineering Team at KRAFTON AI, working with <a href="https://kangwooklee.com/">Kangwook Lee</a>.</p>
+<header><img src="/assets/img/avatar.jfif" width="150" height="188" alt="Hyogon Ryu"><div><h1>Hyogon Ryu</h1><p>Raon Team Lead at KRAFTON AI</p><nav class="links" aria-label="Profile links"><a href="mailto:ugonfor@gmail.com">Email</a><a href="https://x.com/ugonfor">X</a><a href="https://github.com/ugonfor">GitHub</a><a href="https://scholar.google.com/citations?user=Xq5B3LQAAAAJ">Scholar</a><a href="https://www.linkedin.com/in/hyogon-ryu/">LinkedIn</a><a href="/posts/">Writing</a><a href="/assets/files/CV_HyogonRyu.pdf">CV</a></nav></div></header>
+<p>I am a research engineer and lead the Raon Team at KRAFTON AI, working with <a href="https://kangwooklee.com/">Kangwook Lee</a>.</p>
 <p>I received my M.S. from KAIST, advised by <a href="https://kaist-cvml.github.io/">Hyunjung Shim</a>, and my B.S. in Cyber Defense from Korea University. My research was on diffusion model quantization; before that, I was a reverse engineer on <a href="https://cykor.kr/">CyKor</a>, the best white-hat hacking team in South Korea.</p>
 <h2>Research Focus</h2>
 <p>I work on ML systems optimization &amp; engineering across pretraining, RL, and inference. We’re a small team, so we work across the stack and tackle whatever needs optimizing.</p>
@@ -55,9 +55,9 @@ html.landing-page .wrapper > section { width: 100%; margin: 0; padding: 0; }
 <div class="paper"><p>DGQ: Distribution-Aware Group Quantization for Text-to-Image Diffusion Models</p><p class="meta">Hyogon Ryu, NaHyeon Park, Hyunjung Shim</p><p><i>ICLR 2025</i><a href="https://arxiv.org/abs/2501.04304">Paper</a><a href="https://ugonfor.kr/DGQ/">Project</a><a href="https://github.com/ugonfor/DGQ">Code</a></p></div>
 <div class="paper"><p>Memory-Efficient Fine-Tuning for Quantized Diffusion Model</p><p class="meta">Hyogon Ryu, Seohyun Lim, Hyunjung Shim</p><p><i>ECCV 2024</i><a href="https://github.com/ugonfor/TuneQDM">Code</a></p></div>
 <h2>Experience</h2>
-<ul><li>LLM Engineering Team Lead, AI Model Research Dept., KRAFTON AI<br><span class="meta">June 2026 – present</span></li><li>Research Engineer, Simulation AI Team, KRAFTON AI<br><span class="meta">April 2025 – May 2026</span></li><li>Software Engineer Intern, NAVER<br><span class="meta">January – February 2022</span></li></ul>
+<ul><li>Raon Team Lead, AI Model Research Dept., KRAFTON AI<br><span class="meta">June 2026 – present</span></li><li>Research Engineer, Simulation AI Team, KRAFTON AI<br><span class="meta">April 2025 – May 2026</span></li><li>Software Engineer Intern, NAVER<br><span class="meta">January – February 2022</span></li></ul>
 <h2>Education</h2>
 <ul><li>M.S. in Artificial Intelligence, KAIST<br><span class="meta">2023 – 2025<br>Advisor: <a href="https://kaist-cvml.github.io/">Hyunjung Shim</a></span></li><li>B.S. in Cyber Defense, Korea University<br><span class="meta">2019 – 2023</span></li><li>Korea Science Academy of KAIST<br><span class="meta">2016 – 2019</span></li></ul>
-<footer>Last updated: November 2026.</footer>
+<footer>Last updated: December 2026.</footer>
 </main>
 </div>
