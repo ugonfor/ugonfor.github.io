@@ -348,14 +348,15 @@ function renderPostPage(post, prevPost, nextPost) {
 // ---------------------------------------------------------------------------
 
 function renderPostGroups(posts, emptyMessage) {
-  if (posts.length === 0) {
+  const visiblePosts = posts.filter((post) => !["Projects", "lecture"].includes(post.categories[0]));
+  if (visiblePosts.length === 0) {
     return `      <p class="post-list-empty">${emptyMessage}</p>\n`;
   }
 
   // Group posts by first category
   const groups = new Map();
   const activityDate = (post) => post.updated || post.date;
-  const sortedPosts = [...posts].sort((a, b) => activityDate(b) - activityDate(a));
+  const sortedPosts = visiblePosts.sort((a, b) => activityDate(b) - activityDate(a));
   for (const p of sortedPosts) {
     const topic = p.categories[0] || "기타";
     if (!groups.has(topic)) groups.set(topic, []);
@@ -363,10 +364,8 @@ function renderPostGroups(posts, emptyMessage) {
   }
 
   let html = "";
-  const sectionOrder = new Map([["research", 0], ["Projects", 1], ["lecture", 2]]);
-  const sectionTitles = new Map([["research", "Research"], ["Projects", "Toy Projects"]]);
-  const rank = (topic) => sectionOrder.get(topic) ?? sectionOrder.size;
-  const orderedGroups = [...groups].sort(([a], [b]) => rank(a) - rank(b));
+  const sectionTitles = new Map([["research", "Research"], ["tech", "Tech Blog"]]);
+  const orderedGroups = [...groups].sort(([a], [b]) => Number(b === "research") - Number(a === "research"));
   for (const [topic, topicPosts] of orderedGroups) {
     const heading = sectionTitles.get(topic) ?? topic;
     html += `\n    <section class="post-group">\n      <h2 class="post-group-title">${heading}</h2>\n`;
