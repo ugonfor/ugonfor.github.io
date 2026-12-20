@@ -1,7 +1,7 @@
 ---
 layout: essay
 title: "The Illusion of Precision"
-subtitle: "What the equations leave out of LLM training"
+subtitle: "What the Math Leaves Out of LLM Training and How to Catch It"
 date: 2026-12-19
 categories: [tech]
 tags: [LLM training, BF16, Floating point, Formal verification]

@@ -1,7 +1,7 @@
 ---
 layout: essay-translation
 title: "정밀도라는 착각"
-subtitle: "LLM 학습을 수식으로 옮길 때 빠지는 것들"
+subtitle: "LLM 학습을 수식으로 옮길 때 빠지는 것들과 이를 찾아내는 법"
 ---
 
 <pre class="opening"><code>logits = lm_head(h)
