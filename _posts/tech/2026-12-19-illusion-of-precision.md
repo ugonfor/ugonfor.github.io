@@ -1,7 +1,7 @@
 ---
 layout: essay
 title: "The Illusion of Precision"
-subtitle: "What the Math Leaves Out of LLM Training and How to Catch It"
+subtitle: "A Fundamental Cause of Failures in ML Systems and How to Detect Them"
 date: 2026-12-19
 categories: [tech]
 tags: [LLM training, BF16, Floating point, Formal verification]

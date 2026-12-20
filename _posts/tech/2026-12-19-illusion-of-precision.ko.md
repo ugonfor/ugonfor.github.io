@@ -1,7 +1,7 @@
 ---
 layout: essay-translation
 title: "정밀도라는 착각"
-subtitle: "LLM 학습을 수식으로 옮길 때 빠지는 것들과 이를 찾아내는 법"
+subtitle: "ML 시스템에서 오류가 발생하는 근본 원인 중 하나와 그 오류를 검출하는 방법"
 ---
 
 <pre class="opening"><code>logits = lm_head(h)
