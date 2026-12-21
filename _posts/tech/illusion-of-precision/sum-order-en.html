@@ -1,0 +1,52 @@
+<figure id="sum-order" data-stage="4">
+<div class="paper-figure">
+<div class="sum-controls" hidden><div class="sum-steps"><button type="button" data-step="1" aria-pressed="false">1 · Add pair</button><button type="button" data-step="2" aria-pressed="false">2 · Round</button><button type="button" data-step="3" aria-pressed="false">3 · Add last</button><button type="button" data-step="4" aria-pressed="true">4 · Round</button></div><button type="button" class="sum-speed" aria-label="Playback speed">1×</button><button type="button" class="sum-play" data-start="Play" data-stop="Pause" data-replay="Replay">▶</button></div>
+<div class="sum-trees">
+<svg viewBox="0 0 344 386" role="img" aria-label="(u + v) + w = 0.703125">
+<text class="op" x="172" y="22">(u + v) + w</text>
+<g transform="translate(0 0)">
+<path class="guide" d="M58 92 C58 112 94 104 115 122"/><path class="flow first" d="M58 92 C58 112 94 104 115 122" pathLength="1"/>
+<path class="guide" d="M172 92 C172 112 136 104 115 122"/><path class="flow first" d="M172 92 C172 112 136 104 115 122" pathLength="1"/>
+<path class="guide" d="M115 122 V151"/><path class="flow stem" d="M115 122 V151" pathLength="1"/>
+<path class="guide" d="M115 229 C115 251 152 242 172 260"/><path class="flow last" d="M115 229 C115 251 152 242 172 260" pathLength="1"/>
+<path class="guide" d="M258 215 C258 248 197 238 172 260"/><path class="flow last" d="M258 215 C258 248 197 238 172 260" pathLength="1"/>
+<path class="guide" d="M172 260 V289"/><path class="flow end" d="M172 260 V289" pathLength="1"/>
+<path class="bypass" d="M286 92C286 131 258 126 258 165"/>
+<g class="join" transform="translate(115 122)"><circle r="10"/><text y="5">+</text></g>
+<g class="join" transform="translate(172 260)"><circle r="10"/><text y="5">+</text></g>
+</g>
+<g class="tile input" transform="translate(58 67)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">u = 0.2</text><text y="14">0.2001953125</text></g>
+<g class="tile input" transform="translate(172 67)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">v = 4 × 0.1</text><text y="14">0.400390625</text></g>
+<g class="tile held" transform="translate(286 67)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">w = 0.1</text><text y="14">0.10009765625</text></g>
+<g class="tile carry" transform="translate(258 190)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">w</text><text y="14">0.10009765625</text></g>
+<g class="tile partial" transform="translate(115 190)"><rect x="-79" y="-39" width="158" height="78" rx="6"/><text class="name" y="-19">u + v</text><text class="prior" y="2">0.6005859375</text><text y="25">0.6015625</text></g>
+<g class="tile total" transform="translate(172 328)"><rect x="-79" y="-39" width="158" height="78" rx="6"/><text class="name" y="-19">(u + v) + w</text><text class="prior" y="2">0.70166015625</text><text y="25">0.703125</text></g>
+</svg>
+<svg viewBox="0 0 344 386" role="img" aria-label="u + (v + w) = 0.69921875">
+<text class="op" x="172" y="22">u + (v + w)</text>
+<g transform="translate(344 0) scale(-1 1)">
+<path class="guide" d="M58 92 C58 112 94 104 115 122"/><path class="flow first" d="M58 92 C58 112 94 104 115 122" pathLength="1"/>
+<path class="guide" d="M172 92 C172 112 136 104 115 122"/><path class="flow first" d="M172 92 C172 112 136 104 115 122" pathLength="1"/>
+<path class="guide" d="M115 122 V151"/><path class="flow stem" d="M115 122 V151" pathLength="1"/>
+<path class="guide" d="M115 229 C115 251 152 242 172 260"/><path class="flow last" d="M115 229 C115 251 152 242 172 260" pathLength="1"/>
+<path class="guide" d="M258 215 C258 248 197 238 172 260"/><path class="flow last" d="M258 215 C258 248 197 238 172 260" pathLength="1"/>
+<path class="guide" d="M172 260 V289"/><path class="flow end" d="M172 260 V289" pathLength="1"/>
+<path class="bypass" d="M286 92C286 131 258 126 258 165"/>
+<g class="join" transform="translate(115 122)"><circle r="10"/><text y="5">+</text></g>
+<g class="join" transform="translate(172 260)"><circle r="10"/><text y="5">+</text></g>
+</g>
+<g class="tile held" transform="translate(58 67)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">u = 0.2</text><text y="14">0.2001953125</text></g>
+<g class="tile input" transform="translate(172 67)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">v = 4 × 0.1</text><text y="14">0.400390625</text></g>
+<g class="tile input" transform="translate(286 67)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">w = 0.1</text><text y="14">0.10009765625</text></g>
+<g class="tile carry" transform="translate(86 190)"><rect x="-54" y="-25" width="108" height="50" rx="6"/><text class="name" y="-6">u</text><text y="14">0.2001953125</text></g>
+<g class="tile partial" transform="translate(229 190)"><rect x="-79" y="-39" width="158" height="78" rx="6"/><text class="name" y="-19">v + w</text><text class="prior" y="2">0.50048828125</text><text y="25">0.5</text></g>
+<g class="tile total" transform="translate(172 328)"><rect x="-79" y="-39" width="158" height="78" rx="6"/><text class="name" y="-19">u + (v + w)</text><text class="prior" y="2">0.7001953125</text><text y="25">0.69921875</text></g>
+</svg>
+</div>
+<div class="sum-comparison">
+<div>0.703125 <span>≠</span> 0.69921875</div>
+<small>The gap is 0.00390625, exactly one BF16 step at this magnitude.</small>
+</div>
+</div>
+<figcaption>Each addition shows the exact sum above its BF16 value in blue. The second addition uses the blue value from the first.</figcaption>
+</figure>

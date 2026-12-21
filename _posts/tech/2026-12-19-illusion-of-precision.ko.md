@@ -4,154 +4,286 @@ title: "정밀도라는 착각"
 subtitle: "ML 시스템에서 오류가 발생하는 근본 원인 중 하나와 그 오류를 검출하는 방법"
 ---
 
-<pre class="opening"><code>logits = lm_head(h)
-loss = F.cross_entropy(logits<span class="wide">.float()</span>, labels)</code></pre>
+**목차**
 
-교차 엔트로피를 FP32로 계산하면 로짓의 정밀도 문제는 해결될까?
+1. [TL;DR](#tldr)
+2. [문제의식](#motivation)
+3. [소프트웨어 구현과 모델 설계 사이의 불일치](#mismatch)
+   1. [수식이 생략한 것](#math)
+   2. [유한 정밀도 연산](#finite-precision)
+   3. [반올림과 덧셈 순서](#reduction-order)
+4. [수치 오차가 문제가 되는 순간](#impact)
+   1. [수학적 불변성이 깨질 때](#offset)
+   2. [학습이 진행되면 반올림의 영향은 어떻게 달라질까?](#training)
+   3. [예측은 같아도 그래디언트는 달라진다](#gradients)
+   4. [교차 엔트로피를 넘어](#routing)
 
-다음 토큰 후보가 둘이고 정답이 1/32만큼 앞설 때 손실은 0.677644다. 첫 줄에서 두 로짓에 똑같이 16을 더하도록 입력을 바꾸면 손실이 **0.693147**로 달라질 수 있다.
+<h2 id="tldr">TL;DR</h2>
 
-0.693147은 소수점 아래 여섯 자리까지 반올림한 ln 2다. 두 토큰의 확률이 반반일 때 나오는 값이다. 1/32만큼의 차이는 어디서 사라졌을까?
+- 대부분의 신경망 수식은 모든 연산이 정확하게 수행된다고 가정한다.
+- 실제로 연산은 유한한 정밀도에서 수행되지만, **어디에서 어떤 방식으로 반올림이 일어나는지는 수식에서 대부분 생략된다.**
+- 이러한 차이는 ML 시스템이 암묵적으로 의존하는 수학적 성질을 깨뜨릴 수 있다.
+- 그래디언트의 방향이 달라지거나, 다른 전문가가 선택되거나, 학습과 추론 사이의 불일치가 발생할 수 있다.
+- 동일한 구현에서도 학습이 진행되면서 중간값의 분포가 변하면 수치 오차의 영향 역시 크게 달라질 수 있다.
 
-<h2 id="offset">수식이 생략한 것</h2>
+**그렇다면 앞으로 어떻게 해야 할까?**
 
-(0.03125, 0)과 (16.03125, 16)은 수학적으로 같은 확률 분포를 나타낸다. 소프트맥스의 분자와 분모에 똑같이 곱해진 <i>e</i>¹⁶이 약분되기 때문이다.
+1. **버그 검출 — 정형 검증(Formal Verification)**
+   1. 보존해야 할 성질을 명세하고, 그 성질이 보장되는 충분조건을 도출한다. 학습 중에는 입력이 이 조건을 계속 만족하는지 확인한다.
+2. **버그 예방 — 시스템을 고려한 수학적 설계(System-Aware Mathematical Design)**
+   1. 수식을 설계할 때부터 실제 시스템이 각 연산에 쓰는 정밀도와 중간값을 반올림하는 시점을 명시해 수식과 구현 사이의 차이를 줄인다.
 
-로짓 <i>z</i>에 공통으로 더한 상수 <i>c</i>는 정답 <i>y</i>에 대한 교차 엔트로피 <i>Lᵧ</i>에도 영향을 주지 않는다. 이를 <em>평행이동 불변성(translation invariance)</em>이라고 한다.
+<h2 id="motivation">문제의식</h2>
 
-<div class="formula" id="identity"><i>Lᵧ</i>(<i>z</i> + <i>c</i>𝟙) = <i>Lᵧ</i>(<i>z</i>)</div>
+현대 딥러닝은 수학적 모델과 이론을 바탕으로 한다. 그런데 신경망을 수식에서 코드로 옮기는 과정에서 수학적으로 보장되던 성질이 사라지기도 한다.
 
-소프트맥스를 구현할 때는 이 성질을 이용해 모든 로짓에서 최댓값을 뺀다. 가장 큰 지수항이 1이 돼 오버플로를 피하면서 확률은 그대로 유지할 수 있다.
+1. [A Fix for Softmax and Cross-Entropy](https://arxiv.org/abs/2610.31642)는 오랫동안 쓰여 온 소프트맥스와 교차 엔트로피 구현에서 두 가지 수치적 버그를 발견했다. 정답 로짓의 그래디언트가 0으로 사라지는 경우와, 지식 증류에서 교사와 학생의 로짓이 완전히 같은데도 그래디언트가 생기는 경우다.
 
-그런데 최댓값을 **언제** 빼느냐에 따라 결과가 달라진다.
+2. [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)는 temperature가 0인 경우에도 배치 크기에 따라 동일한 프롬프트에 대한 LLM의 응답이 달라질 수 있음을 보여줬다.
 
-<figure id="fig-round">
-<div class="paper-figure">
-<div class="fig-heading"><span>그림 1</span><b>BF16에서는 16과 16.03125가 같은 값으로 저장된다.</b></div>
-<!-- graphic: round-ko -->
+3. 강화학습(RL)에서는 같은 토큰을 두고도 추론 엔진과 학습 엔진이 서로 다른 확률을 계산할 수 있다. 가중치를 한 번도 업데이트하지 않은 상태에서도 마찬가지다. 이런 [학습·추론 불일치(Training–Inference Mismatch, TIM)](https://fengyao.notion.site/off-policy-rl)가 생기면 학습에 쓰이는 데이터가 학습 엔진이 가정한 정책과 다른 정책에서 나온 셈이다.
+
+세 문제에는 각각 해법이 있다. 소프트맥스 계산식을 바꾸고, 배치 크기에 영향을 받지 않는 커널을 쓰고, RL에서는 TIS로 두 엔진의 확률 차이를 보정할 수 있다.
+
+그런데 소프트맥스를 고치는 법을 안다고 해서 다음에 어느 연산을 의심해야 할지 알 수 있는 건 아니다. 비슷한 문제가 다시 나타나기 전에 찾아내려면, 수식에서 당연하게 여겼던 성질이 실제 구현에서 왜 깨지는지부터 이해해야 한다.
+
+**수학적으로 동치인 두 계산은 어디서부터 서로 다른 결과를 내기 시작할까?**
+
+<h2 id="mismatch">소프트웨어 구현과 모델 설계 사이의 불일치</h2>
+
+<h3 id="math">수식이 생략한 것</h3>
+
+2 × 2 선형층 하나를 생각해 보자.
+
+<div class="formula"><math display="block"><mi>y</mi><mo>=</mo><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mn>0.1</mn></mtd></mtr><mtr><mtd><mn>0.2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>+</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0.1</mn></mtd></mtr><mtr><mtd><mn>0.1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+
+먼저 두 출력을 손으로 계산해 보자.
+
+<div class="formula"><i>y</i>₁ = 2 × 0.1 + 0.2 + 0.1 = 0.5<br>
+<i>y</i>₂ = 4 × 0.1 + 0.2 + 0.1 = 0.7</div>
+
+이제 같은 층을 PyTorch로 구현해 보자.
+
+```python
+import torch
+import torch.nn.functional as F
+
+W = torch.tensor([[2., 1.],
+                  [4., 1.]])
+b = torch.tensor([0.1, 0.1])
+x = torch.tensor([0.1, 0.2])
+
+y = F.linear(x, W, b)
+print(y.tolist())
+# [0.5, 0.7000000476837158]
+```
+
+두 번째 값이 손계산과 조금 다른 이유는 FP32의 정밀도가 유한하기 때문이다. 그런데 이 수식 어디에 FP32로 계산하라고 썼을까?
+
+<div class="formula"><i>y = Wx + b</i></div>
+
+**어디에도 쓰지 않았다.**
+
+<h3 id="finite-precision">유한 정밀도 연산</h3>
+
+딥러닝 시스템에서는 FP32와 BF16부터 여러 값이 스케일을 공유하는 FP8·FP4 형식([MXFP8, MXFP4](https://arxiv.org/abs/2310.10537), [NVFP4](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/))까지 다양한 자료형을 쓴다. 선형층 하나에서도 BF16으로 입력을 받고, 곱한 값들을 FP32로 누적한 뒤, 출력을 다시 BF16으로 저장할 수 있다.
+
+<!-- graphic: bit-fields-ko -->
+
+앞서 계산한 선형층의 입력과 가중치, 편향을 모두 BF16으로 바꾸면 어떻게 될까?
+
+```python
+y_bf16 = F.linear(
+    x.bfloat16(),
+    W.bfloat16(),
+    b.bfloat16(),
+)
+print(y_bf16.tolist())
+```
+
+| 정밀도 | y₁ | y₂ |
+|:---|---:|---:|
+| 정확한 산술 | 0.5 | 0.7 |
+| FP32 | 0.5 | 0.7000000476837158 |
+| BF16 | 0.5 | 0.69921875 |
+
+두 번째 출력은 0.7보다 조금 큰 값에서 조금 작은 값으로 바뀌었다. 두 계산은 첫 곱셈 전부터 달라진다. 0.1을 FP32로 저장하면 약 0.10000000149가 되고 BF16으로 저장하면 0.10009765625가 된다.
+
+실수를 형식 <i>p</i>로 표현할 수 있는 가장 가까운 값으로 반올림하는 연산을 <i>Q<sub>p</sub></i>라고 하자. 거리가 같으면 마지막 비트가 0인 쪽을 택한다. 텐서에는 원소마다 이 연산을 적용한다.
+
+<div class="formula"><i><span class="cast">Q<sub>p</sub></span> : ℝ → 𝔽<sub>p</sub></i></div>
+
+입력과 가중치, 편향을 저장할 때의 반올림을 수식에 넣어 보자.
+
+<div class="formula"><i>y = <span class="cast">Q<sub>p</sub></span>(W) <span class="cast">Q<sub>p</sub></span>(x) + <span class="cast">Q<sub>p</sub></span>(b)</i></div>
+
+출력도 같은 형식으로 저장하면 식 전체를 한 번 더 반올림한다.
+
+<div class="formula"><i>y = <span class="cast">Q<sub>p</sub></span>(<span class="cast">Q<sub>p</sub></span>(W) <span class="cast">Q<sub>p</sub></span>(x) + <span class="cast">Q<sub>p</sub></span>(b))</i></div>
+
+**모든 텐서의 정밀도를 지정하면 계산 결과도 하나로 정해질까?**
+
+<h3 id="reduction-order">반올림과 덧셈 순서</h3>
+
+두 번째 출력으로 돌아가 보자. 위 식에서는 내적을 정확하게 계산한다고 가정했다. 덧셈을 할 때마다 반올림하면 어떻게 될까?
+
+<div class="formula"><i>y₂ = 4 × 0.1 + 0.2 + 0.1</i></div>
+
+세 항을 <i>u = 0.2</i>, <i>v = 4 × 0.1</i>, <i>w = 0.1</i>로 두자. 덧셈 순서를 직접 정하기 위해 세 항을 따로 더한다. 각 자료형 안에서는 괄호의 위치만 바꾼다.
+
+```python
+formats = (
+    torch.float32, torch.bfloat16
+)
+for dtype in formats:
+    u = x[1].to(dtype)
+    v = 4 * x[0].to(dtype)
+    w = b[1].to(dtype)
+    left = (u + v) + w
+    right = u + (v + w)
+    print(left.item(), right.item())
+```
+
+| 덧셈 순서 | FP32 | BF16 |
+|:---|---:|---:|
+| (u + v) + w | 0.7000000476837158 | 0.703125 |
+| u + (v + w) | 0.699999988079071 | 0.69921875 |
+
+**입력도 정밀도도 같은데 결과가 다르다.**
+
+BF16에서 <i>u</i>와 <i>v</i>를 먼저 더하면 부분합은 0.6015625로 반올림된다. <i>v</i>와 <i>w</i>를 먼저 더하면 0.5로 반올림된다. 마지막 덧셈은 이렇게 반올림된 값을 입력으로 받는다.
+
+<!-- graphic: sum-order-ko -->
+
+이 예제에서는 덧셈의 결합법칙이 성립하지 않는다.
+
+<div class="formula"><i><span class="cast">Q<sub>p</sub></span>(<span class="cast">Q<sub>p</sub></span>(u + v) + w) ≠ <span class="cast">Q<sub>p</sub></span>(u + <span class="cast">Q<sub>p</sub></span>(v + w))</i></div>
+
+GPU 커널에서는 스레드들이 내적 계산을 어떻게 나눠 맡느냐에 따라 먼저 더하는 항이 달라진다. 분산 학습에서는 여러 장치가 부분합을 합치는 순서가 같은 역할을 한다. 수식에서 생략한 괄호의 위치를 실행 방식이 결정하는 셈이다.
+
+[Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)는 배치 크기에 따라 GPU 커널이 일을 나누는 방식이 달라지면서 덧셈 순서도 바뀔 수 있음을 보여준다. 이때 생기는 반올림 차이로 1위와 2위 로짓의 순서가 뒤집히면, 매번 가장 높은 점수의 토큰을 고르더라도 응답이 달라진다.
+
+<h2 id="impact">수치 오차가 문제가 되는 순간</h2>
+
+그래서 작은 수치 오차가 실제로 학습에 영향을 줄까?
+
+학습 데이터 한 건부터 살펴보자. 모델 출력에서 생긴 오차가 손실과 가중치 업데이트에 쓰이는 그래디언트에 어떻게 전달되는지 따라가 보자.
+
+<h3 id="offset">수학적 불변성이 깨질 때</h3>
+
+**모든 로짓에 똑같이 16을 더하면 손실이 달라질까?**
+
+<div class="noted-example">
+<p>어휘가 5만 개인 가상의 모델을 생각해 보자. “The capital of France is” 다음에 올 정답 토큰 <i>Paris</i>의 점수는 0.03125, 2위인 <i>Rome</i>의 점수는 0이다. 계산을 단순하게 하려고 나머지 49,998개 토큰의 로짓은 모두 −12로 둔다.</p>
+<p>이제 <em>모든</em> 로짓에 16을 더해 보자. Paris는 16.03125, Rome은 16, 나머지는 4가 된다. 어떤 두 토큰을 골라도 점수 차이가 그대로이므로 수식대로라면 손실도 같다.</p>
+<details class="margin-note" id="identity">
+<summary>왜 손실이 같을까?</summary>
+<p>모든 로짓에 <i>c</i>를 더하면 소프트맥스의 분자와 분모에 똑같이 <i>e</i><sup>c</sup>가 곱해져 약분된다. 정답을 포함한 모든 토큰의 확률이 그대로다. 이를 <strong>평행이동 불변성</strong>이라고 한다.</p>
+<div class="formula"><i>Lᵧ</i>(<i>z</i> + <i>c</i>𝟙) = <i>Lᵧ</i>(<i>z</i>)</div>
+</details>
 </div>
-<figcaption>헤드 출력을 FP32로 바꾸면 16에서는 차이가 남는다. 2²⁰에서는 FP32도 두 값을 구별하지 못한다. <a href="rounding.html?lang=ko#q1">두 줄의 코드 재현하기</a></figcaption>
-</figure>
 
-BF16에서 16 바로 다음 수는 16.125다. 16.03125는 16으로 반올림된다. LM 헤드가 BF16을 반환하면 두 번째 줄의 <code>.float()</code>는 두 개의 16을 FP32로 정확히 옮긴다.
+이제 모델의 마지막 선형층인 LM head가 로짓을 BF16으로 반환한다고 하자. 두 번째 줄에서는 이 값을 FP32로 변환해 손실을 계산한다.
 
-<p id="remedy">최댓값을 <strong>저장 전에</strong> 빼면 (0, −1/32)이 남는다. <strong>저장 후에</strong> 빼면 (0, 0)이다. 양쪽 모두 교차 엔트로피는 FP32로 계산하고 <a href="https://docs.pytorch.org/docs/stable/amp.html">AMP</a>는 꺼져 있다.</p>
+```python
+logits = lm_head(h)
+loss = F.cross_entropy(logits.float(), labels)
+```
 
-가중치 <i>W</i>와 은닉 벡터 <i>h</i>의 곱을 <i>Wh</i>라고만 쓰면 언제, 어느 정밀도로 반올림하는지가 빠진다. LM 헤드 출력을 저장할 때 일어나는 반올림을 <span class="cast">Q</span>라고 쓰면 차이가 드러난다.
+원래 로짓은 모두 BF16으로 정확히 저장된다. 그런데 16 다음으로 큰 BF16 값은 16.125다. 이동한 로짓 5만 개 중 반올림으로 값이 바뀌는 건 하나뿐이다. **Paris가 16.03125에서 16으로 내려가면서 Rome과 동점이 된다.**
+
+<!-- graphic: gap-ko -->
+
+두 번째 줄에서 FP32로 바꿔도 두 점수는 여전히 16이다. Paris의 확률은 44.1%에서 43.3%로 떨어지고, 교차 엔트로피는 약 0.82에서 0.84로 커진다.
+
+편향이 없는 LM head의 가중치를 <i>W</i>, 은닉 상태를 <i>h</i>라고 하자. 수식에서 빠진 연산은 <i>Wh</i>를 손실 함수에 넘기기 직전의 반올림이다.
 
 <!-- graphic: equations-ko -->
 
-[A Fix for Softmax and Cross-Entropy](https://arxiv.org/abs/2610.31642)는 손실 함수 안에서 정답 확률이 1로 반올림돼 미분값이 사라지는 경우를 다룬다. 위 예제의 [그래디언트는 (−0.5, 0.5)](rounding.html?lang=ko#gradient-sum)다. 동점에 대한 정확한 답이다. 손실 함수를 아무리 정교하게 구현해도 첫 줄에서 사라진 차이를 복구할 수는 없다.
+Paris의 로짓에 대한 손실의 미분값은 <i>P</i>(Paris) − 1이다. 이 값도 약 −0.559에서 −0.567로 바뀐다.
 
-<h2 id="intervention">같은 코드가 학습 후반에 더 큰 오차를 내는 이유</h2>
+<h3 id="training">학습이 진행되면 반올림의 영향은 어떻게 달라질까?</h3>
 
-실제 모델의 로짓은 얼마나 클까? [Salishev와 동료들](https://arxiv.org/pdf/2610.28958v1#page=35)이 Pythia-70M에서 측정한 로짓의 중앙값은 1,061이었다. 1·2위 차이의 중앙값은 0.73이었다. 1,061 근처에서 BF16 한 칸은 8이다.
+Paris와 Rome이 동점이 된 건 모든 로짓에 16을 더한 뒤였다. **실제 학습에서도 로짓이 커지면서 원래 구분되던 두 점수가 동점이 될까?**
 
-[체크포인트 여덟 개](rounding.html?lang=ko#q3)에서 <em>Tiny Shakespeare</em>의 같은 2,048곳을 비교하면 로짓의 크기와 간격이 서로 다르게 변한다. [Pythia의 원래 학습](https://github.com/EleutherAI/pythia)에는 FP16 혼합 정밀도가 쓰였다. 여기서는 모델을 FP32로 실행하고 LM 헤드 출력만 BF16으로 반올림한다.
+앞에서 Paris와 Rome의 점수는 설명을 위해 정한 값이다. 실제로 학습 중인 모델은 두 도시에 몇 점을 줄까?
 
-60,000스텝과 90,000스텝 모두 1·2위 차이의 중앙값은 0.75 안팎이었다. 그사이 1위 로짓의 중앙값은 19.5에서 151.3으로 커졌다. 그 근처에서 BF16 한 칸은 **1/8에서 1로** 넓어졌다. 반올림으로 새로 생긴 1위 동점은 105건에서 717건으로 늘었다.
+“The capital of France is”만 입력하면 14만 3천 스텝의 Pythia-70M에서 Paris는 52위, Rome은 483위였다. 두 도시가 상위권에서 경쟁하는 모습을 보려고 [나라와 수도를 짝지은 예시](rounding.html?lang=ko#paris-replay)를 앞에 넣었다. 여덟 체크포인트에 같은 텍스트를 입력했다.
 
-동점이 난 곳만 FP32로 다시 계산하면 어떨까? 90,000스텝에서 [이 717곳을 복구하면](rounding.html?lang=ko#tie-recheck) **2,048곳 모두에서 FP32와 같은 토큰이 1위**가 된다.
+```text
+France: Paris
+Italy: Rome
+France: Paris
+Italy: Rome
+France:
+```
 
-역전파로 전달되는 신호도 같을까?
+마지막 줄에서 예측할 정답은 `Paris`다. 모델은 FP32로 실행하고 LM 헤드 출력만 BF16으로 반올림했다.
 
-<p id="positions"><a href="https://www.folger.edu/explore/shakespeares-works/the-tempest/read/1/2/"><em>템페스트</em></a>의 “That beasts shall trem” 다음에 올 토큰은 <code>ble</code>이다. 두 체크포인트 모두 저장 전후에 <code>ble</code>이 단독 1위였다. 동점 검사는 여기를 건너뛴다.</p>
+<!-- graphic: vocab-ko -->
 
-이 위치에서 반올림의 영향을 각도로 잴 수 있다. 저장 전후의 로짓에서 각각 FP64로 교차 엔트로피를 미분하면 그래디언트 벡터가 두 개 나온다. 두 벡터 사이의 각도는 60,000스텝에서 0.301°, 90,000스텝에서 <strong>2.488°</strong>였다.
+12만 스텝에서 Paris는 Rome에 1.14점 앞섰다. 이 구간에서 BF16 간격은 4다. Paris는 668로 올라가고 Rome은 664로 내려가면서 **격차가 4점으로 벌어졌다.**
 
-방향이 달라진 이유는 오답에 있다. 오답 로짓에 대한 미분값 <i>g</i>는 그 토큰의 예측 확률이다. 두 미분값을 나누면 소프트맥스의 분모가 약분된다.
+14만 3천 스텝에서는 Rome이 앞섰다. Rome의 1078.44와 Paris의 1077.78은 모두 1080으로 반올림됐다. Italy의 1076.23도 마찬가지였다. 이번에는 로짓에 상수를 더하지 않아도 **세 토큰이 공동 1위**가 됐다.
 
-<div class="formula"><i>g</i><sub>est</sub> / <i>g</i><sub>el</sub> = exp(<i>z</i><sub>est</sub> − <i>z</i><sub>el</sub>)</div>
+일반적인 텍스트에서도 이런 일이 자주 일어날까?
 
-90,000스텝에서 <code>est</code>의 미분값은 <code>el</code>의 1.60배였다. 저장한 뒤에는 두 값이 같아졌다. 길이만 달라진 벡터라면 두 성분의 비율은 그대로여야 한다.
-
-<figure id="fig-pairs">
-<div class="paper-figure" id="angles">
-<div class="fig-heading"><span>그림 2</span><b>정답은 1위를 지켰지만 4~8위의 로짓은 모두 138이 됐다.</b></div>
-<!-- graphic: rivals-ko -->
+<div class="noted-example">
+<p><a href="rounding.html?lang=ko#q3">Pythia-70M 체크포인트 8개</a>로 <i>Tiny Shakespeare</i>의 같은 2,048개 위치에서 다음 토큰을 예측했다. 모델은 FP32로 실행하고 LM 헤드 출력만 BF16으로 반올림했다.</p>
+<details class="margin-note" id="tiny-shakespeare">
+<summary>Tiny Shakespeare</summary>
+<p>셰익스피어 희곡의 대사를 모은 텍스트다. 이 실험에서는 마지막 10%에서 뽑은 16개 구간을 사용했다. <a href="https://github.com/karpathy/char-rnn/tree/6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e/data/tinyshakespeare">원본 데이터</a></p>
+</details>
 </div>
-<figcaption>막대는 각 열에서 <code>el</code>의 미분값을 1로 둔 비율이다. 동점이 된 다섯 오답을 골랐다. <a href="rounding.html?lang=ko#ble-probe">토큰별 반올림 실험</a></figcaption>
+
+각 위치에서 반올림 전후로 로짓에 대한 교차 엔트로피 그래디언트를 구하고 두 벡터가 이루는 각도를 쟀다. 0°라면 두 그래디언트의 방향이 같다.
+
+<figure id="fig-drift">
+<div class="paper-figure">
+<!-- graphic: drift-ko -->
+</div>
+<figcaption>두 그래프 모두 동점이 생긴 곳을 포함한 같은 2,048개 위치를 다룬다. 각 체크포인트에서 FP32 로짓과 이를 BF16으로 반올림한 로짓을 비교했다. 두 그래디언트 모두 FP64로 계산했다. <a href="/assets/files/precision/evidence/winner-positions.csv">위치별 측정값</a></figcaption>
 </figure>
 
-<p id="direction">정답 <code>ble</code>만 반올림하면 그래디언트 길이가 51% 늘어도 방향은 그대로다. 정답 로짓만 바꾸면 모든 오답의 확률이 같은 비율로 변한다. 정답의 미분값은 오답 확률을 모두 더해 부호를 바꾼 값이므로 같은 비율로 변한다. 오답만 반올림하면 전체를 반올림했을 때와 똑같이 2.488° 돌아간다.</p>
+6만 스텝에서는 가장 크게 돌아간 그래디언트도 회전각이 1.32°였다. 14만 3천 스텝에서는 **회전각의 중앙값이 12.17°**였다. 전체 2,048곳 중 1,342곳(65.5%)에서 그래디언트가 10° 넘게 돌아갔다.
 
-두 체크포인트 모두 저장 전후에 같은 토큰이 단독 1위였던 위치는 1,046곳이다. <a id="fig-turns" href="rounding.html?lang=ko#fig-turns">그중 1,045곳</a>에서 90,000스텝의 회전각이 더 컸다.
+이때 1,749곳에서 동점이 생겼다. 반올림 후에도 같은 토큰이 단독 1위를 지킨 나머지 299곳은 어땠을까?
 
-가중치를 고정해도 이 효과는 나타난다. 60,000스텝에서 [모든 로짓에 1,024를 더한 뒤 저장하면](rounding.html?lang=ko#q4) **모델 전체 파라미터의 그래디언트**도 달라진다. 16개 구간에서 원래 FP32 그래디언트와 이루는 각도의 중앙값이 0.46°에서 26.81°로 커졌다.
+<h3 id="gradients">예측은 같아도 그래디언트는 달라진다</h3>
 
-<h2 id="inside">쉼표 하나가 다른 전문가에게 갔다</h2>
+[299곳 중 184곳](rounding.html?lang=ko#winner-check)에서 그래디언트가 10° 넘게 돌아갔다.
 
-LM 헤드가 FP32를 반환하면 앞의 BF16 반올림은 사라진다. FP32로 계산하는 다른 연산에서는 수학적 불변성이 잘 지켜질까?
+앞에서 본 수도 목록의 **12만 스텝**으로 돌아가 보자. Paris는 반올림 전에도 1위였고 반올림 후에는 오히려 Rome과의 격차가 커졌다. 그런데 그래디언트는 **13.22°** 돌아갔다. 정답이 더 또렷해졌는데 왜 그래디언트의 방향까지 달라졌을까?
 
-교차 엔트로피가 로짓의 차이에 의존하듯 [RoPE](https://arxiv.org/abs/2104.09864)를 적용한 쿼리와 키의 내적은 두 토큰의 상대 위치에 의존한다. 모든 위치에 같은 수를 더하면 두 벡터가 함께 회전하므로 내적은 그대로다.
+교차 엔트로피는 모든 토큰의 점수를 사용한다. 정답 토큰이 <i>y</i>일 때 로짓 <i>z</i>에 대한 그래디언트는 다음과 같다.
 
-[OLMoE](https://huggingface.co/allenai/OLMoE-1B-7B-0924)의 첫 블록에서 토큰 128개와 마스크, 회전 전 쿼리와 키를 고정하고 회전부터 라우터까지 FP32로 계산한다. 두 실행의 유일한 차이는 첫 토큰의 위치를 0부터 세느냐, 2,048부터 세느냐다.
+<div class="formula"><i>g</i> = ∇<sub><i>z</i></sub> <i>L</i><sub><i>y</i></sub> = softmax(<i>z</i>) − <i>e</i><sub><i>y</i></sub></div>
 
-라우터는 전문가 64명 중 여덟 명을 고른다. “Come<strong class="cast">,</strong>”의 쉼표에서 일곱 자리는 그대로였다. 마지막 한 자리를 두고 1번과 17번이 경쟁했다.
+원핫 벡터 <i>e</i><sub><i>y</i></sub>를 빼면 정답 토큰의 확률에서만 1이 빠진다. 오답 토큰에 해당하는 그래디언트 성분은 그 토큰의 확률과 같다.
+
+Paris 바로 아래에 있는 두 후보를 보자. `Rome`과 `France`의 로짓은 각각 665.373과 663.920이었다. 두 토큰의 확률비는 exp(665.373 − 663.920), 약 **4.28 대 1**이었다. 두 점수가 모두 664로 반올림되자 확률비도 **1 대 1**이 됐다. 벡터의 길이만 바뀌면 성분 사이의 비율은 그대로여야 한다. 그래디언트의 방향까지 달라진 이유다.
+
+그렇다면 Paris의 점수만 반올림하면 어떻게 될까?
+
+<!-- graphic: gradient-ko -->
+
+Paris의 점수만 반올림하면 그래디언트의 길이는 원래의 38.6%로 줄고 방향은 그대로였다. 모든 오답 확률에 같은 배수가 곱해지기 때문이다. 정답 성분은 오답 성분의 합에 음수를 붙인 값이므로 같은 배수로 변한다.
+
+**오답만 반올림해도 전체를 반올림했을 때와 똑같이 13.22° 돌아갔다.** Paris가 1위인지만 확인했다면 놓쳤을 변화다. 여기서 잰 각도는 로짓에 대한 두 그래디언트가 이루는 각이다. 실제 파라미터 업데이트 방향에는 나머지 층과 옵티마이저도 영향을 준다.
+
+<h3 id="routing">교차 엔트로피를 넘어</h3>
+
+앞에서는 BF16으로 저장한 로짓이 손실과 그래디언트에 미치는 영향을 살펴봤다. **FP32로 계산해도 작은 오차가 모델의 선택을 바꿀 수 있을까?** Paris와 Rome 예시에서 모든 로짓에 같은 수를 더했듯, 이번에는 문장 속 모든 토큰의 위치 번호에 2,048을 더해 보자.
+
+`Come` 뒤에 붙은 쉼표의 위치 번호가 87에서 2,135로 바뀐다. 바로 앞 토큰도 86에서 2,134로 옮겨 가니 둘은 여전히 한 칸 떨어져 있다. RoPE는 위치에 따라 쿼리와 키를 회전시킨다. 각 회전 평면에서 두 벡터를 같은 각도만큼 더 돌리면 내적은 그대로다. 따라서 정확한 산술에서는 이 이동으로 어텐션 점수가 달라질 이유가 없다.
+
+그런데 [OLMoE의 첫 번째 블록을 FP32로 다시 계산하자](rounding.html?lang=ko#q9) 이 쉼표를 처리하는 전문가가 하나 바뀌었다. 라우터는 토큰마다 점수가 높은 전문가 8명을 고른다. 마지막 한 자리를 두고 1번과 17번이 경쟁했다.
 
 <figure id="fig-comma">
-<div class="paper-figure">
-<div class="fig-heading"><span>그림 3</span><b>두 점수 차이의 부호가 바뀌자 8번째 자리가 1번에서 17번으로 넘어갔다.</b></div>
 <!-- graphic: comma-ko -->
-</div>
-<figcaption>FP32 입력으로 계산한 <a href="rounding.html?lang=ko#q9">30,720곳 중 두 곳</a>에서 전문가 조합이 바뀌었다. 이 쉼표를 FP64로 다시 계산하면 두 경우 모두 1번이 앞선다.</figcaption>
+<figcaption>1번 전문가의 점수에서 17번의 점수를 뺀 값이다. 0을 지나면 마지막 자리를 차지하는 전문가가 바뀐다. 같은 쿼리, 키, 값에서 출발해 FP64로 다시 계산하면 두 경우 모두 1번이 앞선다.</figcaption>
 </figure>
 
-<p id="query">각 점수가 최대 <i>ε</i>만큼 변하면 8위는 그만큼 내려가고 9위는 그만큼 올라올 수 있다. 두 점수 차이가 <strong>2<i>ε</i>보다 크면</strong> 여덟 명은 그대로다. 이 오차의 상한은 <a id="fig-cutoff" href="rounding.html?lang=ko#route-pair">어디에서 반올림하는지</a>에 따라 달라진다.</p>
+위치를 옮기기 전에는 1번이 약 0.00000116점 앞섰다. 옮긴 뒤에는 17번이 약 0.00000662점 앞섰다. [같은 실험을 한 30,720개 위치](rounding.html?lang=ko#q9) 중 전문가 조합이 바뀐 곳은 이 쉼표를 포함해 두 곳이었다.
 
-<h2 id="verification">얼마나 정확해야 충분할까?</h2>
-
-라우터에서는 1위와 2위가 자리를 바꿔도 둘 다 선택된다. 반면 교차 엔트로피에서는 4위와 8위 사이의 간격까지 그래디언트에 영향을 준다. 그렇다면 모든 토큰의 순위를 보존하면 방향도 보존될까?
-
-정형 검증으로 이 질문을 다루려면 모든 입력에 대해 무엇을 보장할지부터 정해야 한다. [Anthropic의 Rattle](https://github.com/anthropics/rattle/blob/main/rattle/examples/ray_tracer/README.md)로 검증한 광선 추적기는 광선이 물체에 닿는 위치에 허용 오차를 둔다.
-
-[Lean Verified Precision](https://srush.github.io/LeanSoftmax/)의 소프트맥스 예제는 검증 대상이 중요한 이유를 보여준다. 1에 가까운 확률을 1로 근사하면 확률 오차는 작다. 그 값에서 1을 빼서 구하는 정답의 미분값은 통째로 사라진다.
-
-로짓 순위와 그래디언트 방향도 따로 봐야 한다. [Z3가 찾은 반례](rounding.html?lang=ko#q2)에서는 서로 다른 두 로짓이 같은 값으로 반올림된다. 그런데 토큰이 둘이고 첫 번째가 정답이면 그래디언트는 항상 (−1, 1)의 양의 배수다. 동점이 돼도 방향은 같다.
-
-토큰이 세 개면 순위를 모두 지켜도 방향이 달라질 수 있다. 오답 B는 두 BF16 값의 정확히 중간에 있고, 오답 A는 거기서 FP32 한 칸 위에 있다.
-
-<figure id="fig-witness">
-<div class="paper-figure">
-<div class="fig-heading"><span>그림 4</span><b>세 토큰의 순위가 모두 그대로인데도 그래디언트는 2.06° 넘게 돌아간다.</b></div>
-<!-- graphic: witness-ko -->
-</div>
-<figcaption>16.0625는 16과 16.125의 중간이다. 정확히 중간에서는 마지막 비트가 0인 쪽을 택하므로 B는 아래로, A는 위로 반올림된다. <a href="rounding.html?lang=ko#q5">Lean으로 확인한 반례</a></figcaption>
-</figure>
-
-A와 B의 차이는 2⁻¹⁹에서 1/8로 벌어진다. <code>est</code>와 <code>el</code>에서처럼 이 차이가 두 미분값의 비율을 결정한다.
-
-오답 사이의 간격이 얼마나 변하는지 제한하면 회전각에도 상한이 생긴다. [Lean으로 증명한 결과](rounding.html?lang=ko#q5)는 어휘 크기와 무관하다. **어느 두 오답을 골라도 반올림 전후에 로짓 차이가 1/8보다 많이 변하지 않으면 그래디언트는 최대 2.07° 돌아간다.** 토큰 세 개로도 이 상한에 거의 닿는다.
-
-이 결과는 정답이 하나인 위치의 로짓 그래디언트에 적용된다. 역전파 중의 추가 반올림은 제외한다. 어느 정도의 회전부터 학습 성능에 영향을 미치는지는 아직 알 수 없다.
-
-<h2 id="coverage">증명은 그대로인데 모델은 달라진다</h2>
-
-한 위치의 모든 FP32 로짓이 [−32, 32] 안에 있으면 BF16으로 한 번 반올림할 때 각각 최대 1/16만큼 움직인다. 둘이 반대 방향으로 움직여도 간격은 최대 1/8만큼 변한다. 모든 오답 쌍을 비교하지 않고도 2.07°를 보장할 수 있다.
-
-60,000스텝에서 <code>ble</code>을 예측한 자리의 모든 로짓은 범위 안에 있었다. 90,000스텝에는 <code>ble</code>의 로짓만 해도 146.419였다. 실측 각도도 2.488°로 기준을 넘었다. 범위를 벗어난 다른 위치도 마찬가지였을까?
-
-<figure id="fig-time">
-<div class="paper-figure">
-<div class="fig-heading"><span>그림 5</span><b>같은 2,048곳에서 범위 검사가 보장하는 비율이 100%에서 0%로 떨어졌다.</b></div>
-<!-- graphic: timeline-ko -->
-</div>
-<figcaption>동점이 난 곳과 예측이 바뀐 곳도 포함했다. 60k와 90k를 선택하면 <code>ble</code>의 각도도 함께 바뀐다. <a href="rounding.html?lang=ko#range-replay">여덟 체크포인트의 측정값</a></figcaption>
-</figure>
-
-90,000스텝에는 2,048곳 모두 범위를 벗어났다. 실제로 2.07°를 넘은 곳은 <strong>1,282곳(62.6%)</strong>이었다. 범위 검사만으로 재계산 대상을 정하면 이미 기준 이내였던 766곳도 다시 계산하게 된다.
-
-반대로 1위가 동점인 717곳만 FP32로 복구하면 모든 위치에서 1위가 일치한다. 그래도 [852곳의 그래디언트는 여전히 2.07° 넘게 돌아간다](rounding.html?lang=ko#tie-recheck). <code>ble</code>이 그중 한 곳이다.
-
-학습 중 손실과 함께 기록할 만한 수치가 두 가지 있다. 지금 들어오는 값 중 몇 퍼센트가 증명의 조건을 만족하는가? 같은 스텝에서 위치를 무작위로 뽑아 더 높은 정밀도로 다시 계산하면 몇 퍼센트가 실제로 허용 오차를 넘는가?
-
-<pre class="opening"><code>logits = <span class="cast">lm_head(h)</span>
-loss = F.cross_entropy(logits.float(), labels)</code></pre>
-
-두 번째 줄의 <code>.float()</code>는 손실 함수가 받는 텐서의 자료형을 정한다. 그래디언트 방향을 결정하는 오답 사이의 간격은 첫 줄에서 이미 달라질 수 있다.
-
-**첫 줄에서 반드시 보존해야 하는 차이는 무엇일까?**
-
-<p class="companion"><a href="rounding.html?lang=ko#questions">실험 11개 모두 보기 →</a> <a href="rounding.html?lang=ko#head-normalization">LM 헤드의 가중치 정규화</a> <a href="rounding.html?lang=ko#q7">RL의 학습·추론 불일치</a> <a href="rounding.html?lang=ko#q11">사라진 AdamW 업데이트</a></p>
-
-<!-- graphic: notes-ko -->
+점수 차이가 백만분의 몇 점이라는 사실만으로는 그 영향이 작은지 판단하기 어렵다. 라우터에서는 **8위와 9위의 순서가 뒤집혔는지**가 다음 연산을 결정한다. 그렇다면 어떤 조건에서 이 순서가 유지된다고 보장할 수 있을까?

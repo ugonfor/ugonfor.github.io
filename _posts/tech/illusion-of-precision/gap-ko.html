@@ -1,0 +1,46 @@
+<figure id="fig-round" class="gap-demo">
+<div class="paper-figure">
+<div class="vocab-title">다음 토큰 후보 5만 개 중 점수가 가장 높은 두 개</div>
+<div class="gap-context"><span>The capital of France is</span>
+<svg width="34" height="56" viewBox="0 0 34 56" aria-hidden="true"><path d="M0 28H8C18 28 14 12 26 12H34M8 28C18 28 14 44 26 44H34" fill="none" stroke="currentColor"/></svg>
+<div class="token-choices"><b>Paris</b><small>정답</small><b>Rome</b><small>오답</small></div></div>
+<div class="movie-controls" hidden>
+<div class="fmt-pick"><button type="button" aria-pressed="true">BF16</button><button type="button" aria-pressed="false">FP32</button></div>
+<label>이동량 <select class="logit-shift"><option value="0">+0</option><option value="1">+1</option><option value="2">+2</option><option value="4">+4</option><option value="8">+8</option><option value="16" selected>+16</option><option value="32">+32</option><option value="64">+64</option></select></label>
+<button type="button" class="speed-pick" aria-label="재생 속도">1×</button>
+<button type="button" class="movie-play">재생</button></div>
+<div class="logit-lanes"><div class="logit-lane">
+<div class="lane-title">원래 로짓</div>
+<div class="logit-key"><span>Rome</span><span>Paris</span></div>
+<div class="track-numbers"><span>0</span><span>0.03125</span></div>
+<div class="logit-stage">
+<svg viewBox="0 0 240 190" preserveAspectRatio="none" aria-hidden="true">
+<path d="M60 10V180M180 10V180" stroke="var(--fig-rule)" stroke-dasharray="2 5"/>
+<path class="rome-line" d="M60 10V180"/>
+<path class="paris-line" d="M180 10V85V180"/>
+</svg>
+<span class="cast-gate">BF16</span><i class="rome-dot"></i><i class="paris-dot"></i>
+</div>
+<div class="track-numbers stored"><span>0</span><span>0.03125</span></div>
+<div class="logit-stat">점수 차이<strong>0.03125</strong></div>
+<div class="logit-stat">FP32 손실<strong>0.82</strong></div>
+</div><div class="logit-lane">
+<div class="lane-title">모든 로짓에 <b>+16</b></div>
+<div class="logit-key"><span>Rome</span><span>Paris</span></div>
+<div class="track-numbers"><span>16</span><span>16.03125</span></div>
+<div class="logit-stage">
+<svg viewBox="0 0 240 190" preserveAspectRatio="none" aria-hidden="true">
+<path d="M60 10V180M180 10V180" stroke="var(--fig-rule)" stroke-dasharray="2 5"/>
+<path class="rome-line" d="M60 10V180"/>
+<path class="paris-line" d="M180 10V85C180 129 60 123 60 165V180"/>
+</svg>
+<span class="cast-gate">BF16</span><i class="rome-dot"></i><i class="paris-dot"></i>
+</div>
+<div class="track-numbers stored"><span>16</span><span>16</span></div>
+<div class="logit-stat">점수 차이<strong>0 · 동점</strong></div>
+<div class="logit-stat">FP32 손실<strong>0.84</strong></div>
+</div></div>
+<output aria-live="polite"></output>
+</div>
+<figcaption>두 점은 점수가 가장 높은 두 토큰을 나타낸다. 점이 겹치면 두 점수가 같다. 손실은 로짓 5만 개를 모두 사용해 계산했다.</figcaption>
+</figure>

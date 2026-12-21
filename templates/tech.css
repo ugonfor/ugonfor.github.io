@@ -183,11 +183,17 @@
 .essay .post-meta { margin: 13px 0 26px; }
 .essay .post-content { line-height: 1.63; }
 .essay .post-content p { margin: 0 0 .95em; text-wrap: pretty; }
-.essay .post-content h2 { margin-top: 1.95em; margin-bottom: .7em; text-wrap: balance; font-size: 1.29em; }
+.essay .post-content :is(h2,h3) { font-weight: 700; text-wrap: balance; word-break: keep-all; }
+.essay .post-content h2 { font-size: 24px; margin: 2.25em 0 .8em; padding-bottom: .35em; border-bottom: 1px solid var(--fig-rule); }
+.essay .post-content h3 { font: 700 20px/1.4 system-ui, sans-serif; margin: 2.1em 0 .65em; }
+.essay .post-content h2 + h3 { margin-top: 1.2em; }
 .essay .post-content [id] { scroll-margin-top: 64px; }
 .essay .post-content .formula { font-size: 1.18em; text-align: center; margin: .92em 0; }
 .essay .exp-language button { color: var(--link); cursor: pointer; }
 .essay .post-content pre { max-width: 100%; margin: 1em 0 1.27em; line-height: 1.65; font-size: 14px; }
+.essay .language-python .hljs-keyword { color: var(--fig-accent); font-weight: 700; }
+.essay .language-python :is(.hljs-number, .hljs-string, .hljs-built_in, .hljs-title) { color: var(--fig-accent); }
+.essay .language-python .hljs-comment { color: var(--fig-muted); font-style: italic; }
 .essay .post-content .companion { color: var(--muted); font-size: .92em; padding: 8px 0 8px 14px; margin: 1.6em 0;
   border-left: 2px solid var(--link); line-height: 1.5; }
 .essay .companion a { white-space: nowrap; margin-right: .5em; }

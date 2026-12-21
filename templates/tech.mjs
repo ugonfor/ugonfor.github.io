@@ -1,7 +1,9 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { marked } from "marked";
+import { marked, Renderer } from "marked";
+import hljs from "highlight.js/lib/core";
+import python from "highlight.js/lib/languages/python";
 import matter from "gray-matter";
 import { site } from "../scripts/site-config.mjs";
 import { paletteCSS, templatePaletteCSS, compareCSS, comparePaths, templatePath, templateTitle, templateEdition,
@@ -229,10 +231,19 @@ function experimentAppendix(post, files, title, permalink) {
     </div>`;
 }
 
+hljs.registerLanguage("python", python);
+class EssayRenderer extends Renderer {
+  code(token) {
+    if (token.lang !== "python") return super.code(token);
+    const { value } = hljs.highlight(token.text, { language: "python" });
+    return `<pre><code class="language-python">${value}</code></pre>\n`;
+  }
+}
+
 // Essays use continuous prose. All languages share the same plotted data.
 function essayEdition(post, _files, ko) {
   const date = post.date.toISOString().slice(0, 10);
-  const body = includeGraphics(post, marked.parse(post.markdownContent));
+  const body = includeGraphics(post, marked.parse(post.markdownContent, { renderer: new EssayRenderer() }));
   const html = `<div class="exp-edition" lang="${ko ? "ko" : "en"}">
     <h1 class="post-title">${escape(post.title)}</h1>
     ${post.subtitle ? `<p class="exp-subtitle">${escape(post.subtitle)}</p>` : ""}
@@ -308,7 +319,7 @@ export function techPage(post, renderLayout) {
     const experiment = src ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(src.href.split(",")[1]), c=>c.charCodeAt(0)))) : {records: []};\n${draw}\n})();</script>` : ""}`;
   return renderLayout(inner, { title, isPost:true, permalink, ogDescription:escape(post.takeaway || post.subtitle || post.title),
     extraHead: `<script>document.documentElement.classList.add("post-page")</script>
-    ${post.listed ? "" : '<meta name="robots" content="noindex">'}<style>${css}${figureStyle}</style>` });
+    ${post.listed ? "" : '<meta name="robots" content="noindex">'}<style>${essay ? guideCSS : css}${figureStyle}</style>` });
 }
 
 // Reuse the published layout and inline its styles for a self-contained local file.

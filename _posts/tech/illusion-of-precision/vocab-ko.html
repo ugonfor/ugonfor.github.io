@@ -1,0 +1,20 @@
+<figure id="fig-vocab">
+<div class="paper-figure">
+<div class="vocab-head"><div class="v-prompt"><small>다음 토큰 · FP32 1위</small><span lang="en">France: <b class="v-winner">Paris</b></span></div><strong class="v-current"></strong></div>
+<div class="v-time" hidden>
+<button type="button" class="v-play">재생</button>
+<div class="v-track"><input id="vocab-index" type="range" min="0" max="7" step="1" value="0" aria-label="학습 스텝"><div aria-hidden="true"><span>0</span><span>1k</span><span>10k</span><span>30k</span><span>60k</span><span>90k</span><span>120k</span><span>143k</span></div></div>
+</div>
+<div class="v-plot" hidden>
+<div class="v-overview">LM 헤드의 FP32 로짓 50,304개 · 대칭 로그 축</div>
+<div class="precision-key"><span>FP32</span><span>BF16</span></div>
+<canvas role="img" aria-label="토큰 ID별 FP32 로짓"></canvas>
+<div class="v-inspect"><output></output><button type="button" class="v-round">BF16 반올림</button><button type="button">확대창 숨기기</button></div>
+</div>
+<div class="vocab-sample">
+<div class="v-math">FP32 상위 두 토큰 <b>Paris 666.509 · Rome 665.373</b></div>
+<div class="v-cast">BF16 반올림 후 <b>Paris 단독 1위 (668 > 664)</b></div>
+</div>
+</div>
+<figcaption>확대창은 FP32 상위 두 후보를 따라간다. 음수와 0도 표시할 수 있도록 세로축에 대칭 로그 눈금을 썼다. 확대창 왼쪽의 FP32 눈금은 이 배율에서 파란 실선처럼 보인다. 오른쪽 금색 눈금은 BF16 값이다. 두 점이 같은 높이에 놓이면 동점이다. 실측한 8개 시점 사이의 움직임은 보간했다. 공동 1위 수는 출력 50,304개 전체에서 센다.</figcaption>
+</figure>

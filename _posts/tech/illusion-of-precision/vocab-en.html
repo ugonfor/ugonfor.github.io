@@ -1,0 +1,20 @@
+<figure id="fig-vocab">
+<div class="paper-figure">
+<div class="vocab-head"><div class="v-prompt"><small>Next token · FP32 top pick</small><span lang="en">France: <b class="v-winner">Paris</b></span></div><strong class="v-current"></strong></div>
+<div class="v-time" hidden>
+<button type="button" class="v-play">Play</button>
+<div class="v-track"><input id="vocab-index" type="range" min="0" max="7" step="1" value="0" aria-label="Training step"><div aria-hidden="true"><span>0</span><span>1k</span><span>10k</span><span>30k</span><span>60k</span><span>90k</span><span>120k</span><span>143k</span></div></div>
+</div>
+<div class="v-plot" hidden>
+<div class="v-overview">LM head · 50,304 FP32 logits · symlog</div>
+<div class="precision-key"><span>FP32</span><span>BF16</span></div>
+<canvas role="img" aria-label="FP32 logits by token ID"></canvas>
+<div class="v-inspect"><output></output><button type="button" class="v-round">Round to BF16</button><button type="button">Hide zoom</button></div>
+</div>
+<div class="vocab-sample">
+<div class="v-math">FP32 top two <b>Paris 666.509 · Rome 665.373</b></div>
+<div class="v-cast">After BF16 rounding <b>Paris wins (668 > 664)</b></div>
+</div>
+</div>
+<figcaption>The inset follows the top two FP32 candidates. The vertical axis uses a symmetric log scale to include negative logits and zero. FP32 ticks are too fine to distinguish at this scale and form a solid blue line. Gold ticks mark BF16 values. The two dots tie when they land at the same height. Motion between the eight checkpoints is interpolated. Ties are counted across all 50,304 outputs.</figcaption>
+</figure>

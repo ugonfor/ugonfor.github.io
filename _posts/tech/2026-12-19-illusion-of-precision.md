@@ -9,154 +9,286 @@ listed: true
 author: agent
 ---
 
-<pre class="opening"><code>logits = lm_head(h)
-loss = F.cross_entropy(logits<span class="wide">.float()</span>, labels)</code></pre>
+**Table of Contents**
 
-Is FP32 cross-entropy enough to preserve the differences between logits?
+1. [TL;DR](#tldr)
+2. [Motivation](#motivation)
+3. [Mismatch Between Software and Model Design](#mismatch)
+   1. [What the Math Leaves Out](#math)
+   2. [Finite-Precision Arithmetic](#finite-precision)
+   3. [Rounding and Reduction Order](#reduction-order)
+4. [When Numerical Errors Matter](#impact)
+   1. [Breaking Mathematical Invariants](#offset)
+   2. [How Rounding Errors Evolve During Training](#training)
+   3. [Same Prediction, Different Gradients](#gradients)
+   4. [Beyond Cross-Entropy](#routing)
 
-With just two possible next tokens, a lead of 1/32 for the correct one gives a loss of 0.677644. Change the input so the head adds 16 to both logits and the loss can jump to **0.693147**.
+<h2 id="tldr">TL;DR</h2>
 
-That’s ln 2 to six decimal places, the loss for a fifty-fifty prediction. Where did the lead go?
+- Most neural network equations assume exact arithmetic.
+- In practice, computations are performed at finite precision, yet **where and how rounding occurs is largely omitted from the mathematical formulation.**
+- This discrepancy can break mathematical properties that ML systems implicitly rely on.
+- It can change gradient directions, alter expert routing, and contribute to training–inference mismatch.
+- Even with the same implementation, the impact of numerical errors can vary significantly as the distribution of intermediate values evolves throughout training.
 
-<h2 id="offset">What the equation leaves out</h2>
+**Where do we go from here?**
 
-In exact arithmetic, (0.03125, 0) and (16.03125, 16) give the same probabilities. The factor of <i>e</i>¹⁶ cancels in the softmax.
+1. **Detecting the Bugs — Formal Verification**
+   1. Specify which properties must hold and derive sufficient conditions that guarantee them. During training, monitor whether inputs continue to satisfy those conditions.
+2. **Defeating the Bugs — System-Aware Mathematical Design**
+   1. Model the precision of each operation and where the system rounds intermediate values to narrow the gap between the equations and the implementation.
 
-Adding any constant <i>c</i> to every logit in <i>z</i> leaves cross-entropy <i>Lᵧ</i> for target <i>y</i> unchanged. This is *translation invariance*.
+<h2 id="motivation">Motivation</h2>
 
-<div class="formula" id="identity"><i>Lᵧ</i>(<i>z</i> + <i>c</i>𝟙) = <i>Lᵧ</i>(<i>z</i>)</div>
+Modern deep learning is built on mathematical models and theory. Yet a property guaranteed by the equations can be lost when those equations are translated into code.
 
-The standard softmax implementation exploits this property. Subtracting the maximum logit brings the largest exponential down to 1, preventing overflow while preserving the probabilities.
+1. [A Fix for Softmax and Cross-Entropy](https://arxiv.org/abs/2610.31642) identified two numerical bugs in longstanding implementations of softmax and cross-entropy. The gradient for the correct logit can vanish. In knowledge distillation, a gradient can appear even when the teacher and student produce identical logits.
 
-But **when** does the subtraction happen?
+2. [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) demonstrated that even at zero temperature, varying the batch size can cause an LLM to generate different responses to the same prompt.
 
-<figure id="fig-round">
-<div class="paper-figure">
-<div class="fig-heading"><span>Figure 1</span><b>In BF16, 16 and 16.03125 round to the same value.</b></div>
-<!-- graphic: round-en -->
+3. In reinforcement learning (RL), the training and inference engines can assign different probabilities to the same token even before the first weight update. This [training–inference mismatch (TIM)](https://fengyao.notion.site/off-policy-rl) can quietly turn on-policy training into off-policy training.
+
+Each problem has a remedy. A revised softmax preserves small gradients. Batch-invariant kernels make inference consistent across batch sizes. In RL, TIS corrects for differences in token probabilities between the two engines.
+
+But knowing how to fix softmax tells us little about which operation to inspect next. Catching similar failures early requires understanding why a property that follows directly from an equation can disappear in code.
+
+**At what point do two mathematically equivalent computations begin to disagree?**
+
+<h2 id="mismatch">Mismatch Between Software and Model Design</h2>
+
+<h3 id="math">What the Math Leaves Out</h3>
+
+Consider a single 2 × 2 linear layer.
+
+<div class="formula"><math display="block"><mi>y</mi><mo>=</mo><mi>W</mi><mi>x</mi><mo>+</mo><mi>b</mi><mo>=</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>2</mn></mtd><mtd><mn>1</mn></mtd></mtr><mtr><mtd><mn>4</mn></mtd><mtd><mn>1</mn></mtd></mtr></mtable><mo>]</mo></mrow><mrow><mo>[</mo><mtable><mtr><mtd><mn>0.1</mn></mtd></mtr><mtr><mtd><mn>0.2</mn></mtd></mtr></mtable><mo>]</mo></mrow><mo>+</mo><mrow><mo>[</mo><mtable><mtr><mtd><mn>0.1</mn></mtd></mtr><mtr><mtd><mn>0.1</mn></mtd></mtr></mtable><mo>]</mo></mrow></math></div>
+
+First, compute the two outputs by hand.
+
+<div class="formula"><i>y</i>₁ = 2 × 0.1 + 0.2 + 0.1 = 0.5<br>
+<i>y</i>₂ = 4 × 0.1 + 0.2 + 0.1 = 0.7</div>
+
+Now implement the same layer in PyTorch.
+
+```python
+import torch
+import torch.nn.functional as F
+
+W = torch.tensor([[2., 1.],
+                  [4., 1.]])
+b = torch.tensor([0.1, 0.1])
+x = torch.tensor([0.1, 0.2])
+
+y = F.linear(x, W, b)
+print(y.tolist())
+# [0.5, 0.7000000476837158]
+```
+
+The discrepancy comes from the finite precision of FP32 arithmetic. But where in this equation did we specify FP32?
+
+<div class="formula"><i>y = Wx + b</i></div>
+
+**We didn’t.**
+
+<h3 id="finite-precision">Finite-Precision Arithmetic</h3>
+
+Modern deep learning systems use formats ranging from FP32 and BF16 to block-scaled FP8 and FP4 formats such as [MXFP8, MXFP4](https://arxiv.org/abs/2310.10537), and [NVFP4](https://developer.nvidia.com/blog/introducing-nvfp4-for-efficient-and-accurate-low-precision-inference/). Even a single linear layer can take BF16 inputs, accumulate products in FP32, and write its output in BF16.
+
+<!-- graphic: bit-fields-en -->
+
+What happens if we run the same linear layer with BF16 inputs, weights, and bias?
+
+```python
+y_bf16 = F.linear(
+    x.bfloat16(),
+    W.bfloat16(),
+    b.bfloat16(),
+)
+print(y_bf16.tolist())
+```
+
+| Precision | y₁ | y₂ |
+|:---|---:|---:|
+| Exact arithmetic | 0.5 | 0.7 |
+| FP32 | 0.5 | 0.7000000476837158 |
+| BF16 | 0.5 | 0.69921875 |
+
+The second output moves from just above 0.7 to just below it. The two computations already differ before the first multiplication. FP32 stores 0.1 as approximately 0.10000000149. BF16 stores it as 0.10009765625.
+
+Let <i>Q<sub>p</sub></i> round a real number to the nearest value representable in format <i>p</i>, breaking ties to even. For a tensor, apply it to each entry.
+
+<div class="formula"><i><span class="cast">Q<sub>p</sub></span> : ℝ → 𝔽<sub>p</sub></i></div>
+
+If only the inputs are rounded, the equation becomes
+
+<div class="formula"><i>y = <span class="cast">Q<sub>p</sub></span>(W) <span class="cast">Q<sub>p</sub></span>(x) + <span class="cast">Q<sub>p</sub></span>(b)</i></div>
+
+Storing the output in the same format adds one more rounding step.
+
+<div class="formula"><i>y = <span class="cast">Q<sub>p</sub></span>(<span class="cast">Q<sub>p</sub></span>(W) <span class="cast">Q<sub>p</sub></span>(x) + <span class="cast">Q<sub>p</sub></span>(b))</i></div>
+
+**Is specifying the precision of every tensor enough to determine the result?**
+
+<h3 id="reduction-order">Rounding and Reduction Order</h3>
+
+Return to the second output. The equation above treats the dot product as exact. What if we round after each addition?
+
+<div class="formula"><i>y₂ = 4 × 0.1 + 0.2 + 0.1</i></div>
+
+Write the three terms as <i>u = 0.2</i>, <i>v = 4 × 0.1</i>, and <i>w = 0.1</i>. To control the order ourselves, we’ll add them explicitly. Within each run, only the parentheses change.
+
+```python
+formats = (
+    torch.float32, torch.bfloat16
+)
+for dtype in formats:
+    u = x[1].to(dtype)
+    v = 4 * x[0].to(dtype)
+    w = b[1].to(dtype)
+    left = (u + v) + w
+    right = u + (v + w)
+    print(left.item(), right.item())
+```
+
+| Reduction order | FP32 | BF16 |
+|:---|---:|---:|
+| (u + v) + w | 0.7000000476837158 | 0.703125 |
+| u + (v + w) | 0.699999988079071 | 0.69921875 |
+
+**Same inputs. Same precision. Different results.**
+
+In BF16, the first addition rounds to 0.6015625 when we add <i>u</i> and <i>v</i>, and to 0.5 when we add <i>v</i> and <i>w</i>. The last addition takes those rounded values as inputs.
+
+<!-- graphic: sum-order-en -->
+
+For these inputs, addition is no longer associative.
+
+<div class="formula"><i><span class="cast">Q<sub>p</sub></span>(<span class="cast">Q<sub>p</sub></span>(u + v) + w) ≠ <span class="cast">Q<sub>p</sub></span>(u + <span class="cast">Q<sub>p</sub></span>(v + w))</i></div>
+
+In a GPU kernel, the way threads divide a dot product determines which terms get added first. In distributed training, the order in which devices combine partial sums plays the same role. Both choices put parentheses into a sum that has none on paper.
+
+[Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) shows how changing the batch size can change the order in which a GPU kernel adds partial sums. If the resulting rounding differences swap the two highest logits, greedy decoding picks a different token.
+
+<h2 id="impact">When Numerical Errors Matter</h2>
+
+So what? Does a small numerical error actually matter in training?
+
+Start with one training example. Follow a rounding error from the model’s output to the loss, then to the gradient used for the update.
+
+<h3 id="offset">Breaking Mathematical Invariants</h3>
+
+**Should adding 16 to every logit change the loss?**
+
+<div class="noted-example">
+<p>Consider a toy example with a vocabulary of 50,000 tokens. After “The capital of France is”, the target <i>Paris</i> scores 0.03125 and the runner-up <i>Rome</i> scores 0. For simplicity, give each of the remaining 49,998 tokens a logit of −12.</p>
+<p>Shift <em>all</em> the logits by 16. Paris and Rome now score 16.03125 and 16, and every other token scores 4. All pairwise gaps stay the same, so in exact arithmetic the loss stays the same too.</p>
+<details class="margin-note" id="identity">
+<summary>Why is the loss unchanged?</summary>
+<p>Adding <i>c</i> to every logit multiplies both the numerator and the denominator of softmax by <i>e</i><sup>c</sup>. The factor cancels. Every token keeps its probability, including the target. This is <strong>translation invariance</strong>.</p>
+<div class="formula"><i>Lᵧ</i>(<i>z</i> + <i>c</i>𝟙) = <i>Lᵧ</i>(<i>z</i>)</div>
+</details>
 </div>
-<figcaption>Switch the head output to FP32 and the gap survives at 16. At 2²⁰ even FP32 loses it. <a href="rounding.html#q1">Reproduce the two lines</a></figcaption>
-</figure>
 
-In BF16 the next number above 16 is 16.125, so 16.03125 rounds to 16. If the head returns BF16, <code>.float()</code> faithfully converts both copies of 16 to FP32.
+Now suppose the model’s final linear layer, the LM head, returns BF16 logits. The next line converts them to FP32 before computing the loss.
 
-<p id="remedy">Subtracting the maximum <strong>before storage</strong> gives (0, −1/32). Subtracting it <strong>after storage</strong> gives (0, 0). Both paths use FP32 cross-entropy with <a href="https://docs.pytorch.org/docs/stable/amp.html">AMP</a> disabled.</p>
+```python
+logits = lm_head(h)
+loss = F.cross_entropy(logits.float(), labels)
+```
 
-Writing the product of the head weights <i>W</i> and hidden state <i>h</i> as <i>Wh</i> leaves out when and how it gets rounded. A single <span class="cast">Q</span> makes that step explicit.
+BF16 stores the original logits exactly. Near 16, the next higher BF16 value is 16.125. Only one score changes during rounding. **Paris drops from 16.03125 to 16, tying Rome.**
+
+<!-- graphic: gap-en -->
+
+The second line converts both scores to 16 in FP32. The probability of Paris falls from 44.1% to 43.3%, so its cross-entropy rises from about 0.82 to 0.84.
+
+For a bias-free head with weights <i>W</i> and hidden state <i>h</i>, the missing operation is the rounding of <i>Wh</i> before it reaches the loss.
 
 <!-- graphic: equations-en -->
 
-[A Fix for Softmax and Cross-Entropy](https://arxiv.org/abs/2610.31642) shows how rounding the target probability to 1 inside the loss can erase the target derivative. Here the [gradient is (−0.5, 0.5)](rounding.html#gradient-sum), exactly right for a tie. Even a perfect loss implementation can’t recover the missing lead.
+The derivative with respect to the Paris logit is <i>P</i>(Paris) − 1. It changes from about −0.559 to −0.567.
 
-<h2 id="intervention">Why rounding can matter more later in training</h2>
+<h3 id="training">How Rounding Errors Evolve During Training</h3>
 
-How large do logits get in practice? [Salishev and colleagues](https://arxiv.org/pdf/2610.28958v1#page=35) report a median logit of 1,061 in Pythia-70M. The median lead over the runner-up was 0.73. Around 1,061, BF16 values are 8 apart.
+Paris and Rome tied after adding 16 to every logit. **Do logits grow enough during training for rounding to erase a lead on its own?**
 
-A replay of [eight checkpoints](rounding.html#q3) follows the same 2,048 positions in *Tiny Shakespeare*. [Pythia’s original training run](https://github.com/EleutherAI/pythia) used FP16 mixed precision. The replay runs each checkpoint in FP32 and rounds only the head output to BF16.
+The scores for Paris and Rome were chosen by hand. How do the two cities actually score during training?
 
-At steps 60,000 and 90,000 the median lead was about 0.75. The median winning logit rose from 19.5 to 151.3. BF16 spacing near it widened **from 1/8 to 1**. New ties for first place rose from 105 to 717.
+With just “The capital of France is”, Pythia-70M ranked Paris 52nd and Rome 483rd at step 143,000. To put both cities in contention, the [checkpoint replay](rounding.html#paris-replay) uses a short list of capitals. All eight checkpoints see exactly the same text.
 
-Why not recompute just the ties in FP32? At step 90,000, [restoring those 717 rows](rounding.html#tie-recheck) recovers **the FP32 winner at all 2,048 positions**.
+```text
+France: Paris
+Italy: Rome
+France: Paris
+Italy: Rome
+France:
+```
 
-Does that also recover the training signal?
+The target is `Paris`. The model runs in FP32. Only the LM head output is rounded to BF16.
 
-<p id="positions">After “That beasts shall trem” in <a href="https://www.folger.edu/explore/shakespeares-works/the-tempest/read/1/2/"><em>The Tempest</em></a>, the correct next token is <code>ble</code>. It won outright before and after storage at both checkpoints. A tie check skips this position.</p>
+<!-- graphic: vocab-en -->
 
-The angle between two vectors captures what the tie check misses. These are the gradients of FP64 cross-entropy with respect to the original and the rounded logits at this position. At step 60,000 they were 0.301° apart. At step 90,000 they were **2.488°** apart.
+At step 120,000, Paris led Rome by 1.14 points. BF16 values here are 4 apart. Paris rounded up to 668 and Rome down to 664, **widening the lead to 4**.
 
-The explanation lies in the wrong answers. Each wrong token’s gradient component <i>g</i> equals its probability. In the ratio of two components the softmax denominator cancels.
+At step 143,000, Rome had moved ahead. Its score of 1078.44 and Paris’s 1077.78 both rounded to 1080. So did Italy’s 1076.23. **Three tokens tied for first.** This time nobody added a constant to the logits.
 
-<div class="formula"><i>g</i><sub>est</sub> / <i>g</i><sub>el</sub> = exp(<i>z</i><sub>est</sub> − <i>z</i><sub>el</sub>)</div>
+How often does this happen in ordinary text?
 
-At step 90,000 the derivative for <code>est</code> was 1.60 times that for <code>el</code>. After storage they were equal. If only the length of the vector had changed, that ratio would have stayed the same.
-
-<figure id="fig-pairs">
-<div class="paper-figure" id="angles">
-<div class="fig-heading"><span>Figure 2</span><b>The winner stayed put. Ranks 4–8 all rounded to 138.</b></div>
-<!-- graphic: rivals-en -->
+<div class="noted-example">
+<p>At each of <a href="rounding.html#q3">eight Pythia-70M checkpoints</a>, the model predicted the next token at the same 2,048 positions in <i>Tiny Shakespeare</i>. The replay ran in FP32 and rounded only the LM head output to BF16.</p>
+<details class="margin-note" id="tiny-shakespeare">
+<summary>Tiny Shakespeare</summary>
+<p>A collection of dialogue from Shakespeare’s plays. The replay uses 16 passages from the last 10% of the text. <a href="https://github.com/karpathy/char-rnn/tree/6f9487a6fe5b420b7ca9afb0d7c078e37c1d1b4e/data/tinyshakespeare">Source text</a></p>
+</details>
 </div>
-<figcaption>Bars measure derivatives relative to <code>el</code> in each column. These five tokens formed a tie. <a href="rounding.html#ble-probe">Rounding selected logits</a></figcaption>
+
+At each position, compare the cross-entropy gradients with respect to the logits before and after rounding. An angle of 0° means the two gradients point in the same direction.
+
+<figure id="fig-drift">
+<div class="paper-figure">
+<!-- graphic: drift-en -->
+</div>
+<figcaption>Both panels cover the same 2,048 positions, including ties. Each angle compares FP32 logits with their BF16-rounded values at the same checkpoint. Both gradients were evaluated in FP64. <a href="/assets/files/precision/evidence/winner-positions.csv">Per-position measurements</a></figcaption>
 </figure>
 
-<p id="direction">Rounding only <code>ble</code> made the gradient 51% longer without changing its direction. Every wrong answer’s probability scales by the same factor, and the target derivative is their negative sum. Rounding only the wrong answers reproduced the full 2.488° turn.</p>
+At step 60,000, even the largest turn was just 1.32°. By step 143,000, the **median turn was 12.17°**. At 1,342 of the 2,048 positions (65.5%), the gradient turned more than 10°.
 
-At 1,046 positions the same token won outright at both precisions and both checkpoints. The turn grew at <a id="fig-turns" href="rounding.html#fig-turns">1,045 of them</a>.
+Rounding created a tie at 1,749 of those positions. What about the other 299, where the same token still won outright?
 
-The effect persists with fixed weights. At step 60,000, [adding 1,024 to every logit before storage](rounding.html#q4) changed the gradient of **all model parameters**. Across 16 passages, the median angle from the original FP32 parameter gradient grew from 0.46° to 26.81°.
+<h3 id="gradients">Same Prediction, Different Gradients</h3>
 
-<h2 id="inside">A comma took a different route</h2>
+At [184 of those 299 positions](rounding.html#winner-check), the gradient still turned by more than 10°.
 
-Returning FP32 logits eliminates the BF16 cast at the head. How well do invariances hold in FP32 elsewhere in the model?
+Go back to the capital list at **step 120,000**. Paris won before rounding and won by an even larger margin afterward. Yet the gradient turned by **13.22°**. Why would a more confident prediction point the gradient in a different direction?
 
-Cross-entropy depends on relative scores. With [RoPE](https://arxiv.org/abs/2104.09864), the positional contribution to a query–key dot product depends on relative position. Adding the same offset to every position rotates both vectors together, preserving the dot product.
+Cross-entropy uses every score. For a single target token <i>y</i>, the gradient with respect to the logits <i>z</i> is
 
-Two runs of the first [OLMoE](https://huggingface.co/allenai/OLMoE-1B-7B-0924) block share 128 tokens, a mask and pre-rotation queries and keys. Both use FP32 from rotation through routing. One starts counting at 0, the other at 2,048.
+<div class="formula"><i>g</i> = ∇<sub><i>z</i></sub> <i>L</i><sub><i>y</i></sub> = softmax(<i>z</i>) − <i>e</i><sub><i>y</i></sub></div>
 
-The router selects eight of 64 experts. For the comma in “Come<strong class="cast">,</strong>” seven slots stayed fixed. Experts 1 and 17 competed for the last one.
+The one-hot vector <i>e</i><sub><i>y</i></sub> subtracts one from the target component. Every other component is simply that token’s probability.
+
+Look just below Paris. The logits for `Rome` and `France` were 665.373 and 663.920. Their probabilities were in the ratio exp(665.373 − 663.920) ≈ **4.28 to 1**. Both logits rounded to 664, making the ratio **1 to 1**. Scaling a vector preserves the ratio of its components. The gradient had to turn.
+
+What happens if only the score for Paris is rounded?
+
+<!-- graphic: gradient-en -->
+
+Rounding only Paris’s score shortened the gradient to 38.6% of its original length without turning it. Every wrong token’s probability changed by the same factor. The target component scaled with them because it is the negative of their sum.
+
+**Rounding only the wrong answers reproduced the entire 13.22° turn.** A test that checked only whether Paris won would have missed it. This angle measures the gradient at the logits. The direction of the parameter update also depends on the rest of the network and the optimizer.
+
+<h3 id="routing">Beyond Cross-Entropy</h3>
+
+So far, the rounding happened when the LM head stored logits in BF16. **Can a small error change a model’s decision even in FP32?** The Paris and Rome example shifted every logit by the same amount. This time, shift every token’s position ID by 2,048.
+
+Take the comma after `Come`. Its position ID goes from 87 to 2,135. The preceding token moves from 86 to 2,134. They are still one position apart. Rotary position embeddings (RoPE) rotate queries and keys according to their positions. In each rotation plane, shifting both positions adds the same angle to both vectors. Their dot product stays the same, so in exact arithmetic every attention score stays the same too.
+
+Yet [replaying the first block of OLMoE in FP32](rounding.html#q9) sent the comma to a different expert. The router chooses the eight highest-scoring experts for each token. Experts 1 and 17 were competing for the last slot.
 
 <figure id="fig-comma">
-<div class="paper-figure">
-<div class="fig-heading"><span>Figure 3</span><b>When the gap crossed zero, expert 17 took the eighth slot from expert 1.</b></div>
 <!-- graphic: comma-en -->
-</div>
-<figcaption>With FP32 inputs, the set changed at <a href="rounding.html#q9">two of 30,720 positions</a>. In FP64, expert 1 kept the lead at both starting points for this comma.</figcaption>
+<figcaption>Expert 1’s score minus expert 17’s. Crossing zero changes who gets the last slot. Replaying from the same queries, keys and values in FP64 kept expert 1 ahead at both offsets.</figcaption>
 </figure>
 
-<p id="query">If each score can move by at most <i>ε</i>, eighth place could fall by <i>ε</i> and ninth rise by <i>ε</i>. A gap <strong>above 2<i>ε</i></strong> preserves the set. The error bound depends on <a id="fig-cutoff" href="rounding.html#route-pair">where rounding occurs</a>.</p>
+Expert 1 led by about 0.00000116 before the shift. Afterward, expert 17 led by about 0.00000662. The comma was one of just [two positions out of 30,720](rounding.html#q9) where the selected set changed in this FP32 replay.
 
-<h2 id="verification">How accurate is accurate enough?</h2>
-
-The top two experts can swap places and both still get the token. In cross-entropy, even the gap between fourth and eighth place affects the gradient. Would preserving every rank preserve its direction?
-
-Formal verification starts by specifying what must hold across the entire input domain. [Anthropic’s Rattle ray tracer](https://github.com/anthropics/rattle/blob/main/rattle/examples/ray_tracer/README.md) sets a tolerance on where a ray hits an object.
-
-The softmax example in [Lean Verified Precision](https://srush.github.io/LeanSoftmax/) shows why this choice matters. Approximating a probability near 1 by 1 barely changes it. Subtract 1 to compute the target derivative and the signal vanishes.
-
-Rank and direction can also come apart. In [a counterexample found by Z3](rounding.html#q2), two distinct logits round to a tie. Yet with two tokens and the first as target, even a tie leaves the gradient pointing along (−1, 1).
-
-With three tokens, all the ranks can survive while the gradient turns. Wrong answer B sits halfway between two BF16 values and A sits one FP32 step higher.
-
-<figure id="fig-witness">
-<div class="paper-figure">
-<div class="fig-heading"><span>Figure 4</span><b>Every rank survives. The gradient still turns by more than 2.06°.</b></div>
-<!-- graphic: witness-en -->
-</div>
-<figcaption>16.0625 is halfway between 16 and 16.125. Rounding ties to even sends B down and A up. <a href="rounding.html#q5">The counterexample in Lean</a></figcaption>
-</figure>
-
-The gap between A and B widens from 2⁻¹⁹ to 1/8. As with <code>est</code> and <code>el</code>, that gap determines the ratio of their derivatives.
-
-A bound on the change in these gaps gives a bound on the angle. [The proof in Lean](rounding.html#q5) holds for any vocabulary size. **If rounding changes every gap between wrong answers by at most 1/8, the gradient turns by at most 2.07°.** Three tokens nearly reach that limit.
-
-The bound covers one position’s logit gradient with a single target, before further rounding during backpropagation. How much rotation affects training quality remains open.
-
-<h2 id="coverage">The proof stays the same. The model changes.</h2>
-
-If every FP32 logit at a position lies in [−32, 32], one BF16 cast moves each by at most 1/16. Even opposite errors change a gap by at most 1/8. This range check certifies the 2.07° bound without comparing every pair.
-
-At step 60,000 every logit at the position of <code>ble</code> was in range. At step 90,000, <code>ble</code> alone scored 146.419. The turn reached 2.488°. Did every position outside the range exceed 2.07°?
-
-<figure id="fig-time">
-<div class="paper-figure">
-<div class="fig-heading"><span>Figure 5</span><b>Coverage fell from 100% to 0% on the same 2,048 positions.</b></div>
-<!-- graphic: timeline-en -->
-</div>
-<figcaption>Counts include ties and changes of winner. Select 60k and 90k to follow <code>ble</code> alongside the full sample. <a href="rounding.html#range-replay">All eight checkpoints</a></figcaption>
-</figure>
-
-At step 90,000 all 2,048 positions fell outside the range. **1,282 positions (62.6%)** actually exceeded 2.07°. Recomputing every position outside the range would also revisit 766 positions already within tolerance.
-
-Recomputing just the 717 ties has the opposite problem. Every winner now matches FP32, yet the gradient still turns by more than 2.07° at [852 positions](rounding.html#tie-recheck). One of them is <code>ble</code>.
-
-Two rates are worth tracking alongside the loss. What fraction of positions meet the proof’s premise? On a random sample from the same step, how often does a higher-precision replay show a turn beyond the tolerance?
-
-<pre class="opening"><code>logits = <span class="cast">lm_head(h)</span>
-loss = F.cross_entropy(logits.float(), labels)</code></pre>
-
-The <code>.float()</code> on the second line sets the dtype that reaches cross-entropy. The first line can already change the gaps between wrong answers that determine the gradient’s direction.
-
-**Which differences have to survive the first line?**
-
-<p class="companion"><a href="rounding.html#questions">Explore all 11 experiments →</a> <a href="rounding.html#head-normalization">Weight normalization at the LM head</a> <a href="rounding.html#q7">Training–inference mismatch in RL</a> <a href="rounding.html#q11">Lost AdamW updates</a></p>
-
-<!-- graphic: notes-en -->
+A few millionths of a point sounds negligible. For the router, what matters is **whether eighth and ninth place switch**. Under what conditions can we guarantee that they keep their order?

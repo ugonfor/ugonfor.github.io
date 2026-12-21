@@ -1,0 +1,48 @@
+<figure id="fig-gradient">
+<div class="grad-context"><span lang="en">France: <b>Paris</b></span><small>Pythia-70M · 120K</small></div>
+<fieldset><legend>Which logits are rounded to BF16?</legend>
+<input type="radio" id="grad-0" name="grad-scope" value="0" checked><label for="grad-0">All logits</label>
+<input type="radio" id="grad-1" name="grad-scope" value="1" ><label for="grad-1">Only Paris</label>
+<input type="radio" id="grad-2" name="grad-scope" value="2" ><label for="grad-2">Only wrong tokens</label>
+<div class="grad-case grad-0">
+<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="All logits · 13.22° · 0.443×">
+<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
+<path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
+<g transform="translate(32 147) rotate(-13.22)" fill="#AB600F">
+<path d="M0 0 H159.432" stroke="#AB600F" stroke-width="2.5" />
+<path d="M168.432 0 l-13 -6 v12Z"/></g>
+<circle cx="32" cy="147" r="4" fill="currentColor"/>
+<text x="412" y="180" text-anchor="middle" fill="#29549B">Original · 1×</text>
+<text x="195.97" y="89.48" text-anchor="middle" fill="#AB600F">Rounded · 0.443×</text><path d="M144 147 A112 112 0 0 0 141.03 121.39" stroke="#AB600F" fill="none"/></svg>
+<div class="grad-result">Prediction <b>Paris → Paris</b><span>Rotation <b>13.22°</b></span></div>
+</div>
+<div class="grad-case grad-1">
+<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="Only Paris · 0.00° · 0.386×">
+<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
+<path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
+<g transform="translate(32 147) rotate(-0.0)" fill="#AB600F">
+<path d="M0 0 H137.855" stroke="#AB600F" stroke-width="2.5" stroke-dasharray='6 5'/>
+<path d="M146.855 0 l-13 -6 v12Z"/></g>
+<circle cx="32" cy="147" r="4" fill="currentColor"/>
+<text x="412" y="180" text-anchor="middle" fill="#29549B">Original · 1×</text>
+<text x="178.85" y="128.00" text-anchor="middle" fill="#AB600F">Rounded · 0.386×</text></svg>
+<div class="grad-result">Prediction <b>Paris → Paris</b><span>Rotation <b>0.00°</b></span></div>
+</div>
+<div class="grad-case grad-2">
+<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="Only wrong tokens · 13.22° · 1.067×">
+<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
+<path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
+<g transform="translate(32 147) rotate(-13.22)" fill="#AB600F">
+<path d="M0 0 H396.362" stroke="#AB600F" stroke-width="2.5" />
+<path d="M405.362 0 l-13 -6 v12Z"/></g>
+<circle cx="32" cy="147" r="4" fill="currentColor"/>
+<text x="412" y="180" text-anchor="middle" fill="#29549B">Original · 1×</text>
+<text x="418.00" y="35.30" text-anchor="middle" fill="#AB600F">Rounded · 1.067×</text><path d="M144 147 A112 112 0 0 0 141.03 121.39" stroke="#AB600F" fill="none"/></svg>
+<div class="grad-result">Prediction <b>Paris → Paris</b><span>Rotation <b>13.22°</b></span></div>
+</div>
+</fieldset>
+<figcaption>The two vectors are drawn in their shared plane, with the original length set to 1. The angle is shown to scale. Both gradients were computed in FP64 over all 50,304 logits. <a href="rounding.html#paris-replay">Replay and controls</a></figcaption>
+</figure>
