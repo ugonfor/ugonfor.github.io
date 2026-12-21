@@ -4,11 +4,15 @@ import { createHash } from "node:crypto";
 import { marked } from "marked";
 import matter from "gray-matter";
 import { site } from "../scripts/site-config.mjs";
-import { paletteCSS, compareCSS, comparePaths, templatePath, templateTitle, templateEdition,
+import { paletteCSS, templatePaletteCSS, compareCSS, comparePaths, templatePath, templateTitle, templateEdition,
   templateFiles, templateCSS, templateJS } from "./figure-design.mjs";
 
 const read = path => readFileSync(path, "utf8");
-const css = paletteCSS + read(new URL("./tech.css", import.meta.url));
+const techCSS = read(new URL("./tech.css", import.meta.url));
+const css = paletteCSS + techCSS;
+const guideCSS = templatePaletteCSS + techCSS
+  .replace("  --link: var(--fig-ink);\n  --link-hover: var(--fig-accent);\n", "")
+  .replace("  text-decoration-color: var(--fig-axis);", "  text-decoration-color: currentColor;");
 const chartCss = read(new URL("./tech-figures.css", import.meta.url));
 const escape = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -265,9 +269,9 @@ export function buildExperimentTemplate(renderLayout, write) {
   <script>(()=>{\n${behavior}\n${templateJS}\n})();</script>`;
   write(dir+"index.html",renderLayout(body,{
     title:templateTitle, isPost:true, permalink:site.canonical+templatePath,
-    ogDescription:"A crimson accent, two editable figures and bilingual Markdown templates for experiment notes.",
+    ogDescription:"The homepage link blue, two editable figures and bilingual Markdown templates for experiment notes.",
     extraHead:`<script>document.documentElement.classList.add("post-page")</script>
-    <style>${css}${compareCSS}${templateCSS}</style>`
+    <style>${guideCSS}${compareCSS}${templateCSS}</style>`
   }));
 }
 

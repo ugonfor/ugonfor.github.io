@@ -1,18 +1,18 @@
 // The page, downloadable files, SVGs and Canvas traces all use these three inks.
 import { readFileSync } from "node:fs";
 const read = name => readFileSync(new URL(name, import.meta.url), "utf8");
+// Match the homepage link color, including in standalone downloads.
+const siteBlue = read("../assets/css/custom-theme.css").match(/--link:\s*(#[0-9a-f]{6})\s*;/i)?.[1];
+if (!siteBlue) throw new Error("Missing site link color in custom-theme.css");
 const colors = [
   { key:"ink", hex:"#131215", en:"Ink", ko:"먹색", use:"Text and reference", role:"본문과 기준선" },
   { key:"gray", hex:"#CBCBCC", en:"Gray", ko:"회색", use:"Supporting data", role:"보조 데이터" },
-  { key:"accent", hex:"#872434", en:"KU Crimson", ko:"고려대 크림슨", use:"Change or focus", role:"달라진 값과 연산" },
+  { key:"accent", hex:siteBlue, en:"Site Blue", ko:"사이트 블루", use:"Change or focus", role:"달라진 값과 연산" },
 ];
-const kuSymbols = "https://www.korea.ac.kr/ko/378/subview.do";
-const kuSwatch = "https://www.korea.ac.kr/sites/ko/images/contents/symbol_7.png";
-export const paletteCSS = `/* ugonfor.kr · experiment figures on white
-   Ink, ink at 22% on white, and the digital crimson swatch from Korea University.
-   ${kuSwatch} */
+const renderPalette = (accent, note) => `/* ugonfor.kr · experiment figures on white
+   ${note} */
 :root {
-${colors.map(c => '  --fig-' + c.key + ': ' + c.hex + ';').join('\n')}
+${colors.map(c => '  --fig-' + c.key + ': ' + (c.key === 'accent' ? accent : c.hex) + ';').join('\n')}
   --fig-muted: color-mix(in srgb, var(--fig-ink) 72%, white);
   --fig-axis: color-mix(in srgb, var(--fig-ink) 45%, white);
   --fig-rule: var(--fig-gray);
@@ -21,6 +21,10 @@ ${colors.map(c => '  --fig-' + c.key + ': ' + c.hex + ';').join('\n')}
   --fig-accent-wash: color-mix(in srgb, var(--fig-accent) 8%, white);
 }
 `;
+// Existing published articles keep their original palette.
+export const paletteCSS = renderPalette("#872434", `Ink, ink at 22% on white, and the digital crimson swatch from Korea University.
+   https://www.korea.ac.kr/sites/ko/images/contents/symbol_7.png`);
+export const templatePaletteCSS = renderPalette(siteBlue, "Ink, ink at 22% on white, and the homepage link blue.");
 export const compareCSS = read("compare.css");
 export const templatePath = "/experiments/template/";
 export const paletteDots = '<span class="palette-dots" aria-hidden="true">' +
@@ -119,7 +123,7 @@ export function templateEdition(data, ko) {
   const lang = ko ? "ko" : "en";
   return `<div class="exp-edition" lang="${lang}">
   <h1 class="post-title">${title(ko)}</h1>
-  <p class="exp-subtitle">${ko?"기준선은 검게, 나머지 데이터는 옅게 그린다. 독자가 따라갈 대상 하나에 크림슨을 쓴다.":"Use black for the reference, gray for context and crimson for the one change to follow."}</p>
+  <p class="exp-subtitle">${ko?"기준선은 검게, 나머지 데이터는 옅게 그린다. 독자가 따라갈 대상 하나에만 홈페이지 링크와 같은 파란색을 쓴다.":"Use black for the reference, gray for context, and the homepage link blue for the one change to follow."}</p>
   <div class="post-content">
     <div id="palette">
       ${swatches(ko)}
@@ -141,9 +145,6 @@ export function templateEdition(data, ko) {
     <p>${ko?"입력과 연산이 같으면 같은 자리에 둔다. 달라진 연산 하나에만 색을 칠한다. 결과를 그릴 때는 두 방법을 같은 축에 놓고, 원과 마름모를 써서 흑백에서도 구별한다.":"Align shared inputs and steps. Highlight the operation that moves. Plot both results on one scale and keep the circle and diamond distinct in grayscale."}</p>
     <p>${ko?"HTML 파일은 오프라인에서도 열린다. 첫 그림은 연산 이름과 중간값을, 두 번째 그림은 축과 측정값을 바꿔 쓸 수 있다. 실험 글 전체를 작성할 때는 아래 두 원고를 한 쌍으로 쓴다.":"The HTML works offline. Edit the steps and intermediate values in the first figure, then the axis and measurements in the second. The two Markdown files are companion drafts for the full write-up."}</p>
     <p class="design-links"><a download href="tech.md">English · Markdown ↓</a> <a download href="tech.ko.md">한국어 · Markdown ↓</a></p>
-    <p class="design-credit">${ko
-      ? `<a href="${kuSymbols}">고려대학교 교색</a>의 인쇄 기준은 PANTONE 202 C다. 화면에서는 학교가 공개한 <a href="${kuSwatch}">크림슨 견본</a>의 RGB 값을 사용했다.`
-      : `<a href="${kuSymbols}">Korea University</a> specifies PANTONE 202 C for print. The screen color here comes from the university’s <a href="${kuSwatch}">crimson swatch</a>.`}</p>
     <p class="design-references">${ko?"그림을 구성할 때 참고한 글":"Visual references"} · <a href="https://lilianweng.github.io/posts/2023-06-23-agent/">Lilian Weng, LLM Powered Autonomous Agents</a> · <a href="https://lilianweng.github.io/posts/2021-07-11-diffusion-models/">What are Diffusion Models?</a> · <a href="https://wenhaochai.com/blogs/swe-pretrain.html">Wenhao Chai, SWE-PreTrain</a> · <a href="https://wenhaochai.com/blogs/agentic-ppl.html">AgenticPPL</a></p>
   </div>
 </div>`;
@@ -157,7 +158,7 @@ function standalone(data, ko) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title(ko)}</title>
 <style>
-${paletteCSS}
+${templatePaletteCSS}
 body { max-width:650px; margin:36px auto; padding:0 18px; color:var(--fig-ink); background:white; font:17px/1.5 Georgia, 'Apple SD Gothic Neo', serif; }
 ${compareCSS}
 </style>
@@ -171,7 +172,7 @@ ${example(data,ko,true)}
 }
 export function templateFiles(data) {
   return {
-    "palette.css":paletteCSS, "palette.svg":paletteSVG(),
+    "palette.css":templatePaletteCSS, "palette.svg":paletteSVG(),
     "figures.en.html":standalone(data,false), "figures.ko.html":standalone(data,true),
     "tech.md":read("tech.md"), "tech.ko.md":read("tech.ko.md")
   };
