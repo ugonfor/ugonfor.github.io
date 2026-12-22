@@ -349,7 +349,7 @@ function renderPostPage(post, prevPost, nextPost) {
 </article>`;
 
   const extraHead = `<script>document.documentElement.classList.add('post-page');</script>`;
-  return renderLayout(inner, { title: post.title, isPost: true, extraHead, ogImage: post.thumbnail || undefined });
+  return renderLayout(inner, { title: post.title, isPost: true, permalink: new URL(post.url, site.canonical).href, extraHead, ogImage: post.thumbnail || undefined });
 }
 
 // ---------------------------------------------------------------------------
@@ -435,7 +435,7 @@ function renderPostsListing(posts) {
   <h1 class="post-list-title">Writing</h1>
 ${renderPostGroups(posts, "아직 글이 없습니다.")}</div>`;
   const extraHead = `<script>document.documentElement.classList.add('posts-page');</script>`;
-  return renderLayout(html, { title: "Writing", hideHeader: true, loadPostCss: true, extraHead });
+  return renderLayout(html, { title: "Writing", permalink: new URL("/posts/", site.canonical).href, hideHeader: true, loadPostCss: true, extraHead });
 }
 
 // ---------------------------------------------------------------------------
@@ -452,7 +452,7 @@ function buildHomePage() {
   const extraHead = `<script>document.documentElement.classList.add('landing-page');</script>
   <link rel="stylesheet" href="/assets/css/landing.css">`;
 
-  return renderLayout(htmlContent, { hideHeader: true, isHomepage: true, extraHead });
+  return renderLayout(htmlContent, { hideHeader: true, isHomepage: true, permalink: new URL("/", site.canonical).href, extraHead });
 }
 
 function buildAboutRedirect() {
@@ -649,6 +649,23 @@ for (let i = 0; i < posts.length; i++) {
 console.log("[5/5] Building posts listing...");
 writeDist("posts/index.html", renderPostsListing(posts));
 buildExperimentTemplate(renderLayout, writeDist);
+
+// Only advertise public pages that the builder actually publishes.
+// Keep these exclusions aligned with the existing robots.txt crawl policy.
+const sitemapPaths = ["/", "/posts/", ...posts.map((post) => post.url)]
+  .filter((path) => !path.startsWith("/lecture") && !path.startsWith("/assets/files"));
+const sitemapURLs = [...new Set(sitemapPaths.map((path) => new URL(path, site.canonical).href))];
+const sitemapEntries = sitemapURLs.map((url) => {
+  const loc = url.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;");
+  return `  <url><loc>${loc}</loc></url>`;
+});
+writeDist("sitemap.xml", [
+  '<?xml version="1.0" encoding="UTF-8"?>',
+  '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">',
+  ...sitemapEntries,
+  '</urlset>',
+  '',
+].join("\n"));
 
 // Summary
 console.log(`\n✅ Build complete!`);
