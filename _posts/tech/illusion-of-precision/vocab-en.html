@@ -6,7 +6,7 @@
 <div class="v-track"><input id="vocab-index" type="range" min="0" max="7" step="1" value="0" aria-label="Training step"><div aria-hidden="true"><span>0</span><span>1k</span><span>10k</span><span>30k</span><span>60k</span><span>90k</span><span>120k</span><span>143k</span></div></div>
 </div>
 <div class="v-plot" hidden>
-<div class="v-overview">LM head · 50,304 FP32 logits · symlog</div>
+<div class="v-overview">LM head · 50,304 FP32 logits</div>
 <div class="precision-key"><span>FP32</span><span>BF16</span></div>
 <canvas role="img" aria-label="FP32 logits by token ID"></canvas>
 <div class="v-inspect"><output></output><button type="button" class="v-round">Round to BF16</button><button type="button">Hide zoom</button></div>
@@ -16,5 +16,5 @@
 <div class="v-cast">After BF16 rounding <b>Paris wins (668 > 664)</b></div>
 </div>
 </div>
-<figcaption>The inset follows the top two FP32 candidates. The vertical axis uses a symmetric log scale to include negative logits and zero. FP32 ticks are too fine to distinguish at this scale and form a solid blue line. Gold ticks mark BF16 values. The two dots tie when they land at the same height. Motion between the eight checkpoints is interpolated. Ties are counted across all 50,304 outputs.</figcaption>
+<figcaption>Motion between the eight checkpoints is interpolated. Tie counts include all 50,304 logits.</figcaption>
 </figure>

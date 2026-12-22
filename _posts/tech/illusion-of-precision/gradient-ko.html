@@ -4,9 +4,26 @@
 <input type="radio" id="grad-0" name="grad-scope" value="0" checked><label for="grad-0">전체</label>
 <input type="radio" id="grad-1" name="grad-scope" value="1" ><label for="grad-1">정답 Paris만</label>
 <input type="radio" id="grad-2" name="grad-scope" value="2" ><label for="grad-2">오답만</label>
+<div class="gl-live" hidden>
+<div class="gp-key"><span>반올림 전</span><span>반올림 후</span></div>
+<div class="gl-panels">
+<div class="grad-probs" hidden></div>
+<div class="gl-scene">
+<div class="gl-tools">
+<strong>교차 엔트로피 · nat</strong>
+<button type="button" data-projection="2D">2D</button>
+<button type="button" data-projection="3D">3D</button>
+</div>
+<canvas role="img"></canvas>
+<div class="grad-result">예측 <b>Paris → Paris</b><span>회전각 <b class="gl-angle"></b></span></div>
+</div>
+</div>
+<div class="gl-time"><button type="button" class="gl-replay">다시 재생</button><input type="range" min="0" max="1000" value="1000" aria-label="반올림 전후 확률 보간"><small>드래그로 회전</small></div>
+</div>
+<div class="grad-landscape-title">교차 엔트로피 등고선 · 단위 nat</div>
 <div class="grad-case grad-0">
-<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="전체 · 13.22° · 0.443×">
-<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<svg viewBox="-60 -72 580 308" width="100%" role="img" aria-label="전체 · 13.22° · 0.443×">
+<image href="/assets/files/precision/evidence/paris-landscape.svg" x="-60" y="-72" width="580" height="308"/>
 <path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
 <path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
 <g transform="translate(32 147) rotate(-13.22)" fill="#AB600F">
@@ -18,8 +35,8 @@
 <div class="grad-result">예측 <b>Paris → Paris</b><span>회전각 <b>13.22°</b></span></div>
 </div>
 <div class="grad-case grad-1">
-<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="정답 Paris만 · 0.00° · 0.386×">
-<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<svg viewBox="-60 -72 580 308" width="100%" role="img" aria-label="정답 Paris만 · 0.00° · 0.386×">
+<image href="/assets/files/precision/evidence/paris-landscape.svg" x="-60" y="-72" width="580" height="308"/>
 <path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
 <path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
 <g transform="translate(32 147) rotate(-0.0)" fill="#AB600F">
@@ -31,8 +48,8 @@
 <div class="grad-result">예측 <b>Paris → Paris</b><span>회전각 <b>0.00°</b></span></div>
 </div>
 <div class="grad-case grad-2">
-<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="오답만 · 13.22° · 1.067×">
-<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<svg viewBox="-60 -72 580 308" width="100%" role="img" aria-label="오답만 · 13.22° · 1.067×">
+<image href="/assets/files/precision/evidence/paris-landscape.svg" x="-60" y="-72" width="580" height="308"/>
 <path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
 <path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
 <g transform="translate(32 147) rotate(-13.22)" fill="#AB600F">
@@ -44,5 +61,5 @@
 <div class="grad-result">예측 <b>Paris → Paris</b><span>회전각 <b>13.22°</b></span></div>
 </div>
 </fieldset>
-<figcaption>두 벡터가 놓인 평면에서 반올림 전 길이를 1로 두고 실제 각도와 길이의 비율을 그렸다. 두 그래디언트 모두 로짓 50,304개 전체를 사용해 FP64로 계산했다. <a href="rounding.html?lang=ko#paris-replay">실험 조건과 대조군</a></figcaption>
+<figcaption>3D에서는 2D 등고선의 교차 엔트로피를 높이로 표시했다. 두 화살표는 같은 출발점에서 하강 방향을 따라가며 반올림 전 그래디언트 길이를 1로 두었다. 각도는 로짓 공간에서 측정했다. 애니메이션은 반올림 전후의 확률 분포를 보간한다. <a href="rounding.html?lang=ko#paris-replay">실험 조건과 대조군</a></figcaption>
 </figure>

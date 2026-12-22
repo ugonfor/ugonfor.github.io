@@ -4,9 +4,26 @@
 <input type="radio" id="grad-0" name="grad-scope" value="0" checked><label for="grad-0">All logits</label>
 <input type="radio" id="grad-1" name="grad-scope" value="1" ><label for="grad-1">Only Paris</label>
 <input type="radio" id="grad-2" name="grad-scope" value="2" ><label for="grad-2">Only wrong tokens</label>
+<div class="gl-live" hidden>
+<div class="gp-key"><span>Original</span><span>Rounded</span></div>
+<div class="gl-panels">
+<div class="grad-probs" hidden></div>
+<div class="gl-scene">
+<div class="gl-tools">
+<strong>Cross-entropy · nats</strong>
+<button type="button" data-projection="2D">2D</button>
+<button type="button" data-projection="3D">3D</button>
+</div>
+<canvas role="img"></canvas>
+<div class="grad-result">Prediction <b>Paris → Paris</b><span>Rotation <b class="gl-angle"></b></span></div>
+</div>
+</div>
+<div class="gl-time"><button type="button" class="gl-replay">Replay</button><input type="range" min="0" max="1000" value="1000" aria-label="Interpolation from original to rounded probabilities"><small>Drag to rotate</small></div>
+</div>
+<div class="grad-landscape-title">Cross-entropy contours · nats</div>
 <div class="grad-case grad-0">
-<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="All logits · 13.22° · 0.443×">
-<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<svg viewBox="-60 -72 580 308" width="100%" role="img" aria-label="All logits · 13.22° · 0.443×">
+<image href="/assets/files/precision/evidence/paris-landscape.svg" x="-60" y="-72" width="580" height="308"/>
 <path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
 <path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
 <g transform="translate(32 147) rotate(-13.22)" fill="#AB600F">
@@ -18,8 +35,8 @@
 <div class="grad-result">Prediction <b>Paris → Paris</b><span>Rotation <b>13.22°</b></span></div>
 </div>
 <div class="grad-case grad-1">
-<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="Only Paris · 0.00° · 0.386×">
-<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<svg viewBox="-60 -72 580 308" width="100%" role="img" aria-label="Only Paris · 0.00° · 0.386×">
+<image href="/assets/files/precision/evidence/paris-landscape.svg" x="-60" y="-72" width="580" height="308"/>
 <path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
 <path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
 <g transform="translate(32 147) rotate(-0.0)" fill="#AB600F">
@@ -31,8 +48,8 @@
 <div class="grad-result">Prediction <b>Paris → Paris</b><span>Rotation <b>0.00°</b></span></div>
 </div>
 <div class="grad-case grad-2">
-<svg viewBox="0 0 520 205" width="100%" role="img" aria-label="Only wrong tokens · 13.22° · 1.067×">
-<path d="M32 147 H480" stroke="#cbcbcc" stroke-dasharray="4 5" fill="none"/>
+<svg viewBox="-60 -72 580 308" width="100%" role="img" aria-label="Only wrong tokens · 13.22° · 1.067×">
+<image href="/assets/files/precision/evidence/paris-landscape.svg" x="-60" y="-72" width="580" height="308"/>
 <path d="M32 147 H402" stroke="#29549B" stroke-width="4"/>
 <path d="M412 147 l-13 -6 v12Z" fill="#29549B"/>
 <g transform="translate(32 147) rotate(-13.22)" fill="#AB600F">
@@ -44,5 +61,5 @@
 <div class="grad-result">Prediction <b>Paris → Paris</b><span>Rotation <b>13.22°</b></span></div>
 </div>
 </fieldset>
-<figcaption>The two vectors are drawn in their shared plane, with the original length set to 1. The angle is shown to scale. Both gradients were computed in FP64 over all 50,304 logits. <a href="rounding.html#paris-replay">Replay and controls</a></figcaption>
+<figcaption>Height in 3D shows cross-entropy on the same logit plane as the 2D contours. The arrows trace two descent directions from a shared origin, scaled to the original gradient length. The angle is measured in logit space. Animation interpolates between the two probability distributions. <a href="rounding.html#paris-replay">Replay and controls</a></figcaption>
 </figure>

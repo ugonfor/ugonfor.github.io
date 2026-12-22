@@ -356,6 +356,318 @@ connectExplorer();
 // over a smaller region. Rank on the full FP32 vector before clipping the view.
 let clearVocab;
 const logitBuffers=new Map();
+let tokenNames;
+const tokenTable=fetch('/assets/files/precision/evidence/pythia-tokens.json')
+  .then(r=>{if(!r.ok)throw Error();return r.json()})
+  .then(names=>{tokenNames=names}).catch(()=>{});
+function loadScores(step){
+    if(!logitBuffers.has(step))logitBuffers.set(step,fetch('/assets/files/precision/evidence/paris-'+step+'.f32').then(r=>r.arrayBuffer()).then(buf=>{
+      if(buf.byteLength!==50304*4)throw Error('Invalid vocabulary length');
+      return new Float32Array(buf);
+    }));
+    return logitBuffers.get(step);
+}
+// Reuse the exact FP32 checkpoint used by the vocabulary replay.
+let gradientProbabilities,gradientMesh,clearGradient,playedGradient=false,projection='3D';
+function gradientRows(scores){
+  const target=7785;
+  // Preserve token identity when BF16 creates ties or changes the order.
+  const ids=Array.from(scores.keys()).sort((a,b)=>scores[b]-scores[a]).slice(0,32);
+  // Round FP32 to nearest BF16, breaking halfway cases toward even.
+  const bits=new Uint32Array(scores.buffer,scores.byteOffset,scores.length);
+  const rounded=new Float32Array(scores.length);
+  const dst=new Uint32Array(rounded.buffer);
+  bits.forEach((b,i)=>{dst[i]=(b+0x7fff+((b>>>16)&1))&0xffff0000});
+  const gradients=[];
+  const rows=['original','all','target','others'].map(mode=>{
+    const useRounded=i=>mode==='all'||(mode==='target'&&i===target)||(mode==='others'&&i!==target);
+    const logit=i=>useRounded(i)?rounded[i]:scores[i];
+    const peak=logit(target); // Paris wins in each of the four measured cases.
+    const weight=i=>Math.exp(logit(i)-peak);
+    let sum=0;
+    for(let i=0;i<scores.length;i++)sum+=weight(i);
+    const g=Float64Array.from(scores,(_,i)=>weight(i)/sum);
+    gradients.push(g);g[target]-=1;
+    return ids.map(i=>weight(i)/sum);
+  });
+  const dot=(x,y)=>x.reduce((sum,v,i)=>sum+v*y[i],0);
+  const ref=gradients[0],norm2=dot(ref,ref);
+  const vectors=gradients.map(g=>{
+    const x=dot(g,ref)/norm2;
+    const residual=g.map((v,i)=>v-x*ref[i]);
+    const y=Math.sqrt(dot(residual,residual)/norm2);
+    return [x,y<1e-10?0:y];
+  });
+  return {ids,rows,vectors};
+}
+// The local plane uses unit descent at the FP32 point as its x direction.
+// The orthogonal component of the all-rounded descent defines positive y.
+function lossView(canvas,mesh){
+  const ctx=canvas.getContext('2d'),base=document.createElement('canvas');
+  const blue='#29549b',gold='#ab600f';
+  let yaw=.36,tilt=.68,mode,project,scale;
+  const height=(x,y)=>{
+    const i=Math.max(0,Math.min(58,(x+60)/10)),j=Math.max(0,Math.min(44,(y+72)/7));
+    const a=Math.min(57,Math.floor(i)),b=Math.min(43,Math.floor(j));
+    const row=k=>mesh[k][a]*(1-i+a)+mesh[k][a+1]*(i-a);
+    return row(b)*(1-j+b)+row(b+1)*(j-b);
+  };
+  function build(view){
+    mode=view;
+    const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(3,devicePixelRatio||1);
+    if(!w||!h)return;
+    base.width=canvas.width=Math.round(w*dpr);
+    base.height=canvas.height=Math.round(h*dpr);
+    const c=base.getContext('2d');
+    c.scale(dpr,dpr);ctx.setTransform(dpr,0,0,dpr,0,0);
+    if(view==='2D'){
+      scale=w/580;
+      project=(x,y)=>[(x+60)*scale,(y+72)*h/308];
+      return;
+    }
+    const raw=(x,y,z)=>{
+      const a=Math.cos(yaw),b=Math.sin(yaw);
+      return [a*x-b*y,(b*x+a*y)*Math.sin(tilt)-z*126*Math.cos(tilt)];
+    };
+    const grid=mesh.map((row,j)=>row.map((z,i)=>raw(i*10-60,j*7-72,z)));
+    const all=grid.flat(),xs=all.map(p=>p[0]),ys=all.map(p=>p[1]);
+    const x0=Math.min(...xs),x1=Math.max(...xs),y0=Math.min(...ys),y1=Math.max(...ys);
+    scale=Math.min((w-16)/(x1-x0),(h-22)/(y1-y0));
+    const screen=([x,y])=>[w/2+scale*(x-(x0+x1)/2),h/2+scale*(y-(y0+y1)/2)];
+    project=(x,y)=>screen(raw(x,y,height(x,y)));
+    const points=grid.map(row=>row.map(screen));
+    // Paint contiguous strips back to front. The wire grid follows the measured surface.
+    const path=list=>{c.beginPath();list.forEach(([x,y])=>c.lineTo(x,y))};
+    const shade=c.createLinearGradient(0,0,w,h);
+    shade.addColorStop(0,'#a7bfdf');shade.addColorStop(.36,'#d5e3f5');shade.addColorStop(1,'#f6f9fd');
+    for(let j=0;j<44;j++){
+      path(points[j].concat(points[j+1].slice().reverse()));
+      c.fillStyle=c.strokeStyle=shade;c.lineWidth=1.2;c.fill();c.stroke();
+    }
+    function wire(list,strong){
+      path(list);c.strokeStyle=strong?'#6282af':'#829fc575';c.lineWidth=strong?1:.65;c.stroke();
+    }
+    for(let j=0;j<=44;j+=2)wire(points[j],j===0||j===44);
+    for(let i=0;i<=58;i+=2)wire(points.map(row=>row[i]),i===0||i===58);
+  }
+  function paint(a,b){
+    if(!project)return;
+    const w=canvas.clientWidth,h=canvas.clientHeight;
+    ctx.clearRect(0,0,w,h);
+    ctx.drawImage(base,0,0,w,h);
+    const start=project(32,147);
+    const unit=Math.max(.72,Math.min(1,w/500));
+    function trace(points,color,width,dash=false){
+      ctx.beginPath();points.forEach(([x,y])=>ctx.lineTo(x,y));
+      ctx.strokeStyle=color;ctx.lineWidth=width*unit;ctx.lineJoin='round';
+      ctx.setLineDash(dash?[6,4]:[]);ctx.stroke();ctx.setLineDash([]);
+    }
+    function arrow(x,y,color,dashed){
+      const pts=Array.from({length:65},(_,i)=>project(32+380*x*i/64,147-380*y*i/64));
+      const [tx,ty]=pts[64], [sx,sy]=pts[61];
+      trace(pts,color,color===blue?4:3,dashed);
+      ctx.save();ctx.translate(tx,ty);ctx.rotate(Math.atan2(ty-sy,tx-sx));ctx.scale(unit,unit);
+      ctx.beginPath();ctx.moveTo(4,0);ctx.lineTo(-10,5);ctx.lineTo(-10,-5);ctx.closePath();
+      ctx.fillStyle=color;ctx.fill();ctx.restore();
+      return [tx,ty];
+    }
+    const mag=Math.hypot(a,b),angle=Math.atan2(b,a);
+    const p=arrow(1,0,blue),q=arrow(a,b,gold,angle<.01);
+    ctx.fillStyle='#131215';ctx.beginPath();ctx.arc(...start,3.5,0,2*Math.PI);ctx.fill();
+    function label(str,x,y,color){
+      ctx.font='600 '+(w<400?11:13)+'px system-ui';
+      const size=ctx.measureText(str).width;
+      x=Math.max(size/2+5,Math.min(w-size/2-5,x));y=Math.max(12,Math.min(h-12,y));
+      ctx.fillStyle='rgba(255,255,255,.92)';ctx.fillRect(x-size/2-4,y-9,size+8,18);
+      ctx.fillStyle=color;ctx.textAlign='center';ctx.textBaseline='middle';ctx.fillText(str,x,y);
+    }
+    label('1×',p[0],p[1]+17,blue);
+    label(mag.toFixed(3)+'×',q[0],q[1]-19,gold);
+    if(mode==='2D'&&angle>.003){
+      trace(Array.from({length:21},(_,i)=>project(32+100*Math.cos(i*angle/20),147-100*Math.sin(i*angle/20))),gold,1.5);
+    }
+    label((angle*180/Math.PI).toFixed(2)+'°',mode==='3D'?start[0]-28:start[0]+Math.min(80,w*.17),start[1]+(mode==='3D'?28:21),gold);
+  }
+  return {build,paint,rotate(dx,dy){
+    yaw=Math.max(.08,Math.min(.85,yaw+dx*.006));
+    tilt=Math.max(.48,Math.min(1.23,tilt+dy*.006));
+    build('3D');
+  }};
+}
+async function connectGradients(){
+  clearGradient?.();
+  const fig=by('#fig-gradient');
+  if(!fig)return;
+  const host=fig.querySelector('.grad-probs');
+  const ko=fig.closest('[lang]').lang==='ko';
+  const tr=(en,kr)=>ko?kr:en;
+  let rows,ids,vectors,mesh;
+  try{
+    gradientProbabilities??=loadScores(120000).then(gradientRows);
+    gradientMesh??=fetch('/assets/files/precision/evidence/paris-surface.json').then(r=>r.json());
+    [{rows,ids,vectors},mesh]=await Promise.all([gradientProbabilities,gradientMesh]);
+    if(!fig.isConnected)return;
+  }catch{
+    gradientMesh=null;gradientProbabilities=null;logitBuffers.delete(120000);
+    return; // Static vector comparisons remain available offline.
+  }
+  const names=['Paris','Rome','France'];
+  const before=rows[0];
+  const ratio=p=>(p[1]/p[2]).toFixed(2).replace(/\.00$/,'')+' ∶ 1';
+  const pair=(a,b)=>'<span>'+a+'</span><span>'+b+'</span>';
+  function overview(after){
+    const title=tr('Top 32 by FP32 probability','FP32 확률 상위 32개 토큰');
+    const scale=tr('Probability · log scale','확률 · 로그 축');
+    const height=p=>25*Math.log10(p/0.0001);
+    const grid=['100%','10%','1%','0.1%','0.01%'].map((v,i)=>
+      '<span style="top:'+i*25+'%"><small>'+v+'</small></span>').join('');
+    const bars=before.map((p,i)=>{
+      const bar=v=>'<i style="height:'+height(v)+'%"></i>';
+      const name=tokenNames?.[ids[i]]?.trim()||'ID '+ids[i];
+      const tip=name+' · '+(p*100).toFixed(3)+'% → '+(after[i]*100).toFixed(3)+'%';
+      const escaped=tip.replaceAll('&','&amp;').replaceAll('"','&quot;').replaceAll('<','&lt;');
+      return '<span title="'+escaped+'">'+bar(p)+bar(after[i])+'</span>';
+    }).join('');
+    return '<div class="gp-title"><span>'+title+'</span><span>'+scale+'</span></div>'+
+      '<div class="gp-chart" role="img" aria-label="'+title+' · '+scale+'">'+grid+
+      '<div class="gp-focus"></div><div class="gp-columns">'+bars+'</div></div>'+
+      '<div class="gp-connector" aria-hidden="true"></div>';
+  }
+  function render(){
+    const after=rows[1+option()];
+    let html=overview(after);
+    html+='<div class="gp-row gp-head"><span>'+tr('Top 3','상위 3개')+'</span><span>'+tr('Probability','확률')+'</span><span>'+tr('Gradient','그래디언트')+'</span></div>';
+    names.forEach((name,i)=>{
+      const p=before[i],q=after[i];
+      const bar=v=>'<i style="width:'+(100*v)+'%"></i>';
+      const pct=v=>(100*v).toFixed(2)+'%';
+      const g=v=>(i===0?'−':'+')+(i===0?1-v:v).toFixed(4);
+      html+='<div class="gp-row"><b>'+name+'</b><div class="gp-bars">'+bar(p)+bar(q)+'</div><div>'+pair(pct(p),pct(q))+'</div><div>'+pair(g(p),g(q))+'</div></div>';
+    });
+    html+='<div class="gp-ratio">'+tr('Rome / France · gradient ratio','Rome / France · 그래디언트 성분비')+
+      '<div><b>'+ratio(before)+'</b> → <b>'+ratio(after)+'</b></div></div>';
+    host.innerHTML=html;
+    host.hidden=false;
+  }
+  const ui=fig.querySelector('.gl-live'),canvas=ui.querySelector('canvas');
+  const scene=lossView(canvas,mesh);
+  const replay=ui.querySelector('.gl-replay'),scrub=ui.querySelector('input');
+  const views=ui.querySelectorAll('[data-projection]');
+  const reduced=matchMedia('(prefers-reduced-motion: reduce)');
+  let raf,running=false,progress=1,drag,after,vector,bars,details,ratioOut;
+  const option=()=>Number(fig.querySelector('input[name="grad-scope"]:checked').value);
+  function paint(t){
+    progress=t;
+    scrub.value=Math.round(t*1000);
+    // Linear interpolation of probabilities gives exactly the same
+    // interpolation of the full logit gradients, since g = p - e_y.
+    const p=before.map((v,i)=>v+t*(after[i]-v));
+    bars.forEach((bar,i)=>{bar.style.height=25*Math.log10(p[i]/.0001)+'%'});
+    details.forEach(({bar,pct,grad},i)=>{
+      bar.style.width=100*p[i]+'%';
+      pct.textContent=(p[i]*100).toFixed(2)+'%';
+      grad.textContent=(i?'+' :'−')+(i?p[i]:1-p[i]).toFixed(4);
+    });
+    ratioOut.textContent=ratio(p);
+    const a=1+t*(vector[0]-1),b=t*vector[1];
+    scene.paint(a,b);
+    ui.querySelector('.gl-angle').textContent=(Math.atan2(b,a)*180/Math.PI).toFixed(2)+'°';
+  }
+  const scopes=fig.querySelectorAll('input[name="grad-scope"]');
+  const duration=4000,hold=2600,rewind=900;
+  const ease=f=>(1-Math.cos(Math.PI*f))/2;
+  let elapsed=0,tour=false;
+  function stop(){
+    cancelAnimationFrame(raf);running=false;
+    replay.textContent=tour||progress<1?tr('Play','재생'):tr('Play all','전체 재생');
+  }
+  function play(){
+    if(running){stop();return}
+    if(!tour&&progress===1){
+      tour=true;elapsed=0;
+      scopes[0].checked=true;loadScope();paint(0);
+    }
+    running=true;replay.textContent=tr('Pause','일시정지');
+    let last=performance.now();
+    function tick(now){
+      elapsed+=Math.min(100,Math.max(0,now-last));last=now;
+      if(elapsed<duration){
+        paint(ease(elapsed/duration));
+      }else if(!tour||option()===scopes.length-1){
+        paint(1);tour=false;stop();return;
+      }else if(elapsed<duration+hold){
+        if(progress!==1)paint(1);
+      }else if(elapsed<duration+hold+rewind){
+        // Return to the same FP32 baseline before changing the rounding scope.
+        paint(1-ease((elapsed-duration-hold)/rewind));
+      }else{
+        scopes[option()+1].checked=true;loadScope();elapsed=0;paint(0);
+      }
+      raf=requestAnimationFrame(tick);
+    }
+    raf=requestAnimationFrame(tick);
+  }
+  function loadScope(){
+    render();
+    after=rows[option()+1];vector=vectors[option()+1];
+    bars=host.querySelectorAll('.gp-columns i:last-child');
+    details=Array.from(host.querySelectorAll('.gp-row:not(.gp-head)'),r=>({
+      bar:r.querySelector('.gp-bars i:last-child'),
+      pct:r.querySelector(':scope > div:nth-child(3) span:last-child'),
+      grad:r.querySelector(':scope > div:nth-child(4) span:last-child')
+    }));
+    ratioOut=host.querySelector('.gp-ratio b:last-child');
+  }
+  function choose(animate){
+    tour=false;elapsed=0;loadScope();
+    paint(animate&&!reduced.matches?0:1);stop();
+    if(animate){playedGradient=true;if(!reduced.matches)play()}
+  }
+  function selectView(mode){
+    projection=mode;
+    views.forEach(btn=>btn.setAttribute('aria-pressed',String(btn.dataset.projection===mode)));
+    canvas.dataset.view=mode;scene.build(mode);paint(progress);
+    canvas.setAttribute('aria-label',mode+' · '+tr('Cross-entropy in logit space','로짓 공간의 교차 엔트로피'));
+    canvas.tabIndex=mode==='3D'?0:-1;
+    ui.querySelector('small').hidden=mode!=='3D';
+  }
+  ui.hidden=false;fig.classList.add('gl-ready');
+  choose(false);selectView(projection);
+  scopes.forEach(input=>input.onclick=()=>choose(true));
+  views.forEach(btn=>btn.onclick=()=>selectView(btn.dataset.projection));
+  replay.onclick=()=>{playedGradient=true;play()};
+  scrub.oninput=()=>{
+    playedGradient=true;tour=false;paint(+scrub.value/1000);
+    elapsed=Math.acos(1-2*progress)/Math.PI*duration;stop();
+  };
+  canvas.onpointerdown=e=>{
+    if(projection!=='3D')return;
+    canvas.setPointerCapture(e.pointerId);drag=[e.clientX,e.clientY];
+  };
+  canvas.onlostpointercapture=()=>{drag=null};
+  canvas.onpointermove=e=>{
+    if(!drag||projection!=='3D')return;
+    scene.rotate(e.clientX-drag[0],e.clientY-drag[1]);drag=[e.clientX,e.clientY];scene.paint(1+progress*(vector[0]-1),progress*vector[1]);
+  };
+  canvas.onkeydown=e=>{
+    if(projection!=='3D'||!e.key.startsWith('Arrow'))return;
+    e.preventDefault();scene.rotate(({ArrowLeft:-10,ArrowRight:10})[e.key]||0,({ArrowUp:-10,ArrowDown:10})[e.key]||0);paint(progress);
+  };
+  const resize=new ResizeObserver(()=>{if(fig.isConnected){scene.build(projection);paint(progress)}});
+  resize.observe(canvas);
+  const observer=new IntersectionObserver(entries=>{
+    if(entries.some(e=>e.intersectionRatio>=.85)){
+      observer.disconnect();
+      if(!playedGradient&&!reduced.matches&&!running){playedGradient=true;play()}
+    }
+  },{threshold:.85});
+  observer.observe(ui.querySelector('.gl-panels'));
+  clearGradient=()=>{stop();resize.disconnect();observer.disconnect()};
+
+}
+document.addEventListener('experiment-language',connectGradients);
+connectGradients();
+
 function connectVocab(){
   clearVocab?.();
   const fig=by('#fig-vocab');
@@ -435,12 +747,18 @@ function connectVocab(){
     if(!scores || !canvas.clientWidth)return;
     const w=canvas.clientWidth,h=canvas.clientHeight,dpr=Math.min(devicePixelRatio||1,3);
     const L=38,R=w-17,X=i=>L+i*(R-L)/(scores.length-1);
-    // A common symmetric log scale keeps zero and negative logits visible.
-    const symlog=v=>Math.sign(v)*Math.log1p(Math.abs(v)/.5);
-    const lower=symlog(-18),upper=symlog(1300);
-    const Y=v=>374-344*(symlog(v)-lower)/(upper-lower);
+    // Fixed piecewise-linear axis. Keep the same pixels per logit in
+    // all three late clusters, and retain every outlier in the gaps.
+    const bands=[[-15,484],[25,362],[115,338],[155,250],
+                 [630,226],[670,138],[1040,114],[1080,26]];
+    const Y=v=>{
+      let k=1;
+      while(k<bands.length-1 && v>bands[k][0])k++;
+      const [a,y]=bands[k-1], [b,z]=bands[k];
+      return y+(v-a)*(z-y)/(b-a);
+    };
     const left=Math.max(L+6,R-Math.min(310,Math.max(216,w*.49)));
-    const insetTop=current.step>=90000?169:9;
+    const insetTop=current.step>=90000?345:9;
     const sameSize=base && base.width===Math.round(w*dpr) && geometry.w===w;
     geometry={L,R,X,Y,left,insetTop,w};
     if(!positions.has(scores))positions.set(scores,scores.map(Y));
@@ -455,13 +773,18 @@ function connectVocab(){
     pixels=layer.getContext('2d').createImageData(layer.width,layer.height);
     xPixels=Int32Array.from({length:scores.length},(_,i)=>4*Math.round(X(i)*scale-1)+3);
     text(tr('Logit','로짓'),L-6,13,'right',ink,12,600);
-    for(const v of [-10,-1,0,1,10,100,1000]){
+    // Slash marks identify the three compressed intervals.
+    for(const v of [70,392.5,855]){
+      const y=Y(v);
+      for(const d of [-2,2])line(L-4,y+d+2,L+4,y+d-2,muted,1.2);
+    }
+    for(const v of [-10,0,10,20,115,125,135,145,155,630,640,650,660,670,1040,1050,1060,1070,1080]){
       line(L,Y(v),R,Y(v),v===0?'#aeb6c1':'#e6e7ea');
       text(v,L-7,Y(v)+4,'right',muted,11);
     }
     for(const i of w<430?[0,25000,50000]:[0,10000,20000,30000,40000,50000])
-      text(i?i/1000+'k':0,X(i),391,'center',muted,11);
-    text(tr('Vocabulary · token ID','어휘 목록 · 토큰 ID'),(L+R)/2,410,'center',muted,11);
+      text(i?i/1000+'k':0,X(i),501,'center',muted,11);
+    text(tr('Vocabulary · token ID','어휘 목록 · 토큰 ID'),(L+R)/2,520,'center',muted,11);
     base=document.createElement('canvas');base.width=canvas.width;base.height=canvas.height;
     base.getContext('2d').drawImage(canvas,0,0);
 
@@ -591,7 +914,7 @@ function connectVocab(){
       raster(u);
       cachedPoints=moving?null:points;
     }
-    ctx.drawImage(layer,0,0,geometry.w,414);
+    ctx.drawImage(layer,0,0,geometry.w,524);
     // Keep the last measured pair in the inset until the next checkpoint arrives.
     progress=u;
     const glide=t*t*t*(10+t*(-15+6*t));
@@ -627,7 +950,7 @@ function connectVocab(){
   }
   function animate(origin){
     transition=origin;playing=true;
-    const travel=Math.abs(geometry.insetTop-previousView.panelTop)/160;
+    const travel=Math.abs(geometry.insetTop-previousView.panelTop)/336;
     const duration=auto?1050+800*travel:420+650*travel;
     const start=performance.now();
     function tick(now){
@@ -639,8 +962,17 @@ function connectVocab(){
     tick(start);
   }
   function resetLabel(){
+    inspected=null;
     out.textContent=current.top.map(([name,id])=>name+' · ID '+id).join(' / ');
   }
+  let inspected=null;
+  function showToken(id){
+    const raw=tokenNames?.[id];
+    const name=raw==null?tr('Unassigned','미할당'):JSON.stringify(raw).slice(1,-1).replace(/ /g,'␣');
+    out.textContent=(tokenNames?name+' · ':'')+'ID '+id+' · '+tr('Logit ','로짓 ')+scores[id].toFixed(4);
+  }
+  tokenTable.then(()=>{if(!disposed && inspected!==null)showToken(inspected)});
+  canvas.onpointerdown=e=>{if(e.pointerType==='touch')canvas.onpointermove(e)};
   canvas.onpointermove=e=>{
     if(playing||auto||!geometry)return;
     const r=canvas.getBoundingClientRect(),mx=e.clientX-r.left,my=e.clientY-r.top;
@@ -654,10 +986,10 @@ function connectVocab(){
     }
     if(!near){resetLabel();draw(1);return}
     cancelAnimationFrame(frame);
-    out.textContent='ID '+near[2]+' · '+scores[near[2]].toFixed(4);
+    inspected=near[2];showToken(inspected);
     draw(1,near);
   };
-  canvas.onpointerleave=()=>{if(!playing){resetLabel();draw(1)}};
+  canvas.onpointerleave=e=>{if(!playing && e.pointerType!=='touch'){resetLabel();draw(1)}};
   function stopTimeline(scrubbing=false){
     clearTimeout(timer);auto=false;if(playing && !scrubbing)settle();
     play.textContent=+slider.value===records.length-1?tr('Replay','다시 재생'):tr('Play','재생');
@@ -693,13 +1025,79 @@ function connectVocab(){
     canvas.setAttribute('aria-label',step+' · '+math.textContent+' · '+cast.textContent);
     resetLabel();
   }
-  function loadScores(step){
-      if(!logitBuffers.has(step))logitBuffers.set(step,fetch('/assets/files/precision/evidence/paris-'+step+'.f32').then(r=>r.arrayBuffer()).then(buf=>{
-        if(buf.byteLength!==50304*4)throw Error('Invalid vocabulary length');
-        return new Float32Array(buf);
-      }));
-      return logitBuffers.get(step);
+  // Same token order and scale on both sides. Compress only the middle interval.
+  const comparison=by('#fig-offset-change canvas');
+  function drawOffsets(rows){
+    const w=comparison.clientWidth,h=290,dpr=Math.min(devicePixelRatio||1,3);
+    if(!w)return;
+    comparison.width=Math.round(w*dpr);comparison.height=Math.round(h*dpr);
+    const c=comparison.getContext('2d');
+    c.scale(dpr,dpr);
+    const {text,line,dot}=drawingTools(c);
+    const left=36,right=w-5,mid=(left+right)/2,gap=w<420?42:56;
+    const y=v=>v<=15?190+(15-v)*2.5:v>=1035?30+(1080-v)*2.5:190-(v-15)*47.5/1020;
+    const means=rows.map(row=>row.reduce((s,v)=>s+v,0)/row.length);
+    const spacings=means.map(m=>2**(Math.floor(Math.log2(Math.abs(m)))-7));
+    const tickWidth=9;
+    const ends=[mid-gap,mid+gap];
+    const pos=[y(means[0]),y(means[1])];
+    for(const tick of [-10,0,10,1040,1050,1060,1070,1080]){
+      text(tick,left-6,y(tick)+4,'right',muted,11);
+      line(left,y(tick),mid-gap,y(tick),'#e6e7ea');
+      line(mid+gap,y(tick),right,y(tick),'#e6e7ea');
+    }
+    for(const d of [-2,2])line(left-4,167+d,left+4,163+d,muted,1.2);
+    text(tr('Logit','로짓'),left-5,13,'right',ink,11,600);
+    rows.forEach((row,k)=>{
+      const x0=k?mid+gap:left,x1=k?right:mid-gap,center=(x0+x1)/2;
+      text(k?'143K':'1K',center,13,'center',ink,13,650);
+      c.fillStyle=ink;c.globalAlpha=Math.min(.15,(x1-x0)/1800);
+      row.forEach((v,i)=>c.fillRect(x0+(x1-x0-1)*i/(row.length-1),y(v)-.5,1,1));
+      c.globalAlpha=1;
+      line(x0,pos[k],x1,pos[k],blue,1.6);
+      dot(ends[k],pos[k],3,blue);
+      // At 1K even the widest BF16 step here projects to <0.16 px.
+      // Draw the unresolved ticks as a band, and individual levels at 143K.
+      const spacing=spacings[k];
+      if(k===0){
+        c.save();c.fillStyle=gold;c.globalAlpha=.4;
+        c.fillRect(x1+1,y(12),tickWidth,y(-12)-y(12));
+        c.restore();
+      }else{
+        for(let v=1040;v<=1080;v+=spacing){
+          line(x0-1-tickWidth,y(v),x0-1,y(v),gold,1.6);
+          c.save();c.globalAlpha=.45;c.setLineDash([3,3]);
+          line(x0,y(v),x1,y(v),gold,1);
+          c.restore();
+        }
+      }
+      const labelY=k?174:119;
+      text(tr('Mean','평균'),center,labelY-17,'center',muted,11);
+      text(means[k].toFixed(2).replace('-','−'),center,labelY,'center',blue,14,650);
+      text(tr('BF16 spacing','BF16 간격'),center,labelY+23,'center',gold,11,500);
+      text(String(spacing),center,labelY+40,'center',gold,14,650);
+      text('0',x0,270,'left',muted,11);
+      text('50k',x1,270,'right',muted,11);
+    });
+    text(tr('Token ID','토큰 ID'),mid,285,'center',muted,11);
+    const centerY=(pos[0]+pos[1])/2;
+    for(const k of [0,1]){
+      line(ends[k],pos[k],mid,pos[k],blue,1.3);
+      line(mid,pos[k],mid,centerY+(k?-43:43),blue,1.3);
+    }
+    for(const dx of [-4,4])line(mid+dx,pos[1]+8,mid,pos[1]+1,blue,1.5);
+    text(tr('Mean shift','평균 변화'),mid,centerY-26,'center',muted,11,500);
+    text('+'+(means[1]-means[0]).toFixed(2),mid,centerY-8,'center',blue,w<420?13:16,700);
+    text(tr('BF16 spacing','BF16 간격'),mid,centerY+14,'center',gold,11,500);
+    text('×'+spacings[1]/spacings[0],mid,centerY+32,'center',gold,w<420?13:16,700);
   }
+  let offsetResize;
+  if(comparison)Promise.all([1000,143000].map(loadScores)).then(rows=>{
+    if(disposed)return;
+    comparison.hidden=false;
+    offsetResize=new ResizeObserver(()=>drawOffsets(rows));
+    offsetResize.observe(comparison);
+  }).catch(()=>{comparison.parentElement.hidden=true});
   async function update(smooth=false){
     stopCast();
     const step=selected(),version=++request;
@@ -749,7 +1147,7 @@ function connectVocab(){
     toggle.textContent=expanded?tr('Hide zoom','확대창 숨기기'):tr('Show zoom','확대창 보기');
     if(!playing && geometry)draw();
   };
-  clearVocab=()=>{disposed=true;stopTimeline();stopCast();observer.disconnect();resize.disconnect();cancelAnimationFrame(frame)};
+  clearVocab=()=>{disposed=true;offsetResize?.disconnect();stopTimeline();stopCast();observer.disconnect();resize.disconnect();cancelAnimationFrame(frame)};
   if(!reduced.matches && +slider.value===0)observer.observe(fig);
   stopTimeline();update();
 }

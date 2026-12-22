@@ -95,7 +95,7 @@ Modern deep learning systems use formats ranging from FP32 and BF16 to block-sca
 
 <!-- graphic: bit-fields-en -->
 
-What happens if we run the same linear layer with BF16 inputs, weights, and bias?
+<strong id="review-bf16" class="review-question">What happens if we run the same linear layer with BF16 inputs, weights, and bias?</strong>
 
 ```python
 y_bf16 = F.linear(
@@ -209,11 +209,9 @@ The derivative with respect to the Paris logit is <i>P</i>(Paris) − 1. It chan
 
 <h3 id="training">How Rounding Errors Evolve During Training</h3>
 
-Paris and Rome tied after adding 16 to every logit. **Do logits grow enough during training for rounding to erase a lead on its own?**
+Adding 16 to every logit made Paris and Rome tie. **Can the logits shift together far enough during training for rounding to erase a lead?**
 
-The scores for Paris and Rome were chosen by hand. How do the two cities actually score during training?
-
-With just “The capital of France is”, Pythia-70M ranked Paris 52nd and Rome 483rd at step 143,000. To put both cities in contention, the [checkpoint replay](rounding.html#paris-replay) uses a short list of capitals. All eight checkpoints see exactly the same text.
+To see how rounding errors evolve during training, consider the following prompt.
 
 ```text
 France: Paris
@@ -223,15 +221,25 @@ Italy: Rome
 France:
 ```
 
-The target is `Paris`. The model runs in FP32. Only the LM head output is rounded to BF16.
+We feed the same prompt to [eight checkpoints of Pythia-70M](rounding.html#paris-replay), from initialization to step 143,000. The model runs in FP32, and only the LM head output is rounded to BF16.
 
 <!-- graphic: vocab-en -->
 
+Compare the logits for the same prompt at steps 1,000 and 143,000.
+
+<!-- graphic: offset-change-en -->
+
+The mean logit increased by 1,058.89 between the two checkpoints. Recall that adding a constant to every logit leaves softmax probabilities unchanged in exact arithmetic.
+
+In BF16, however, the spacing between representable values near the mean increased by **512×**.
+
+Eventually, the spacing can grow wide enough for rounding to erase the gap between the two leading tokens.
+
 At step 120,000, Paris led Rome by 1.14 points. BF16 values here are 4 apart. Paris rounded up to 668 and Rome down to 664, **widening the lead to 4**.
 
-At step 143,000, Rome had moved ahead. Its score of 1078.44 and Paris’s 1077.78 both rounded to 1080. So did Italy’s 1076.23. **Three tokens tied for first.** This time nobody added a constant to the logits.
+At step 143,000, Rome had moved ahead. Its score of 1078.44 and Paris’s 1077.78 both rounded to 1080. So did Italy’s 1076.23. With BF16 values now 8 apart, **three tokens tied for first.**
 
-How often does this happen in ordinary text?
+**How often does this happen in ordinary text?**
 
 <div class="noted-example">
 <p>At each of <a href="rounding.html#q3">eight Pythia-70M checkpoints</a>, the model predicted the next token at the same 2,048 positions in <i>Tiny Shakespeare</i>. The replay ran in FP32 and rounded only the LM head output to BF16.</p>
@@ -252,23 +260,25 @@ At each position, compare the cross-entropy gradients with respect to the logits
 
 At step 60,000, even the largest turn was just 1.32°. By step 143,000, the **median turn was 12.17°**. At 1,342 of the 2,048 positions (65.5%), the gradient turned more than 10°.
 
-Rounding created a tie at 1,749 of those positions. What about the other 299, where the same token still won outright?
+Rounding created a tie at 1,749 of those positions. <strong id="review-winner" class="review-question">What about the other 299, where the same token still won outright?</strong>
 
 <h3 id="gradients">Same Prediction, Different Gradients</h3>
 
-At [184 of those 299 positions](rounding.html#winner-check), the gradient still turned by more than 10°.
+At [**184 of those 299 positions (61.5%)**](rounding.html#winner-check), the logit gradient turned by more than 10° even though the same token still won outright.
 
-Go back to the capital list at **step 120,000**. Paris won before rounding and won by an even larger margin afterward. Yet the gradient turned by **13.22°**. Why would a more confident prediction point the gradient in a different direction?
+Consider the capital list at step 120,000. Paris remains the most likely token after rounding. Its lead over Rome even grows from 1.14 to 4. Yet the gradient rotates by **13.22°**.
 
-Cross-entropy uses every score. For a single target token <i>y</i>, the gradient with respect to the logits <i>z</i> is
+**Where does this rotation come from?**
+
+Recall the gradient of cross-entropy with respect to the logits <i>z</i> for a target token <i>y</i>.
 
 <div class="formula"><i>g</i> = ∇<sub><i>z</i></sub> <i>L</i><sub><i>y</i></sub> = softmax(<i>z</i>) − <i>e</i><sub><i>y</i></sub></div>
 
-The one-hot vector <i>e</i><sub><i>y</i></sub> subtracts one from the target component. Every other component is simply that token’s probability.
+Greedy decoding needs only the argmax. The gradient depends on **the entire probability distribution**. Its component for the target is <i>P</i>(Paris) − 1. For every other token, the component is simply that token’s probability.
 
-Look just below Paris. The logits for `Rome` and `France` were 665.373 and 663.920. Their probabilities were in the ratio exp(665.373 − 663.920) ≈ **4.28 to 1**. Both logits rounded to 664, making the ratio **1 to 1**. Scaling a vector preserves the ratio of its components. The gradient had to turn.
+Take two wrong answers, Rome and France. Before rounding, Rome was 4.28 times as likely as France. Both logits rounded to 664, making the two tokens equally likely. Rescaling a vector preserves the ratio of its components. Since that ratio changed, the gradient had to turn.
 
-What happens if only the score for Paris is rounded?
+<strong id="review-paris" class="review-question">What happens if only the score for Paris is rounded?</strong>
 
 <!-- graphic: gradient-en -->
 
@@ -291,4 +301,4 @@ Yet [replaying the first block of OLMoE in FP32](rounding.html#q9) sent the comm
 
 Expert 1 led by about 0.00000116 before the shift. Afterward, expert 17 led by about 0.00000662. The comma was one of just [two positions out of 30,720](rounding.html#q9) where the selected set changed in this FP32 replay.
 
-A few millionths of a point sounds negligible. For the router, what matters is **whether eighth and ninth place switch**. Under what conditions can we guarantee that they keep their order?
+A few millionths of a point sounds negligible. For the router, what matters is **whether eighth and ninth place switch**. <strong id="review-order" class="review-question">Under what conditions can we guarantee that they keep their order?</strong>
