@@ -282,9 +282,19 @@ Take two wrong answers, Rome and France. Before rounding, Rome was 4.28 times as
 
 <!-- graphic: gradient-en -->
 
-Rounding only Paris’s score shortened the gradient to 38.6% of its original length without turning it. Every wrong token’s probability changed by the same factor. The target component scaled with them because it is the negative of their sum.
+Rounding only the Paris logit shortened the gradient to 38.6% of its original length without changing its direction. Rounding only the wrong tokens produced the same **13.22°** turn as rounding every logit.
 
-**Rounding only the wrong answers reproduced the entire 13.22° turn.** A test that checked only whether Paris won would have missed it. This angle measures the gradient at the logits. The direction of the parameter update also depends on the rest of the network and the optimizer.
+**Why do the two angles match?**
+
+Let <i>p</i> = softmax(<i>z</i>). If we exclude the correct token <i>y</i> and renormalize the remaining probabilities, we get a distribution <i>q</i> over the wrong tokens. Its entries are <i>q</i><sub><i>y</i></sub> = 0 and <i>q</i><sub><i>i</i></sub> = <i>p</i><sub><i>i</i></sub> / (1 − <i>p</i><sub><i>y</i></sub>) for <i>i</i> ≠ <i>y</i>. We can now factor the gradient into two parts.
+
+<div class="formula">∇<sub><i>z</i></sub> <i>L</i><sub><i>y</i></sub> = (1 − <i>p</i><sub><i>y</i></sub>)(<i>q</i> − <i>e</i><sub><i>y</i></sub>)</div>
+
+The factor 1 − <i>p</i><sub><i>y</i></sub> scales the vector. **Its direction depends entirely on how the wrong tokens divide that probability among themselves.** Changing only the Paris logit leaves the odds of Rome versus France, and every other pair of wrong tokens, unchanged.
+
+In “Only wrong tokens,” the Paris logit stays at 666.509. Its probability still falls from 46.12% to 40.87% because the other logits change the softmax denominator. Rounding Paris as well changes the scale again, but leaves <i>q</i> unchanged. That’s why both cases give the same angle.
+
+Checking only whether Paris won would have missed this rotation. The angle measures a change in the logit gradient. The parameter update also depends on the rest of the network and the optimizer.
 
 <h3 id="routing">Beyond Cross-Entropy</h3>
 

@@ -398,7 +398,7 @@ function gradientRows(scores){
     const y=Math.sqrt(dot(residual,residual)/norm2);
     return [x,y<1e-10?0:y];
   });
-  return {ids,rows,vectors};
+  return {ids,rows,vectors,targetScores:[scores[target],rounded[target]]};
 }
 // The local plane uses unit descent at the FP32 point as its x direction.
 // The orthogonal component of the all-rounded descent defines positive y.
@@ -501,11 +501,11 @@ async function connectGradients(){
   const host=fig.querySelector('.grad-probs');
   const ko=fig.closest('[lang]').lang==='ko';
   const tr=(en,kr)=>ko?kr:en;
-  let rows,ids,vectors,mesh;
+  let rows,ids,vectors,targetScores,mesh;
   try{
     gradientProbabilities??=loadScores(120000).then(gradientRows);
     gradientMesh??=fetch('/assets/files/precision/evidence/paris-surface.json').then(r=>r.json());
-    [{rows,ids,vectors},mesh]=await Promise.all([gradientProbabilities,gradientMesh]);
+    [{rows,ids,vectors,targetScores},mesh]=await Promise.all([gradientProbabilities,gradientMesh]);
     if(!fig.isConnected)return;
   }catch{
     gradientMesh=null;gradientProbabilities=null;logitBuffers.delete(120000);
@@ -608,6 +608,9 @@ async function connectGradients(){
     raf=requestAnimationFrame(tick);
   }
   function loadScope(){
+    const [fp,bf]=targetScores;
+    ui.querySelector('.gl-target').textContent=tr('Paris logit ','Paris 로짓 ')+fp.toFixed(3)+
+      (option()===2?tr(' (unchanged)',' (변화 없음)'):' → '+bf);
     render();
     after=rows[option()+1];vector=vectors[option()+1];
     bars=host.querySelectorAll('.gp-columns i:last-child');

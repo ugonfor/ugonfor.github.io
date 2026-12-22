@@ -438,6 +438,7 @@
 .essay #fig-gradient .gl-time input {position:static;opacity:1;flex:1;width:0;min-width:0;height:24px;accent-color:var(--fig-accent);cursor:pointer}
 .essay .gl-time button {min-width:78px}
 
+.essay .gl-live .gl-target {text-align:center;font:500 13px system-ui;margin:0 0 6px}
 .essay .gl-live .gp-key {font:600 12px system-ui;margin-bottom:10px}
 .essay .gl-panels {display:grid;grid-template-columns:minmax(0,1fr);gap:12px}
 .essay .gl-scene {display:flex;flex-direction:column;justify-content:space-between;min-width:0}
