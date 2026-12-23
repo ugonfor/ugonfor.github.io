@@ -50,6 +50,7 @@ function experimentFiles(post) {
 }
 
 const headingKeys = new Map([
+  ["학습 단계별 정밀도", "Precision across a training step"],
   ["학습 중에 무엇을 기록할까?", "What I would log during training"],
   ["실험 설정", "Setup"], ["실험", "Experiments"], ["관련 연구", "Related work"],
   ["감사의 글", "Acknowledgements"], ["완료", "Answered"], ["진행 중", "Testing"],

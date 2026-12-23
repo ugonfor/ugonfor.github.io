@@ -1,0 +1,115 @@
+<div class="paper-figure step-map">
+<div class="step-stage"><strong>순전파</strong><div class="step-path">
+<div class="layer-body">
+<svg class="moe-block" viewBox="0 0 240 434" role="img" aria-label="임베딩에서 트랜스포머 N개 층을 거친다. 마지막 층에서는 셀프 어텐션과 MoE 출력에 각각 잔차를 더한다.">
+<defs><marker id="moe-arrow" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z"/></marker></defs>
+<rect class="layer-frame" x="4" y="144" width="232" height="246" rx="8"/>
+<g class="block-wires" marker-end="url(#moe-arrow)">
+<path d="M120 32V47"/><path d="M120 74V80" marker-end="none"/><path d="M120 97V103"/>
+<path d="M120 130V166"/><path d="M120 154H27Q21 154 21 160V240Q21 246 27 246H109"/>
+<path d="M120 186V199"/><path d="M120 227V235"/>
+<path d="M120 256V281"/><path d="M120 269H27Q21 269 21 275V355Q21 361 27 361H109"/>
+<path d="M120 301V314"/><path d="M120 342V350"/>
+<path d="M120 371V401"/><path d="M120 423V434" marker-end="none"/>
+</g>
+<g class="block-joints"><circle cx="120" cy="154" r="2.3"/><circle cx="120" cy="269" r="2.3"/>
+<circle cx="120" cy="84" r="1.3"/><circle cx="120" cy="89" r="1.3"/><circle cx="120" cy="94" r="1.3"/></g>
+<g class="block-boxes">
+<rect x="41" y="6" width="158" height="26"/>
+<rect x="41" y="47" width="158" height="27"/>
+<rect x="41" y="103" width="158" height="27"/>
+<rect x="41" y="199" width="158" height="28" class="attention"/>
+<rect x="41" y="314" width="158" height="28" class="experts"/>
+<rect x="110" y="236" width="20" height="20"/><rect x="110" y="351" width="20" height="20"/>
+</g>
+<path class="block-plus" d="M114 246H126M120 240V252M114 361H126M120 355V367"/>
+<g class="block-labels">
+<text x="120" y="24">임베딩</text>
+<text x="120" y="65">블록 1</text>
+<text x="120" y="121">블록 N − 1</text>
+<text x="192" y="163" class="block-index">블록 N</text>
+<text x="120" y="181" class="norm">RMSNorm</text>
+<text x="120" y="218">셀프 어텐션</text>
+<text x="120" y="296" class="norm">RMSNorm</text>
+<text x="120" y="333">MoE · Top-k 라우팅</text>
+<text x="120" y="417" class="norm">RMSNorm</text>
+</g>
+</svg>
+<div class="block-notes">
+<span class="block-note" style="top:20.507%"><span>Layerwise Rounding</span><i>→</i><span>Error Accumulation</span></span>
+<span class="block-note" style="top:49.078%"><span>Reduction Order</span><i>→</i><span>Output Drift</span></span>
+<span class="block-note" style="top:56.682%"><span>Rounding</span><i>→</i><span>Update Loss</span></span>
+<span class="block-note" style="top:75.576%"><span>Rounding</span><i>→</i><span>Expert Switch</span></span>
+</div>
+</div>
+<div class="step-op"><b>LM 헤드</b><span><span>Rounding</span><i>→</i><span>Gradient Direction &amp; Magnitude</span></span></div>
+</div></div>
+<div class="step-stage"><strong>역전파</strong><div class="step-path">
+<div class="layer-body grad-flow">
+<svg class="moe-block" viewBox="0 0 240 264" role="img" aria-label="각 GPU는 마이크로배치마다 그래디언트를 같은 버퍼에 더한다. 버퍼에는 g1, g1 + g2, g1 + g2 + g3가 차례로 저장된다. All-Reduce가 GPU별 누적값을 합친다.">
+<defs><marker id="grad-tip" viewBox="0 0 6 6" refX="5" refY="3" markerWidth="5" markerHeight="5" orient="auto"><path d="M0 0L6 3L0 6Z"/></marker></defs>
+<rect class="layer-frame" x="4" y="3" width="232" height="154" rx="7"/>
+<g class="accum-flow">
+<text x="54" y="23">마이크로배치</text>
+<text x="172" y="23">누적 버퍼</text>
+<g class="block-wires" marker-end="url(#grad-tip)">
+<path d="M80 46H114"/><path d="M80 90H114"/><path d="M80 134H114"/>
+<path d="M172 60V75"/><path d="M172 104V119"/>
+<path d="M199 148V167"/>
+</g>
+<g class="block-boxes">
+<rect x="116" y="32" width="112" height="28"/>
+<rect x="116" y="76" width="112" height="28"/>
+<rect class="attention" x="116" y="120" width="112" height="28"/>
+</g>
+<g class="accum-terms">
+<text x="60" y="51">g<tspan class="idx" dy="3">1</tspan><tspan dy="-3">​</tspan></text><text x="60" y="95">g<tspan class="idx" dy="3">2</tspan><tspan dy="-3">​</tspan></text><text x="60" y="139">g<tspan class="idx" dy="3">3</tspan><tspan dy="-3">​</tspan></text>
+<text x="172" y="51"><tspan class="new-grad">g<tspan class="idx" dy="3">1</tspan><tspan dy="-3">​</tspan></tspan></text>
+<text x="172" y="95">g<tspan class="idx" dy="3">1</tspan><tspan dy="-3">​</tspan> + <tspan class="new-grad">g<tspan class="idx" dy="3">2</tspan><tspan dy="-3">​</tspan></tspan></text>
+<text x="172" y="139">g<tspan class="idx" dy="3">1</tspan><tspan dy="-3">​</tspan> + g<tspan class="idx" dy="3">2</tspan><tspan dy="-3">​</tspan> + <tspan class="new-grad">g<tspan class="idx" dy="3">3</tspan><tspan dy="-3">​</tspan></tspan></text>
+</g>
+<text x="24" y="51">1</text><text x="24" y="95">2</text><text x="24" y="139">3</text>
+</g>
+<g transform="translate(0 48)">
+<g class="block-wires" marker-end="url(#grad-tip)">
+<path d="M41 145V160"/><path d="M120 145V160"/><path d="M199 145V160"/>
+<path d="M41 188V198"/><path d="M120 188V198"/><path d="M199 188V198"/>
+</g>
+<g class="block-boxes">
+<rect x="10" y="120" width="62" height="25"/><rect x="89" y="120" width="62" height="25"/><rect x="168" y="120" width="62" height="25"/>
+<rect class="attention" x="10" y="161" width="220" height="27"/>
+</g>
+<g class="block-labels"><text x="41" y="138">GPU 0</text><text x="120" y="138">GPU 1</text><text x="199" y="138">GPU 2</text><text x="120" y="180">All-Reduce</text></g>
+<g class="grad-output"><text x="41" y="214">G</text><text x="120" y="214">G</text><text x="199" y="214">G</text></g>
+</g>
+</svg>
+<div class="block-notes">
+<span class="block-note" style="top:34.09%"><span>Rounding</span><i>→</i><span>Update Loss</span></span>
+<span class="block-note" style="top:84.5%"><span>Reduction Order</span><i>→</i><span>Order Dependence</span></span>
+</div>
+</div>
+</div></div>
+<div class="step-stage"><strong>옵티마이저 · Muon</strong><div class="step-path">
+<div class="muon-math">
+<div class="muon-lines">
+<span>M<sub>t</sub></span><span>=</span><span>βM<sub>t−1</sub> + (1 − β)G<sub>t</sub></span>
+<span>U</span><span>=</span><span><b>Q</b>((1 − β)G<sub>t</sub> + βM<sub>t</sub>)</span>
+<span>d</span><span>=</span><span><b>Q</b>(<b>Q</b>(‖U‖<sub>F</sub>) + ε)</span>
+<span>X<sub>0</sub></span><span>=</span><span><b>Q</b>(U / d)</span>
+</div>
+<div class="muon-key"><b>Q</b> BF16 반올림</div>
+<div class="muon-cycle">
+<div class="muon-loop">Newton–Schulz <span>↻ × 5</span></div>
+<div class="muon-lines">
+<span>A</span><span>=</span><span><b>Q</b>(X<sub>k</sub> X<sub>k</sub><sup>⊤</sup>)</span>
+<span>C</span><span>=</span><span><b>Q</b>(<b>Q</b>(cA) A)</span>
+<span>B</span><span>=</span><span><b>Q</b>(<b>Q</b>(bA) + C)</span>
+<span>X<sub>k+1</sub></span><span>=</span><span><b>Q</b>(<b>Q</b>(aX<sub>k</sub>) + <b>Q</b>(BX<sub>k</sub>))</span>
+</div>
+</div>
+<div class="muon-effect">Repeated Rounding<span>→ Error Amplification</span></div>
+<div class="muon-result">W<sub>t+1</sub> = (1 − ηλ) W<sub>t</sub> − η X<sub>5</sub></div>
+<div class="muon-case">정사각행렬 · <a href="rounding.html?lang=ko#muon-iteration">2 × 2 ↗</a></div>
+</div>
+</div></div>
+</div>

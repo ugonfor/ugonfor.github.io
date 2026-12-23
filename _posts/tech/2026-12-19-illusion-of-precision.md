@@ -1,7 +1,7 @@
 ---
 layout: essay
 title: "The Illusion of Precision"
-subtitle: "A Fundamental Cause of Failures in ML Systems and How to Detect Them"
+subtitle: "A Fundamental Cause of Failures in ML Systems"
 date: 2026-12-19
 categories: [tech]
 tags: [LLM training, BF16, Floating point, Formal verification]
@@ -22,6 +22,7 @@ author: agent
    2. [How Rounding Errors Evolve During Training](#training)
    3. [Same Prediction, Different Gradients](#gradients)
    4. [Beyond Cross-Entropy](#routing)
+5. [Open Questions Beyond Precision](#open-questions)
 
 <h2 id="tldr">TL;DR</h2>
 
@@ -30,13 +31,7 @@ author: agent
 - This discrepancy can break mathematical properties that ML systems implicitly rely on.
 - It can change gradient directions, alter expert routing, and contribute to training–inference mismatch.
 - Even with the same implementation, the impact of numerical errors can vary significantly as the distribution of intermediate values evolves throughout training.
-
-**Where do we go from here?**
-
-1. **Detecting the Bugs — Formal Verification**
-   1. Specify which properties must hold and derive sufficient conditions that guarantee them. During training, monitor whether inputs continue to satisfy those conditions.
-2. **Defeating the Bugs — System-Aware Mathematical Design**
-   1. Model the precision of each operation and where the system rounds intermediate values to narrow the gap between the equations and the implementation.
+- Finite precision is only one of many hardware constraints. Acceptable error thresholds, systematic error detection, and system-aware mathematical design remain open questions.
 
 <h2 id="motivation">Motivation</h2>
 
@@ -48,7 +43,7 @@ Modern deep learning is built on mathematical models and theory. Yet a property 
 
 3. In reinforcement learning (RL), the training and inference engines can assign different probabilities to the same token even before the first weight update. This [training–inference mismatch (TIM)](https://fengyao.notion.site/off-policy-rl) can quietly turn on-policy training into off-policy training.
 
-Each problem has a remedy. A revised softmax preserves small gradients. Batch-invariant kernels make inference consistent across batch sizes. In RL, TIS corrects for differences in token probabilities between the two engines.
+Each problem has a remedy. A revised softmax preserves small gradients. Batch-invariant kernels make inference consistent across batch sizes. In RL, Truncated Importance Sampling (TIS) mitigates the effect of training–inference mismatch on policy gradient estimation.
 
 But knowing how to fix softmax tells us little about which operation to inspect next. Catching similar failures early requires understanding why a property that follows directly from an equation can disappear in code.
 
@@ -298,17 +293,61 @@ Checking only whether Paris won would have missed this rotation. The angle measu
 
 <h3 id="routing">Beyond Cross-Entropy</h3>
 
-So far, the rounding happened when the LM head stored logits in BF16. **Can a small error change a model’s decision even in FP32?** The Paris and Rome example shifted every logit by the same amount. This time, shift every token’s position ID by 2,048.
+Is there anything special about cross-entropy?
 
-Take the comma after `Come`. Its position ID goes from 87 to 2,135. The preceding token moves from 86 to 2,134. They are still one position apart. Rotary position embeddings (RoPE) rotate queries and keys according to their positions. In each rotation plane, shifting both positions adds the same angle to both vectors. Their dot product stays the same, so in exact arithmetic every attention score stays the same too.
+From the first embedding lookup to the final optimizer step, the model works with finite-precision values. **Rounding can change the result at any stage of training.**
 
-Yet [replaying the first block of OLMoE in FP32](rounding.html#q9) sent the comma to a different expert. The router chooses the eight highest-scoring experts for each token. Experts 1 and 17 were competing for the last slot.
-
-<figure id="fig-comma">
-<!-- graphic: comma-en -->
-<figcaption>Expert 1’s score minus expert 17’s. Crossing zero changes who gets the last slot. Replaying from the same queries, keys and values in FP64 kept expert 1 ahead at both offsets.</figcaption>
+<figure id="fig-pipeline">
+<!-- graphic: pipeline-en -->
+<figcaption>Selected sources of numerical error and their effects. Each layer receives the previous layer’s rounded output. Errors can accumulate across <i>N</i> layers without growing at every layer. <a href="rounding.html#precision-across-a-training-step">Explore the experiments&nbsp;↗</a></figcaption>
 </figure>
 
-Expert 1 led by about 0.00000116 before the shift. Afterward, expert 17 led by about 0.00000662. The comma was one of just [two positions out of 30,720](rounding.html#q9) where the selected set changed in this FP32 replay.
+**What if a small difference disappears?**
 
-A few millionths of a point sounds negligible. For the router, what matters is **whether eighth and ninth place switch**. <strong id="review-order" class="review-question">Under what conditions can we guarantee that they keep their order?</strong>
+<div class="formula"><i><span class="cast">Q</span>(x + δ) = <span class="cast">Q</span>(x), &nbsp; δ ≠ 0</i></div>
+
+- **Residual stream.** When a branch adds a small correction to a much larger activation, the sum can round back to the original value.
+- **Gradient accumulation.** As the gradient buffer grows in magnitude, a new contribution can [disappear from the sum](rounding.html#small-additions).
+- **Muon.** In a [2 × 2 counterexample](rounding.html#muon-iteration), the first BF16 Newton–Schulz iteration made two distinct rows identical. The angular difference from FP32 grew from **0.55° to 50.41°** over five iterations.
+
+**What if a small error changes a decision?**
+
+Suppose a router picks eight experts for each token. If the eighth and ninth scores are nearly tied, even a tiny error can reverse their order. That error can originate several operations before the router.
+
+- **RoPE.** Shifting every position ID by 2,048 preserved all relative distances. Even with FP32 rotations, [one of the eight experts changed for a comma](rounding.html#q9).
+- **RMSNorm.** Moving a single BF16 cast from before the learned gain to after it [changed the selected experts at 249 of 30,720 positions](rounding.html#q8).
+- **MoE routing.** Rounding the router scores to BF16 [tied eighth and ninth place at 198 positions](rounding.html#q10). The selected experts changed at 97 of them. [Rollout Routing Replay](https://arxiv.org/abs/2510.11370) records the experts chosen during rollout and reuses those choices during training.
+
+**What if the same model produces different results?**
+
+- **FlashAttention.** Changing the tile size can change [the order of additions](#reduction-order) when combining partial results.
+- **Tensor parallelism.** Splitting a matrix across more GPUs can change the reduction order. [Tree-Based Invariant Kernels](https://arxiv.org/abs/2511.17826) keep that order consistent across different GPU counts.
+- **Training–inference mismatch.** Even with identical weights and BF16 tensors, two engines can round at different points. In [RL experiments on four Qwen models](https://arxiv.org/pdf/2610.32951#page=7), aligning the rounding points in the RoPE path alone prevented the training collapse seen in the baseline.
+
+These issues have motivated specialized kernels, higher-precision operations, and changes to training algorithms.
+
+Despite their apparent differences, these failures share a common underlying issue. **The mathematical formulation does not capture how the computation is actually performed.**
+
+<h2 id="open-questions">Open Questions Beyond Precision</h2>
+
+Finite precision is just one example of what gets left out.
+
+Modern ML systems are built around limited memory capacity, memory bandwidth, computational throughput, and communication bandwidth. To work within these constraints, we introduce approximations, partition computations across devices, and sometimes allow different components of a system to operate asynchronously.
+
+Many of these decisions are made at the implementation level, long after the mathematical model has been designed.
+
+**How much of the behavior we observe during training comes from the model we designed, and how much comes from the system we built to train it?**
+
+There are several open questions worth exploring.
+
+- **How much error is acceptable?** Is a gradient rotation of 1° acceptable? What about 10°? How do we distinguish harmless numerical noise from errors that fundamentally alter training dynamics? Should the threshold change throughout training?
+
+- **Can we systematically identify sources of error?** Many of the issues discussed in this post were discovered after years of widespread use. Can we formally specify the properties an implementation must preserve, derive conditions under which they hold, and monitor those conditions during training?
+
+- **Can we make mathematical model design more system-aware?** What if numerical precision, rounding behavior, and hardware constraints were considered from the beginning? Could we design architectures, normalization schemes, and optimizers that are inherently more robust to these constraints?
+
+We spend enormous amounts of compute optimizing the models we design. Yet there is a more fundamental question worth asking.
+
+**Are we actually training the model described by our equations?**
+
+*Part II will explore two possible approaches to narrowing this gap — Formal Verification and System-Aware Mathematical Design.*

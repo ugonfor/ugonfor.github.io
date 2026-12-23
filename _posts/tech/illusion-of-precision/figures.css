@@ -467,3 +467,104 @@
   .essay .gl-scene {border-top:1px solid var(--fig-rule);padding-top:6px}
   .essay .gl-scene canvas {max-width:400px}
 }
+
+.essay #fig-ratio{container-type:inline-size;scroll-margin-top:76px}
+.essay #fig-ratio .paper-figure{text-align:center}
+.essay .ratio-split{display:grid;grid-template-columns:1fr 1fr;margin:0 auto;width:92%;color:var(--m);font-size:13px}
+.essay .ratio-split:before,.essay .ratio-split:after{content:'';width:50%;margin:9px auto;grid-column:span 2;height:13px;border:1px solid var(--m);border-bottom:none}
+.essay .ratio-split:after{transform:rotate(180deg)}
+.essay .ratio-split b{display:block;font-size:clamp(20px,4cqw,26px);color:var(--fig-accent)}
+.essay .ratio-split div+div b{color:#AB600F}
+.essay .ratio-result{font:19px var(--font-serif)}
+
+/* Static overview. Each row pairs a computation with its numerical consequence. */
+.essay #fig-pipeline{container-type:inline-size;scroll-margin-top:76px}
+.essay .step-map{--node:56%;--row:46px;--wire:var(--fig-axis);padding:12px 0;display:grid;grid-template-columns:1fr 1fr;gap:12px 0}
+.essay .step-stage{min-width:0;padding-left:20px}
+.essay .step-stage>strong{font:650 13px/1.3 var(--doc-ui);color:var(--fig-accent);display:block;margin-bottom:8px;text-align:center}
+.essay .step-stage:first-child{grid-row:1/3;--node:60%;padding:0 18px 0 0;border-right:1px solid var(--fig-grid)}
+.essay .step-stage:last-child{padding-top:12px;border-top:1px solid var(--fig-grid)}
+.essay .step-stage:nth-child(2) .step-op:first-child:before,.essay .step-stage:nth-child(2) .step-op:first-child>b:after{display:none}
+.essay .step-op{display:grid;grid-template-columns:var(--node) 1fr;align-items:center;position:relative;min-height:var(--row)}
+.essay .step-op>b{display:grid;place-items:center;position:relative;z-index:1;background:var(--fig-accent-wash);color:var(--fig-ink);font:600 13px/1.2 var(--doc-ui);text-align:center;border-radius:3px;min-height:28px}
+.essay :is(.step-op>span,.block-note){display:grid;grid-template-columns:17px 1fr;row-gap:1px;align-items:center;font-size:12px;font-weight:500;line-height:1.32;margin-left:17px;position:relative}
+.essay :is(.step-op>span,.block-note) i{font:normal 15px/1 var(--doc-ui);color:var(--fig-muted)}
+.essay :is(.step-op>span,.block-note) span:last-child{color:var(--fig-accent);font-weight:600}
+.essay :is(.step-op>span,.block-note):before{content:"";position:absolute;right:calc(100% + 7px);top:50%;width:10px;border-top:1px solid var(--fig-axis)}
+.essay .step-op:before{content:"";position:absolute;left:calc(var(--node)/2);bottom:50%;height:calc(100% + 4px);border-left:1px solid var(--wire)}
+.essay .layer-body{display:grid;grid-template-columns:var(--node) 1fr}
+.essay .moe-block{width:100%;height:auto;display:block}
+.essay .block-wires,.essay .block-plus{stroke:var(--fig-muted);stroke-width:1.35;fill:none}
+.essay .moe-block marker path,.essay .block-joints{fill:var(--fig-muted)}
+.essay .moe-block .layer-frame{fill:none;stroke:var(--fig-muted);stroke-dasharray:5 4;stroke-width:1.2}
+.essay .block-boxes rect{rx:4;fill:var(--fig-panel);stroke:var(--fig-muted);stroke-width:1}
+.essay .block-boxes .attention{fill:var(--fig-accent-wash);stroke:var(--fig-accent)}
+.essay .block-boxes .experts{fill:color-mix(in srgb,var(--fig-accent) 17%,transparent);stroke:var(--fig-accent)}
+.essay .block-plus{stroke:var(--fig-ink);stroke-width:1.5}
+.essay .block-labels text{font:600 14px var(--doc-ui);fill:var(--fig-ink);text-anchor:middle}
+.essay .block-labels .norm{font-size:12px;font-weight:500}
+.essay .block-labels .block-index{font-size:12px;fill:var(--fig-accent)}
+.essay .block-notes{position:relative}
+.essay .block-notes .block-note{position:absolute;right:0;left:0;transform:translateY(-50%)}
+.essay .layer-body+.step-op:before{height:50%}
+.essay .step-op>b:after{content:"";position:absolute;left:50%;top:-5px;transform:translateX(-50%);border:4px solid transparent;border-top:5px solid var(--wire);border-bottom:none}
+.essay .step-map :is(.step-op>span,.block-note)>span:first-child{grid-column:1/-1}
+.essay .step-map .block-note:nth-child(2){transform:translateY(-90%)}
+.essay .step-map .block-note:nth-child(3){transform:translateY(-10%)}
+.essay .step-op>b{padding:3px 4px}
+@media(min-width:810px){
+  .essay #fig-pipeline{width:min(900px,94vw);max-width:none;margin-inline:calc(50% - min(450px,47vw))}
+}
+@container(max-width:750px){
+  .essay .step-map{grid-template-columns:1fr;--node:54%}
+  .essay .step-map .step-stage{grid-row:auto;padding:10px 0 0;border-right:0;--node:54%}
+  .essay .step-stage:nth-child(2){border-top:1px solid var(--fig-grid)}
+  .essay .step-map .step-stage .step-path{max-width:465px;margin:auto}
+}
+@container(max-width:385px){
+  .essay .step-map{--row:52px}
+  .essay .step-op>b,.essay .step-map :is(.step-op>span,.block-note){font-size:11px}
+  .essay .block-labels text{font-size:16px}
+  .essay .block-labels .norm,.essay .block-labels .block-index{font-size:14px}
+}
+
+.essay .grad-flow .block-note:nth-child(2){transform:translateY(-50%)}
+.essay .grad-flow .grad-title{font-size:13px}
+@container(max-width:385px){
+ .essay .grad-flow .grad-title{font-size:14px}
+}
+
+/* Muon, square weight matrix. Q denotes rounding at BF16 tensor boundaries. */
+.essay .muon-math{display:grid;grid-template-columns:60% 1fr;align-items:center;gap:10px 14px;color:var(--fig-ink);font:italic 17px/1.42 "Times New Roman",serif}
+.essay .muon-math b{color:var(--fig-accent);font-weight:700}
+.essay .muon-math :is(sub,sup){font-size:.69em;line-height:0}
+.essay .muon-lines{display:grid;grid-template-columns:auto auto auto;justify-content:center;gap:1px 6px;white-space:nowrap}
+.essay .muon-lines span:nth-child(3n+1){text-align:right}
+.essay .muon-lines span:nth-child(3n+2){font-style:normal}
+.essay .muon-cycle{border:1px dashed var(--fig-muted);border-radius:7px;padding:6px 0 8px}
+.essay .muon-math :is(.muon-key,.muon-case,.muon-loop,.muon-effect){font:500 12px/1.45 var(--doc-ui)}
+.essay .muon-loop{text-align:center;margin-bottom:4px}
+.essay .muon-key b{font:italic 700 17px "Times New Roman",serif;margin-right:3px}
+.essay .muon-case{color:var(--fig-muted)}
+.essay .muon-effect span,.essay .muon-loop span{color:var(--fig-accent);font-weight:650}
+.essay .muon-effect span{display:block}
+.essay .muon-result{text-align:center}
+@container(max-width:845px){
+ .essay .muon-math{font-size:15px}
+}
+@container(max-width:355px){
+ .essay .muon-math{grid-template-columns:1fr;gap:7px;font-size:16px}
+ .essay .muon-math :is(.muon-key,.muon-effect,.muon-case){text-align:center}
+ .essay .muon-effect span{display:inline;margin-left:4px}
+}
+.essay .grad-flow .grad-output text{font:italic 20px "Times New Roman",serif;fill:var(--fig-ink);text-anchor:middle}
+.essay .grad-flow .grad-output text{font-size:17px;fill:var(--fig-accent);font-weight:700}
+
+.essay .grad-flow .accum-flow text{font:600 13px var(--doc-ui);fill:var(--fig-muted);text-anchor:middle}
+.essay .grad-flow .accum-terms text{font:italic 18px "Times New Roman",serif;fill:var(--fig-ink)}
+.essay .grad-flow .accum-terms :is(text:nth-child(-n+3),.new-grad){fill:var(--fig-accent);font-weight:700}
+@container(max-width:385px){
+ .essay .grad-flow .accum-flow>text{font-size:15px}
+ .essay .grad-flow .accum-terms text{font-size:20px}
+}
+.essay .grad-flow .accum-terms .idx{font-size:.68em;font-style:normal}

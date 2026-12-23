@@ -175,3 +175,75 @@
   .experiment figure { break-inside:avoid; }
 }
 .experiment :is(#fig-turns,#fig-cutoff) { scroll-margin-top:76px; }
+
+/* A guided tour of the computations in §4.4. */
+.experiment :is(#fig-pipeline,#fig-block){container-type:inline-size;scroll-margin-top:76px}
+.experiment :is(.flow-phases,.flow-graph,.block-set) button{font:inherit;color:inherit;cursor:pointer;background:none;border:0;border-radius:0}
+.experiment .flow-phases{display:flex;justify-content:center;margin:0 auto 18px;gap:8px}
+.experiment .flow-phases button{border-bottom:2px solid var(--g);padding:6px 12px;color:var(--m,var(--fig-muted));font-size:13px;font-weight:600}
+.experiment .flow-phases button[aria-pressed=true]{border-color:currentColor;color:var(--fig-accent)}
+.experiment .flow-sheet{display:grid;grid-template-columns:44% 1fr;gap:4%;align-items:center}
+.experiment .flow-graph{height:500px;position:relative;font-size:13px}
+.experiment .flow-graph svg{position:absolute;inset:0;height:100%;color:var(--fig-axis)}
+.experiment .flow-graph :is(button,span){display:grid;place-items:center;position:absolute;transform:translate(-50%,-50%);font-weight:500;height:32px;text-align:center;white-space:nowrap}
+.experiment .flow-graph span{font-size:12px;color:var(--m,var(--fig-muted))}
+.experiment .flow-graph button{border-radius:5px;border:1px solid var(--fig-rule);background:var(--fig-panel);padding:0 2px}
+.experiment .flow-graph button[data-case=residual]{border-radius:20px;background:white}
+.experiment :is(.flow-graph,.flow-phases,.block-set) button:hover,.experiment .block-set button[aria-pressed=true]{color:var(--fig-accent);background:var(--fig-accent-wash)}
+.experiment .flow-graph button[aria-pressed=true]{color:white;border-color:var(--fig-accent);background:var(--fig-accent)}
+.experiment .flow-detail{font:13px/1.45 var(--doc-ui,system-ui,sans-serif);font-variant-numeric:tabular-nums}
+.experiment #fig-pipeline .flow-detail ol{padding:0;margin:0;list-style:none}
+.experiment #fig-pipeline .flow-detail li{display:flex;align-items:center;margin:0;padding:0;border-bottom:1px solid var(--fig-grid)}
+.experiment #fig-pipeline .flow-detail li:last-child{border:0}
+.experiment .flow-detail button{border:0;background:none;font:inherit;color:var(--m,var(--fig-muted));cursor:pointer;padding:0;text-align:left}
+.experiment .flow-detail li button{display:flex;align-items:baseline;gap:8px;flex:1;padding:8px 4px}
+.experiment .flow-detail strong{font:650 13px/1.4 var(--doc-ui,system-ui,sans-serif);color:var(--fg);margin-right:3px}
+.experiment .flow-detail li a{font:15px var(--doc-ui,system-ui,sans-serif);padding:6px 4px;text-decoration:none}
+.experiment .flow-detail li:is(.current,:hover){background:var(--fig-accent-wash)}
+.experiment .flow-detail li.current strong{color:var(--fig-accent)}
+.experiment :is(.flow-graph,.flow-detail) button b{display:inline-grid;place-items:center;flex:none;font:650 11px/1 var(--doc-ui,system-ui,sans-serif);border-radius:50%;width:18px;height:18px;color:var(--fig-accent);background:var(--fig-accent-wash)}
+.experiment .flow-graph button b{position:absolute;left:-10px;top:50%;transform:translateY(-50%);box-shadow:0 0 0 2px white}
+.experiment .flow-graph button[data-node=experts] b{left:-6px}
+.experiment .flow-graph button[data-node=first] b{left:-5px}
+.experiment :is(.flow-graph,.flow-detail) button[aria-pressed=true] b{color:white;background:var(--fig-accent)}
+.experiment .flow-step{display:none}
+.experiment .block-set,.experiment .block-path{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+.experiment .block-set>b{margin-right:auto}
+.experiment .block-set button{min-width:36px;min-height:32px;border-bottom:2px solid var(--g)}
+.experiment .block-set button[aria-pressed=true]{border-color:currentColor;font-weight:700}
+.experiment .block-label{font-size:12px;color:var(--m,var(--fig-muted));margin:12px 0 4px}
+.experiment .block-row{display:grid;grid-template-columns:repeat(16,1fr);text-align:center;gap:clamp(1px,.5cqw,4px);font-size:clamp(11px,2.6cqw,16px)}
+.experiment .block-row>*{padding:9px 0;background:var(--fig-accent-wash);color:var(--fig-accent);font-weight:600}
+.experiment .block-row b{background:var(--fig-accent);color:white}
+.experiment .block-out:not(.kept) span{background:transparent;box-shadow:inset 0 0 0 1px var(--g);color:var(--m,var(--fig-muted));font-weight:400}
+.experiment .block-out+.block-label{margin:4px 0 0}
+.experiment .block-path{padding:16px 0;justify-content:center;font-variant-numeric:tabular-nums}
+.experiment .block-path span+span{border-left:1px solid var(--g);padding-left:12px}
+@container(max-width:550px){
+  .experiment .flow-sheet{display:flex;flex-direction:column;gap:14px}
+  .experiment .flow-graph{width:min(100%,300px);font-size:12px;height:456px}
+  .experiment .flow-graph button{height:29px}
+  .experiment .flow-phases{gap:3px}
+  .experiment .flow-phases button{font-size:12px;padding:7px 4px}
+  .experiment .flow-detail{width:100%;min-height:115px}
+  .experiment #fig-pipeline .flow-detail li:not(.current){display:none}
+  .experiment .flow-step{display:flex;align-items:center;justify-content:space-between}
+  .experiment .flow-step button{padding:9px 5px;color:var(--fig-accent)}
+  .experiment .flow-step output{font-size:12px;color:var(--m,var(--fig-muted))}
+  .experiment .flow-graph button{font-size:11.5px}
+  .experiment .block-set>b{width:100%}
+  .experiment .block-set>span{margin-right:auto}
+}
+.experiment .flow-graph button[data-node=experts]{grid-template-columns:repeat(3,1fr);padding:0;border:0;background:none}
+.experiment .flow-graph button[data-node=experts] i{display:grid;place-items:center;background:var(--fig-panel);font-style:normal;width:91%;height:100%;border:1px solid var(--g);border-radius:5px;box-sizing:border-box}
+.experiment .flow-graph button[data-node=experts]:hover i{background:var(--fig-accent-wash)}
+.experiment .flow-graph button[data-node=experts][aria-pressed=true] i{background:var(--fig-accent);border-color:var(--fig-accent)}
+.experiment .block-note {margin:1em 0 1.6em;font:14px/1.55 var(--doc-ui,system-ui,sans-serif)}
+.experiment .block-note summary{color:var(--fig-accent);cursor:pointer;font-weight:600}
+.experiment .block-note #fig-block{margin:12px 0}
+.experiment .flow-detail button small{display:none;color:var(--fig-accent);font:16px/1.5 var(--font-serif);margin-top:5px}
+.experiment .flow-detail li.current small{display:block}
+@container(max-width:390px){
+  .experiment .flow-phases{flex-wrap:wrap;gap:2px}
+  .experiment .flow-phases button{font-size:11px;padding:7px 3px}
+}
