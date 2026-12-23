@@ -5,16 +5,13 @@ import { marked, Renderer } from "marked";
 import hljs from "highlight.js/lib/core";
 import python from "highlight.js/lib/languages/python";
 import matter from "gray-matter";
-import { site } from "../scripts/site-config.mjs";
-import { paletteCSS, templatePaletteCSS, compareCSS, comparePaths, templatePath, templateTitle, templateEdition,
+import { site, articleNav } from "../scripts/site-config.mjs";
+import { paletteCSS, compareCSS, comparePaths, templatePath, templateTitle, templateEdition,
   templateFiles, templateCSS, templateJS } from "./figure-design.mjs";
 
 const read = path => readFileSync(path, "utf8");
 const techCSS = read(new URL("./tech.css", import.meta.url));
 const css = paletteCSS + techCSS;
-const guideCSS = templatePaletteCSS + techCSS
-  .replace("  --link: var(--fig-ink);\n  --link-hover: var(--fig-accent);\n", "")
-  .replace("  text-decoration-color: var(--fig-axis);", "  text-decoration-color: currentColor;");
 const chartCss = read(new URL("./tech-figures.css", import.meta.url));
 const escape = s => String(s).replaceAll("&", "&amp;").replaceAll("<", "&lt;")
   .replaceAll(">", "&gt;").replaceAll('"', "&quot;");
@@ -259,7 +256,7 @@ function essayEdition(post, _files, ko) {
 
 function languageToolbar(ko) {
   return `<div class="exp-toolbar">
-      <a class="post-back" href="/posts/">← ${bilingual("All writing", "전체 글")}</a>
+      ${articleNav}
       ${ko ? `<div class="exp-language" hidden role="group" aria-label="Language" lang="en">
         <button type="button" data-lang="en" aria-pressed="true">English</button>
         <span aria-hidden="true">/</span>
@@ -283,7 +280,7 @@ export function buildExperimentTemplate(renderLayout, write) {
     title:templateTitle, isPost:true, permalink:site.canonical+templatePath,
     ogDescription:"The homepage link blue, two editable figures and bilingual Markdown templates for experiment notes.",
     extraHead:`<script>document.documentElement.classList.add("post-page")</script>
-    <style>${guideCSS}${compareCSS}${templateCSS}</style>`
+    <style>${css}${compareCSS}${templateCSS}</style>`
   }));
 }
 
@@ -320,7 +317,7 @@ export function techPage(post, renderLayout) {
     const experiment = src ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(src.href.split(",")[1]), c=>c.charCodeAt(0)))) : {records: []};\n${draw}\n})();</script>` : ""}`;
   return renderLayout(inner, { title, isPost:true, permalink, ogDescription:escape(post.takeaway || post.subtitle || post.title),
     extraHead: `<script>document.documentElement.classList.add("post-page")</script>
-    ${post.listed ? "" : '<meta name="robots" content="noindex">'}<style>${essay ? guideCSS : css}${figureStyle}</style>` });
+    ${post.listed ? "" : '<meta name="robots" content="noindex">'}<style>${css}${figureStyle}</style>` });
 }
 
 // Reuse the published layout and inline its styles for a self-contained local file.

@@ -568,3 +568,13 @@
  .essay .grad-flow .accum-terms text{font-size:20px}
 }
 .essay .grad-flow .accum-terms .idx{font-size:.68em;font-style:normal}
+
+.essay .post-content .precision-refs{font-size:.88em;line-height:1.5;padding-inline-start:1.9em}
+.essay .precision-refs li{margin-bottom:.6em}
+.essay .precision-refs li::marker{font:500 .85em var(--doc-ui);color:var(--fig-muted)}
+.essay .post-content .precision-bib,.essay .precision-bib code{white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal}
+.essay .precision-refs li{scroll-margin-top:84px}
+.essay .precision-refs li:target{background:var(--fig-accent-wash);outline:4px solid var(--fig-accent-wash)}
+.essay .paper-cite{white-space:nowrap;font:500 .84em var(--doc-ui);color:var(--fig-accent)}
+.essay .paper-cite a{text-decoration:none;color:inherit}
+.essay .paper-cite a:hover{text-decoration:underline}

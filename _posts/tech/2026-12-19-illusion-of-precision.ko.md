@@ -36,7 +36,7 @@ subtitle: "ML 시스템에서 오류가 발생하는 근본 원인 중 하나"
 
 2. [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/)는 temperature가 0인 경우에도 배치 크기에 따라 동일한 프롬프트에 대한 LLM의 응답이 달라질 수 있음을 보여줬다.
 
-3. 강화학습(RL)에서는 같은 토큰을 두고도 추론 엔진과 학습 엔진이 서로 다른 확률을 계산할 수 있다. 가중치를 한 번도 업데이트하지 않은 상태에서도 마찬가지다. 이런 [학습·추론 불일치(Training–Inference Mismatch, TIM)](https://fengyao.notion.site/off-policy-rl)가 생기면 학습에 쓰이는 데이터가 학습 엔진이 가정한 정책과 다른 정책에서 나온 셈이다.
+3. 강화학습(RL)에서는 같은 토큰을 두고도 추론 엔진과 학습 엔진이 서로 다른 확률을 계산할 수 있다. 가중치를 한 번도 업데이트하지 않은 상태에서도 마찬가지다. 이런 [학습·추론 불일치(Training–Inference Mismatch, TIM)](https://fengyao.notion.site/off-policy-rl)가 생기면 학습에 쓰이는 데이터가 학습 엔진이 가정한 정책과 다른 정책에서 나온 셈이다 <span class="paper-cite">[<a href="#ref-3" title="On the Rollout-Training Mismatch in Modern RL Systems">3</a>]</span>.
 
 세 문제에는 각각 해법이 있다. 소프트맥스 계산식을 바꾸면 작은 그래디언트를 보존할 수 있다. 배치 크기에 영향을 받지 않는 커널을 쓰면 배치 크기가 달라져도 추론 결과가 일관된다. RL에서는 Truncated Importance Sampling (TIS)로 학습·추론 불일치가 정책 그래디언트 추정에 미치는 영향을 줄일 수 있다.
 
@@ -150,7 +150,7 @@ BF16에서 <i>u</i>와 <i>v</i>를 먼저 더하면 부분합은 0.6015625로 �
 
 <!-- graphic: sum-order-ko -->
 
-이 예제에서는 덧셈의 결합법칙이 성립하지 않는다.
+이 예제에서는 덧셈의 결합법칙이 성립하지 않는다 <span class="paper-cite">[<a href="#ref-6" title="What Every Computer Scientist Should Know About Floating-Point Arithmetic">6</a>]</span>.
 
 <div class="formula"><i><span class="cast">Q<sub>p</sub></span>(<span class="cast">Q<sub>p</sub></span>(u + v) + w) ≠ <span class="cast">Q<sub>p</sub></span>(u + <span class="cast">Q<sub>p</sub></span>(v + w))</i></div>
 
@@ -301,23 +301,23 @@ Paris가 1위인지만 확인했다면 이 회전을 놓쳤을 것이다. 여기
 
 <div class="formula"><i><span class="cast">Q</span>(x + δ) = <span class="cast">Q</span>(x), &nbsp; δ ≠ 0</i></div>
 
-- **잔차 스트림.** 큰 활성값에 작은 보정값을 더하면 반올림 후 원래 값으로 돌아갈 수 있다.
-- **그래디언트 누적.** 누적값의 크기가 커지면 [새로 더한 값이 합에서 사라질 수 있다](rounding.html?lang=ko#small-additions).
-- **Muon.** [2 × 2 행렬 반례](rounding.html?lang=ko#muon-iteration)에서는 Newton–Schulz의 첫 번째 반복을 BF16으로 계산하자 서로 달랐던 두 행이 같아졌다. FP32 결과와의 각도 차이는 **첫 번째 반복 후 0.55°에서 다섯 번째 반복 후 50.41°로** 커졌다.
+- **잔차 스트림.** 큰 활성값에 작은 보정값을 더하면 반올림 후 원래 값으로 돌아갈 수 있다 <span class="paper-cite">[<a href="#ref-9" title="MAI-Thinking-1: Building a Hill-Climbing Machine">9</a>]</span>.
+- **그래디언트 누적.** 누적값의 크기가 커지면 [새로 더한 값이 합에서 사라질 수 있다](rounding.html?lang=ko#small-additions) <span class="paper-cite">[<a href="#ref-10" title="The Llama 3 Herd of Models">10</a>]</span>.
+- **Muon.** <span class="paper-cite">[<a href="#ref-11" title="Muon: An optimizer for hidden layers in neural networks">11</a>]</span> [2 × 2 행렬 반례](rounding.html?lang=ko#muon-iteration)에서는 Newton–Schulz의 첫 번째 반복을 BF16으로 계산하자 서로 달랐던 두 행이 같아졌다. FP32 결과와의 각도 차이는 **첫 번째 반복 후 0.55°에서 다섯 번째 반복 후 50.41°로** 커졌다.
 
 **작은 오차가 선택을 바꾼다면?**
 
-라우터가 토큰마다 전문가 8개를 고른다고 하자. 8위와 9위의 점수가 거의 같다면 작은 오차만으로도 순위가 뒤집힐 수 있다. 오차가 처음 생긴 곳은 라우터보다 몇 단계 앞선 연산일 수도 있다.
+라우터가 토큰마다 전문가 8개를 고른다고 하자 <span class="paper-cite">[<a href="#ref-12" title="OLMoE: Open Mixture-of-Experts Language Models">12</a>]</span>. 8위와 9위의 점수가 거의 같다면 작은 오차만으로도 순위가 뒤집힐 수 있다. 오차가 처음 생긴 곳은 라우터보다 몇 단계 앞선 연산일 수도 있다.
 
-- **RoPE.** 모든 위치 ID에 2,048을 더해도 토큰 사이의 거리는 그대로다. 그런데 회전 연산을 FP32로 수행한 실험에서도 [쉼표 하나를 처리하는 전문가 8개 중 하나가 바뀌었다](rounding.html?lang=ko#q9).
-- **RMSNorm.** 계수를 곱하기 직전에 하던 BF16 변환을 곱셈 직후로 옮기자 [30,720곳 중 249곳에서 선택된 전문가가 바뀌었다](rounding.html?lang=ko#q8).
-- **MoE 라우팅.** 라우터 점수를 BF16으로 반올림하자 [198곳에서 8위와 9위가 동점이 됐다](rounding.html?lang=ko#q10). 그중 97곳에서 선택된 전문가가 바뀌었다. [Rollout Routing Replay](https://arxiv.org/abs/2510.11370)는 롤아웃 때 선택한 전문가를 기록해 학습 때도 같은 전문가에게 토큰을 보낸다.
+- **RoPE.** <span class="paper-cite">[<a href="#ref-13" title="When Precision Meets Position: BFloat16 Breaks Down RoPE in Long-Context Training">13</a>]</span> 모든 위치 ID에 2,048을 더해도 토큰 사이의 거리는 그대로다. 그런데 회전 연산을 FP32로 수행한 실험에서도 [쉼표 하나를 처리하는 전문가 8개 중 하나가 바뀌었다](rounding.html?lang=ko#q9).
+- **RMSNorm.** <span class="paper-cite">[<a href="#ref-14" title="gpt-oss reference implementation">14</a>]</span> 계수를 곱하기 직전에 하던 BF16 변환을 곱셈 직후로 옮기자 [30,720곳 중 249곳에서 선택된 전문가가 바뀌었다](rounding.html?lang=ko#q8).
+- **MoE 라우팅.** 라우터 점수를 BF16으로 반올림하자 [198곳에서 8위와 9위가 동점이 됐다](rounding.html?lang=ko#q10). 그중 97곳에서 선택된 전문가가 바뀌었다. [Rollout Routing Replay](https://arxiv.org/abs/2510.11370)는 롤아웃 때 선택한 전문가를 기록해 학습 때도 같은 전문가에게 토큰을 보낸다 <span class="paper-cite">[<a href="#ref-15" title="Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers">15</a>]</span>.
 
 **같은 모델이 다른 결과를 낸다면?**
 
-- **FlashAttention.** 타일 크기를 바꾸면 부분합을 모을 때 [덧셈 순서](#reduction-order)가 달라질 수 있다.
-- **텐서 병렬화.** 행렬을 몇 개의 GPU에 나누느냐에 따라 합산 순서가 달라질 수 있다. [Tree-Based Invariant Kernels](https://arxiv.org/abs/2511.17826)는 GPU 수가 달라져도 합산 순서를 유지한다.
-- **학습–추론 불일치.** 가중치가 같고 두 엔진 모두 BF16을 써도 반올림하는 위치는 다를 수 있다. [Qwen 모델 4개를 대상으로 한 RL 실험](https://arxiv.org/pdf/2610.32951#page=7)에서는 RoPE 경로의 반올림 위치만 맞춰도 기존 설정에서 나타났던 학습 붕괴를 막을 수 있었다.
+- **FlashAttention.** 타일 크기를 바꾸면 부분합을 모을 때 [덧셈 순서](#reduction-order)가 달라질 수 있다 <span class="paper-cite">[<a href="#ref-16" title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness">16</a>, <a href="#ref-17" title="Is Flash Attention Stable?">17</a>, <a href="#ref-18" title="Why Low-Precision Transformer Training Fails: An Analysis on Flash Attention">18</a>]</span>.
+- **병렬화.** 그래디언트나 행렬곱의 부분 결과, 전문가별 출력을 여러 GPU에서 합칠 때 작업을 나누는 방식에 따라 합산 순서가 달라질 수 있다 <span class="paper-cite">[<a href="#ref-19" title="DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence">19</a>, <a href="#ref-20" title="RL infrastructure at Microsoft AI">20</a>]</span>.
+- **학습–추론 불일치.** 가중치가 같고 두 엔진 모두 BF16을 써도 반올림하는 위치는 다를 수 있다. [Qwen 모델 4개를 대상으로 한 RL 실험](https://arxiv.org/pdf/2610.32951#page=7)에서는 RoPE 경로의 반올림 위치만 맞춰도 기존 설정에서 나타났던 학습 붕괴를 막을 수 있었다 <span class="paper-cite">[<a href="#ref-21" title="Where Rounding Happens Matters: Rounding-Location Alignment Stabilizes LLM Reinforcement Learning">21</a>]</span>.
 
 이러한 문제를 해결하기 위해 전용 커널을 개발하고, 일부 연산의 정밀도를 높이고, 학습 알고리즘까지 수정해 왔다.
 
@@ -346,3 +346,13 @@ Paris가 1위인지만 확인했다면 이 회전을 놓쳤을 것이다. 여기
 **우리는 정말 수식으로 표현한 그 모델을 학습하고 있는 걸까?**
 
 *2부에서는 이 간극을 좁히기 위한 두 가지 접근법인 정형 검증(Formal Verification)과 시스템을 고려한 수학적 설계(System-Aware Mathematical Design)를 살펴본다.*
+
+<h2 id="references">참고문헌</h2>
+
+<!-- graphic: references -->
+
+<!-- graphic: citation -->
+
+<h2 id="appendix">부록</h2>
+
+[실험 기록 · 정밀도에 따른 오차 측정과 재현 방법](rounding.html?lang=ko)

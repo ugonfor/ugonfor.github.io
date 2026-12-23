@@ -6,10 +6,10 @@ hide_header: true
 <style>
 /* Keep the academic profile independent of the legacy page chrome. */
 html.landing-page body { margin: 0; padding: 0; background: #fff; }
-html.landing-page .top-menu, html.landing-page .wrapper > footer { display: none; }
+html.landing-page .wrapper > footer { display: none; }
 html.landing-page .wrapper { width: auto; max-width: none; margin: 0; padding: 0; }
 html.landing-page .wrapper > section { width: 100%; margin: 0; padding: 0; }
-#hyogon-simple { background: #fff; color: #191919; padding: 42px 24px; font: 17px/1.65 var(--font-serif); }
+#hyogon-simple { background: #fff; color: #191919; padding: 28px 24px 42px; font: 17px/1.65 var(--font-serif); }
 #hyogon-simple * { box-sizing: border-box; }
 #hyogon-simple main { max-width: 650px; margin: auto; }
 #hyogon-simple a { color: #29549b; text-decoration: none; }
@@ -32,7 +32,7 @@ html.landing-page .wrapper > section { width: 100%; margin: 0; padding: 0; }
 #hyogon-simple .paper p:last-child i { margin-right: 4px; }
 #hyogon-simple footer { position: static; width: auto; font-size: 12px; color: #505050; margin: 25px 0 0; padding: 0; border: 0; }
 @media (max-width: 560px) {
-  #hyogon-simple { padding: 25px 20px; }
+  #hyogon-simple { padding: 28px 20px 25px; }
   #hyogon-simple header { align-items: flex-start; gap: 12px; }
   #hyogon-simple h1 { font-size: 24px; }
   #hyogon-simple img { width: 110px; height: 138px; }
@@ -42,7 +42,7 @@ html.landing-page .wrapper > section { width: 100%; margin: 0; padding: 0; }
 
 <div id="hyogon-simple">
 <main>
-<header><img src="/assets/img/avatar.jfif" width="150" height="188" alt="Hyogon Ryu"><div><h1>Hyogon Ryu</h1><p>LLM Engineering Team Lead at KRAFTON AI</p><nav class="links" aria-label="Profile links"><a href="mailto:ugonfor@gmail.com">Email</a><a href="https://x.com/ugonfor">X</a><a href="https://github.com/ugonfor">GitHub</a><a href="https://scholar.google.com/citations?user=Xq5B3LQAAAAJ">Scholar</a><a href="https://www.linkedin.com/in/hyogon-ryu/">LinkedIn</a><a href="/posts/">Writing</a><a href="/assets/files/CV_HyogonRyu.pdf">CV</a></nav></div></header>
+<header><img src="/assets/img/avatar.jfif" width="150" height="188" alt="Hyogon Ryu"><div><h1>Hyogon Ryu</h1><p>LLM Engineering Team Lead at KRAFTON AI</p><nav class="links" aria-label="Profile links"><a href="mailto:ugonfor@gmail.com">Email</a><a href="https://github.com/ugonfor">GitHub</a><a href="https://scholar.google.com/citations?user=Xq5B3LQAAAAJ">Scholar</a><a href="https://www.linkedin.com/in/hyogon-ryu/">LinkedIn</a><a href="/assets/files/CV_HyogonRyu.pdf">CV</a></nav></div></header>
 <p>I am a research engineer and lead the LLM Engineering Team at KRAFTON AI, working with <a href="https://kangwooklee.com/">Kangwook Lee</a>.</p>
 <p>I received my M.S. from KAIST, advised by <a href="https://kaist-cvml.github.io/">Hyunjung Shim</a>, and my B.S. in Cyber Defense from Korea University. My research was on diffusion model quantization; before that, I was a reverse engineer on <a href="https://cykor.kr/">CyKor</a>, the best white-hat hacking team in South Korea.</p>
 <h2>Research Focus</h2>

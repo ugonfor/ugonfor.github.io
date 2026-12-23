@@ -8,14 +8,13 @@
   animation: none;
 }
 
-.post-back {
-  display: inline-block;
-  margin-bottom: 24px;
-  font-size: 0.95em;
-  color: var(--link);
-  text-decoration: none;
+.article-nav { display: flex; gap: 14px; white-space: nowrap; }
+.article-nav a { color: var(--link); text-decoration: none; }
+.article-nav a:hover { text-decoration: underline; }
+.post-article > .article-nav { margin-bottom: 24px; }
+@media (max-width: 560px) {
+  .article-nav { gap: 12px; }
 }
-.post-back:hover { text-decoration: underline; }
 
 .post-title {
   font-family: inherit;
@@ -257,46 +256,6 @@
   margin: 8px 0 0;
 }
 
-.post-group { margin-bottom: 32px; }
-.post-group-title {
-  font-family: inherit;
-  font-size: 1em;
-  font-weight: 600;
-  color: var(--ink);
-  margin: 0 0 6px;
-  padding-bottom: 4px;
-  border-bottom: 1px solid var(--line);
-  text-transform: capitalize;
-  letter-spacing: 0;
-}
-
-.experiment-heading {
-  display:flex;
-  justify-content:space-between;
-  align-items:baseline;
-  flex-wrap:wrap;
-  gap:4px 12px;
-  border-bottom:1px solid var(--line);
-  padding-bottom:5px;
-  margin-bottom:6px;
-}
-html.posts-page .experiment-heading .post-group-title { border:0; padding:0; margin:0; }
-.experiment-heading a { font-size: .85em; white-space:nowrap; color:var(--ink); text-decoration:none; }
-.experiment-heading a:hover { text-decoration:underline; }
-.palette-dots { display:inline-flex; gap:3px; margin-right:7px; vertical-align:.02em; }
-.palette-dots i { width:8px; height:8px; border-radius:50%; }
-
-.post-month { margin-bottom: 0; }
-.post-month-title {
-  font-size: 0.85em;
-  color: var(--muted);
-  margin: 16px 0 4px;
-  letter-spacing: 0;
-  text-transform: none;
-  font-family: inherit;
-  font-weight: 400;
-}
-
 .post-list { list-style: none; padding: 0; margin: 0; }
 .post-list-item { border-bottom: 1px solid var(--line-soft); }
 .post-list-item:last-child { border-bottom: none; }
@@ -339,18 +298,6 @@ html.posts-page .experiment-heading .post-group-title { border:0; padding:0; mar
   white-space: nowrap;
   text-transform: none;
   letter-spacing: 0;
-}
-
-.post-list-badges { display: flex; gap: 6px; flex-shrink: 0; }
-.post-list-category {
-  display: inline-block;
-  padding: 0;
-  background: transparent;
-  color: var(--muted);
-  font-family: inherit;
-  font-size: 0.8em;
-  letter-spacing: 0;
-  text-transform: none;
 }
 
 @media screen and (max-width: 680px) {

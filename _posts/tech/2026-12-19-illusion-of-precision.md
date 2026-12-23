@@ -41,7 +41,7 @@ Modern deep learning is built on mathematical models and theory. Yet a property 
 
 2. [Defeating Nondeterminism in LLM Inference](https://thinkingmachines.ai/blog/defeating-nondeterminism-in-llm-inference/) demonstrated that even at zero temperature, varying the batch size can cause an LLM to generate different responses to the same prompt.
 
-3. In reinforcement learning (RL), the training and inference engines can assign different probabilities to the same token even before the first weight update. This [training–inference mismatch (TIM)](https://fengyao.notion.site/off-policy-rl) can quietly turn on-policy training into off-policy training.
+3. In reinforcement learning (RL), the training and inference engines can assign different probabilities to the same token even before the first weight update. This [training–inference mismatch (TIM)](https://fengyao.notion.site/off-policy-rl) can quietly turn on-policy training into off-policy training <span class="paper-cite">[<a href="#ref-3" title="On the Rollout-Training Mismatch in Modern RL Systems">3</a>]</span>.
 
 Each problem has a remedy. A revised softmax preserves small gradients. Batch-invariant kernels make inference consistent across batch sizes. In RL, Truncated Importance Sampling (TIS) mitigates the effect of training–inference mismatch on policy gradient estimation.
 
@@ -155,7 +155,7 @@ In BF16, the first addition rounds to 0.6015625 when we add <i>u</i> and <i>v</i
 
 <!-- graphic: sum-order-en -->
 
-For these inputs, addition is no longer associative.
+For these inputs, addition is no longer associative <span class="paper-cite">[<a href="#ref-6" title="What Every Computer Scientist Should Know About Floating-Point Arithmetic">6</a>]</span>.
 
 <div class="formula"><i><span class="cast">Q<sub>p</sub></span>(<span class="cast">Q<sub>p</sub></span>(u + v) + w) ≠ <span class="cast">Q<sub>p</sub></span>(u + <span class="cast">Q<sub>p</sub></span>(v + w))</i></div>
 
@@ -306,23 +306,23 @@ From the first embedding lookup to the final optimizer step, the model works wit
 
 <div class="formula"><i><span class="cast">Q</span>(x + δ) = <span class="cast">Q</span>(x), &nbsp; δ ≠ 0</i></div>
 
-- **Residual stream.** When a branch adds a small correction to a much larger activation, the sum can round back to the original value.
-- **Gradient accumulation.** As the gradient buffer grows in magnitude, a new contribution can [disappear from the sum](rounding.html#small-additions).
-- **Muon.** In a [2 × 2 counterexample](rounding.html#muon-iteration), the first BF16 Newton–Schulz iteration made two distinct rows identical. The angular difference from FP32 grew from **0.55° to 50.41°** over five iterations.
+- **Residual stream.** When a branch adds a small correction to a much larger activation, the sum can round back to the original value <span class="paper-cite">[<a href="#ref-9" title="MAI-Thinking-1: Building a Hill-Climbing Machine">9</a>]</span>.
+- **Gradient accumulation.** As the gradient buffer grows in magnitude, a new contribution can [disappear from the sum](rounding.html#small-additions) <span class="paper-cite">[<a href="#ref-10" title="The Llama 3 Herd of Models">10</a>]</span>.
+- **Muon.** <span class="paper-cite">[<a href="#ref-11" title="Muon: An optimizer for hidden layers in neural networks">11</a>]</span> In a [2 × 2 counterexample](rounding.html#muon-iteration), the first BF16 Newton–Schulz iteration made two distinct rows identical. The angular difference from FP32 grew from **0.55° to 50.41°** over five iterations.
 
 **What if a small error changes a decision?**
 
-Suppose a router picks eight experts for each token. If the eighth and ninth scores are nearly tied, even a tiny error can reverse their order. That error can originate several operations before the router.
+Suppose a router picks eight experts for each token <span class="paper-cite">[<a href="#ref-12" title="OLMoE: Open Mixture-of-Experts Language Models">12</a>]</span>. If the eighth and ninth scores are nearly tied, even a tiny error can reverse their order. That error can originate several operations before the router.
 
-- **RoPE.** Shifting every position ID by 2,048 preserved all relative distances. Even with FP32 rotations, [one of the eight experts changed for a comma](rounding.html#q9).
-- **RMSNorm.** Moving a single BF16 cast from before the learned gain to after it [changed the selected experts at 249 of 30,720 positions](rounding.html#q8).
-- **MoE routing.** Rounding the router scores to BF16 [tied eighth and ninth place at 198 positions](rounding.html#q10). The selected experts changed at 97 of them. [Rollout Routing Replay](https://arxiv.org/abs/2510.11370) records the experts chosen during rollout and reuses those choices during training.
+- **RoPE.** <span class="paper-cite">[<a href="#ref-13" title="When Precision Meets Position: BFloat16 Breaks Down RoPE in Long-Context Training">13</a>]</span> Shifting every position ID by 2,048 preserved all relative distances. Even with FP32 rotations, [one of the eight experts changed for a comma](rounding.html#q9).
+- **RMSNorm.** <span class="paper-cite">[<a href="#ref-14" title="gpt-oss reference implementation">14</a>]</span> Moving a single BF16 cast from before the learned gain to after it [changed the selected experts at 249 of 30,720 positions](rounding.html#q8).
+- **MoE routing.** Rounding the router scores to BF16 [tied eighth and ninth place at 198 positions](rounding.html#q10). The selected experts changed at 97 of them. [Rollout Routing Replay](https://arxiv.org/abs/2510.11370) records the experts chosen during rollout and reuses those choices during training <span class="paper-cite">[<a href="#ref-15" title="Stabilizing MoE Reinforcement Learning by Aligning Training and Inference Routers">15</a>]</span>.
 
 **What if the same model produces different results?**
 
-- **FlashAttention.** Changing the tile size can change [the order of additions](#reduction-order) when combining partial results.
-- **Tensor parallelism.** Splitting a matrix across more GPUs can change the reduction order. [Tree-Based Invariant Kernels](https://arxiv.org/abs/2511.17826) keep that order consistent across different GPU counts.
-- **Training–inference mismatch.** Even with identical weights and BF16 tensors, two engines can round at different points. In [RL experiments on four Qwen models](https://arxiv.org/pdf/2610.32951#page=7), aligning the rounding points in the RoPE path alone prevented the training collapse seen in the baseline.
+- **FlashAttention.** Changing the tile size can change [the order of additions](#reduction-order) when combining partial results <span class="paper-cite">[<a href="#ref-16" title="FlashAttention: Fast and Memory-Efficient Exact Attention with IO-Awareness">16</a>, <a href="#ref-17" title="Is Flash Attention Stable?">17</a>, <a href="#ref-18" title="Why Low-Precision Transformer Training Fails: An Analysis on Flash Attention">18</a>]</span>.
+- **Parallelism.** How GPUs divide the work can change the order in which they sum gradients, partial matrix products, or weighted expert outputs <span class="paper-cite">[<a href="#ref-19" title="DeepSeek-V4: Towards Highly Efficient Million-Token Context Intelligence">19</a>, <a href="#ref-20" title="RL infrastructure at Microsoft AI">20</a>]</span>.
+- **Training–inference mismatch.** Even with identical weights and BF16 tensors, two engines can round at different points. In [RL experiments on four Qwen models](https://arxiv.org/pdf/2610.32951#page=7), aligning the rounding points in the RoPE path alone prevented the training collapse seen in the baseline <span class="paper-cite">[<a href="#ref-21" title="Where Rounding Happens Matters: Rounding-Location Alignment Stabilizes LLM Reinforcement Learning">21</a>]</span>.
 
 These issues have motivated specialized kernels, higher-precision operations, and changes to training algorithms.
 
@@ -351,3 +351,13 @@ We spend enormous amounts of compute optimizing the models we design. Yet there 
 **Are we actually training the model described by our equations?**
 
 *Part II will explore two possible approaches to narrowing this gap — Formal Verification and System-Aware Mathematical Design.*
+
+<h2 id="references">References</h2>
+
+<!-- graphic: references -->
+
+<!-- graphic: citation -->
+
+<h2 id="appendix">Appendix</h2>
+
+[Experiment record · Measurements and reproduction steps](rounding.html)

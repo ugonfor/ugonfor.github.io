@@ -35,3 +35,12 @@ export const site = {
     projectId: "ugonfor-playground-ef32a",
   },
 };
+
+export const mainLinks = [
+  ["Home", "/"],
+  ["Writing", "/posts/"],
+  ["X", "https://x.com/ugonfor"],
+];
+
+export const articleNav = `<nav class="article-nav" aria-label="Site navigation">${mainLinks
+  .map(([label, url]) => `<a href="${url}">${label}</a>`).join("")}</nav>`;

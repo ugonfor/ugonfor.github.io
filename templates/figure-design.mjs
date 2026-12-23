@@ -21,10 +21,7 @@ ${colors.map(c => '  --fig-' + c.key + ': ' + (c.key === 'accent' ? accent : c.h
   --fig-accent-wash: color-mix(in srgb, var(--fig-accent) 8%, white);
 }
 `;
-// Existing published articles keep their original palette.
-export const paletteCSS = renderPalette("#872434", `Ink, ink at 22% on white, and the digital crimson swatch from Korea University.
-   https://www.korea.ac.kr/sites/ko/images/contents/symbol_7.png`);
-export const templatePaletteCSS = renderPalette(siteBlue, "Ink, ink at 22% on white, and the homepage link blue.");
+export const paletteCSS = renderPalette(siteBlue, "Ink, ink at 22% on white, and the homepage link blue.");
 export const compareCSS = read("compare.css");
 export const templatePath = "/experiments/template/";
 export const paletteDots = '<span class="palette-dots" aria-hidden="true">' +
@@ -158,7 +155,7 @@ function standalone(data, ko) {
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title(ko)}</title>
 <style>
-${templatePaletteCSS}
+${paletteCSS}
 body { max-width:650px; margin:36px auto; padding:0 18px; color:var(--fig-ink); background:white; font:17px/1.5 Georgia, 'Apple SD Gothic Neo', serif; }
 ${compareCSS}
 </style>
@@ -172,7 +169,7 @@ ${example(data,ko,true)}
 }
 export function templateFiles(data) {
   return {
-    "palette.css":templatePaletteCSS, "palette.svg":paletteSVG(),
+    "palette.css":paletteCSS, "palette.svg":paletteSVG(),
     "figures.en.html":standalone(data,false), "figures.ko.html":standalone(data,true),
     "tech.md":read("tech.md"), "tech.ko.md":read("tech.ko.md")
   };

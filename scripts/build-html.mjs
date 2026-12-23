@@ -5,12 +5,11 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, rmSync } from "node:fs";
 import { resolve, dirname, basename, join, extname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { techPage, previewTechPost, buildExperimentTemplate } from "../templates/tech.mjs";
-import { paletteDots, templatePath } from "../templates/figure-design.mjs";
+import { techPage, previewTechPost } from "../templates/tech.mjs";
 import matter from "gray-matter";
 import { marked } from "marked";
 
-import { site } from "./site-config.mjs";
+import { site, mainLinks, articleNav } from "./site-config.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -68,6 +67,7 @@ function writeDist(relPath, content) {
  * @param {string} content - Inner HTML content
  * @param {object} opts
  * @param {string} [opts.title] - Page title
+ * @param {boolean} [opts.compactNav] - Show only Home, Writing, and X
  * @param {boolean} [opts.hideHeader] - Hide sidebar header
  * @param {boolean} [opts.isPost] - Is a post page (loads post.css, hides header)
  * @param {boolean} [opts.loadPostCss] - Force load post.css
@@ -76,7 +76,7 @@ function writeDist(relPath, content) {
  * @param {string} [opts.ogDescription] - OG description override
  */
 function renderLayout(content, opts = {}) {
-  const { title, hideHeader, isPost, loadPostCss, extraHead, isHomepage, ogImage, ogDescription } = opts;
+  const { title, compactNav, hideHeader, isPost, loadPostCss, extraHead, isHomepage, ogImage, ogDescription } = opts;
 
   // Title logic: homepage → "SiteName | Affiliation", page → "PageTitle | SiteName", else → "SiteName"
   let titleTag = site.title;
@@ -105,10 +105,10 @@ function renderLayout(content, opts = {}) {
         ${site.affiliation ? `<a href="${site.affiliation_link}" rel="noopener">\n            <autocolor>${site.affiliation}</autocolor>\n          </a>\n          <br>` : ""}
         ${site.email ? `<email>${site.email}</email>` : ""}
         <div class="social-icons">
-          ${site.google_scholar ? `<a style="margin: 0 5px 0 0" href="${site.google_scholar}">\n              <i class="ai ai-google-scholar" style="font-size:1.2rem"></i>\n            </a>  ` : ""}
-          ${site.cv_link ? `<a style="margin: 0 5px 0 0" href="${site.cv_link}">\n              <i class="ai ai-cv" style="font-size:1.3rem;"></i>\n            </a>` : ""}
-          ${site.github_link ? `<a style="margin: 0 5px 0 0" href="${site.github_link}">\n              <i class="fab fa-github"></i>\n            </a>` : ""}
-          ${site.linkedin ? `<a style="margin: 0 5px 0 0" href="${site.linkedin}">\n              <i class="fab fa-linkedin"></i>\n            </a>` : ""}
+          ${!compactNav && site.google_scholar ? `<a style="margin: 0 5px 0 0" href="${site.google_scholar}">\n              <i class="ai ai-google-scholar" style="font-size:1.2rem"></i>\n            </a>  ` : ""}
+          ${!compactNav && site.cv_link ? `<a style="margin: 0 5px 0 0" href="${site.cv_link}">\n              <i class="ai ai-cv" style="font-size:1.3rem;"></i>\n            </a>` : ""}
+          ${!compactNav && site.github_link ? `<a style="margin: 0 5px 0 0" href="${site.github_link}">\n              <i class="fab fa-github"></i>\n            </a>` : ""}
+          ${!compactNav && site.linkedin ? `<a style="margin: 0 5px 0 0" href="${site.linkedin}">\n              <i class="fab fa-linkedin"></i>\n            </a>` : ""}
         </div>
       </header>`;
   }
@@ -152,19 +152,16 @@ function renderLayout(content, opts = {}) {
 
     ${extraHead || ""}${postCss}
   </head>
-  <!-- 상단 메뉴바 -->
-  <nav class="top-menu" aria-label="Site navigation">
+  ${isPost ? "" : `<nav class="top-menu" aria-label="Site navigation">
     <ul>
-      <li><a href="/" class="top-name">${site.title}</a></li>
-      <li><a href="/">Home</a></li>
-      <li><a href="/posts/">Writing</a></li>
-      <li><a href="https://x.com/ugonfor">X</a></li>
-      ${site.cv_link ? `<li><a href="/${site.cv_link}">CV</a></li>` : ""}
-      ${site.google_scholar ? `<li><a href="${site.google_scholar}">Scholar</a></li>` : ""}
-      ${site.github_link ? `<li><a href="${site.github_link}">GitHub</a></li>` : ""}
-      ${site.linkedin ? `<li><a href="${site.linkedin}">LinkedIn</a></li>` : ""}
+      ${compactNav ? "" : `<li><a href="/" class="top-name">${site.title}</a></li>`}
+      ${mainLinks.map(([label, url]) => `<li><a href="${url}">${label}</a></li>`).join("\n      ")}
+      ${!compactNav && site.cv_link ? `<li><a href="/${site.cv_link}">CV</a></li>` : ""}
+      ${!compactNav && site.google_scholar ? `<li><a href="${site.google_scholar}">Scholar</a></li>` : ""}
+      ${!compactNav && site.github_link ? `<li><a href="${site.github_link}">GitHub</a></li>` : ""}
+      ${!compactNav && site.linkedin ? `<li><a href="${site.linkedin}">LinkedIn</a></li>` : ""}
     </ul>
-  </nav>
+  </nav>`}
   <body>
 
     <div class="wrapper">
@@ -313,8 +310,7 @@ function renderPostPage(post, prevPost, nextPost) {
     : `<span class="post-nav-card post-nav-placeholder"></span>`;
 
   const inner = `<article class="post-article">
-  <!-- 뒤로가기 -->
-  <a href="/posts" class="post-back">&larr; All writing</a>
+  ${articleNav}
 
   <!-- 포스트 헤더 -->
   <h1 class="post-title">${post.title}</h1>
@@ -356,86 +352,42 @@ function renderPostPage(post, prevPost, nextPost) {
 // Posts listing page
 // ---------------------------------------------------------------------------
 
-function renderPostGroups(posts, emptyMessage) {
+function renderPostList(posts, emptyMessage) {
   const visiblePosts = posts.filter((post) => !["Projects", "lecture"].includes(post.categories[0]));
   if (visiblePosts.length === 0) {
     return `      <p class="post-list-empty">${emptyMessage}</p>\n`;
   }
 
-  // Group posts by first category
-  const groups = new Map();
   const activityDate = (post) => post.updated || post.date;
-  const sortedPosts = visiblePosts.sort((a, b) => activityDate(b) - activityDate(a));
-  for (const p of sortedPosts) {
-    const topic = p.layout === "experiment" ? "Experiments" : p.categories[0] || "기타";
-    if (!groups.has(topic)) groups.set(topic, []);
-    groups.get(topic).push(p);
-  }
+  visiblePosts.sort((a, b) => activityDate(b) - activityDate(a));
 
-  let html = "";
-  const sectionTitles = new Map([["research", "Research"], ["tech", "Tech Blog"]]);
-  const orderedGroups = [...groups].sort(([a], [b]) => Number(b === "research") - Number(a === "research"));
-  for (const [topic, topicPosts] of orderedGroups) {
-    const heading = sectionTitles.get(topic) ?? topic;
-    const title = `<h2 class="post-group-title">${heading}</h2>`;
-    const header = topic === "Experiments"
-      ? `<div class="experiment-heading">${title}<a href="${templatePath}">${paletteDots}Palette &amp; template</a></div>`
-      : title;
-    html += `\n    <section class="post-group">\n      ${header}\n`;
-
-    // Sub-group by month (YYYY년 MM월)
-    const monthGroups = new Map();
-    for (const p of topicPosts) {
-      // Updated metadata is a calendar date (YYYY-MM-DD), parsed at UTC midnight.
-      const updatedMonth = p.updated?.toISOString().slice(0, 7);
-      const monthKey = updatedMonth
-        ? `${updatedMonth.slice(0, 4)}년 ${updatedMonth.slice(5)}월`
-        : `${p.date.getFullYear()}년 ${pad2(p.date.getMonth() + 1)}월`;
-      if (!monthGroups.has(monthKey)) monthGroups.set(monthKey, []);
-      monthGroups.get(monthKey).push(p);
-    }
-
-    for (const [monthTitle, monthPosts] of monthGroups) {
-      html += `\n      <div class="post-month">\n        <h3 class="post-month-title">${monthTitle}</h3>\n        <ul class="post-list">\n`;
-
-      for (const p of monthPosts) {
-        const badges =
-          p.categories.length > 1
-            ? `\n                <span class="post-list-badges">\n${p.categories
-                .slice(1)
-                .map((c) => `                  <span class="post-list-category">${c}</span>`)
-                .join("\n")}\n                </span>`
-            : "";
-
-        const dateStr = p.updated
-          ? `Updated ${p.updated.toISOString().slice(5, 10).replace("-", ".")}`
-          : `${pad2(p.date.getMonth() + 1)}.${pad2(p.date.getDate())}`;
-        const thumbnail = p.thumbnail
-          ? `<span class="post-list-thumb" style="background-image:url('${p.thumbnail}')"></span>`
-          : "";
-        html += `          <li class="post-list-item">
-            <a href="${p.url}" class="post-list-link">
-              ${thumbnail}
-              <span class="post-list-link-title">${p.title}</span>${badges}
-              <span class="post-list-date">${dateStr}</span>
-            </a>
-          </li>\n`;
-      }
-
-      html += `        </ul>\n      </div>\n`;
-    }
-
-    html += `    </section>\n`;
-  }
-  return html;
+  const rows = visiblePosts.map((p) => {
+    const date = p.updated
+      ? p.updated.toISOString().slice(0, 10)
+      : `${p.date.getFullYear()}-${pad2(p.date.getMonth() + 1)}-${pad2(p.date.getDate())}`;
+    const thumbnail = p.thumbnail
+      ? `<span class="post-list-thumb" style="background-image:url('${p.thumbnail}')"></span>`
+      : "";
+    return `    <li class="post-list-item">
+      <a href="${p.url}" class="post-list-link">
+        ${thumbnail}
+        <span class="post-list-link-title">${p.title}</span>
+        <time class="post-list-date" datetime="${date}">${p.updated ? "Updated " : ""}${date.replaceAll("-", ".")}</time>
+      </a>
+    </li>`;
+  });
+  return `  <ul class="post-list">
+${rows.join("\n")}
+  </ul>
+`;
 }
 
 function renderPostsListing(posts) {
   const html = `<div class="post-list-page">
   <h1 class="post-list-title">Writing</h1>
-${renderPostGroups(posts, "아직 글이 없습니다.")}</div>`;
+${renderPostList(posts, "아직 글이 없습니다.")}</div>`;
   const extraHead = `<script>document.documentElement.classList.add('posts-page');</script>`;
-  return renderLayout(html, { title: "Writing", permalink: new URL("/posts/", site.canonical).href, hideHeader: true, loadPostCss: true, extraHead });
+  return renderLayout(html, { title: "Writing", compactNav: true, permalink: new URL("/posts/", site.canonical).href, hideHeader: true, loadPostCss: true, extraHead });
 }
 
 // ---------------------------------------------------------------------------
@@ -452,7 +404,7 @@ function buildHomePage() {
   const extraHead = `<script>document.documentElement.classList.add('landing-page');</script>
   <link rel="stylesheet" href="/assets/css/landing.css">`;
 
-  return renderLayout(htmlContent, { hideHeader: true, isHomepage: true, permalink: new URL("/", site.canonical).href, extraHead });
+  return renderLayout(htmlContent, { hideHeader: true, isHomepage: true, compactNav: true, permalink: new URL("/", site.canonical).href, extraHead });
 }
 
 function buildAboutRedirect() {
@@ -634,11 +586,13 @@ console.log(`     Found ${posts.length} posts`);
 
 // 5. Build individual post pages
 console.log("[4/5] Building post pages...");
-for (let i = 0; i < posts.length; i++) {
-  const post = posts[i];
+// Experiment records remain available through the essays that cite them.
+const writing = posts.filter(post => post.layout !== "experiment");
+for (const post of posts) {
+  const i = writing.indexOf(post);
   // Jekyll convention: previous = older (i+1), next = newer (i-1)
-  const prevPost = i + 1 < posts.length ? posts[i + 1] : null;
-  const nextPost = i - 1 >= 0 ? posts[i - 1] : null;
+  const prevPost = i >= 0 ? writing[i + 1] : null;
+  const nextPost = i > 0 ? writing[i - 1] : null;
 
   const html = renderPostPage(post, prevPost, nextPost);
   // Remove leading slash for writeDist
@@ -647,8 +601,7 @@ for (let i = 0; i < posts.length; i++) {
 
 // 6. Build posts listing page
 console.log("[5/5] Building posts listing...");
-writeDist("posts/index.html", renderPostsListing(posts));
-buildExperimentTemplate(renderLayout, writeDist);
+writeDist("posts/index.html", renderPostsListing(writing));
 
 // Only advertise public pages that the builder actually publishes.
 // Keep these exclusions aligned with the existing robots.txt crawl policy.
@@ -670,5 +623,5 @@ writeDist("sitemap.xml", [
 // Summary
 console.log(`\n✅ Build complete!`);
 console.log(`   ${posts.length} posts`);
-console.log(`   5 static pages (home, about, playground, posts, experiment template)`);
+console.log(`   4 static pages (home, about, playground, posts)`);
 console.log(`   Output: ${DIST}\n`);

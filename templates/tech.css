@@ -1,12 +1,10 @@
 /* Only the essay, the experiments and their guide load this stylesheet. */
 :root {
   --ink: var(--fig-ink);
-  --link: var(--fig-ink);
-  --link-hover: var(--fig-accent);
 }
 .post-article .post-content a, .post-article .exp-end a {
   text-decoration: underline;
-  text-decoration-color: var(--fig-axis);
+  text-decoration-color: currentColor;
   text-decoration-thickness: 1px;
   text-underline-offset: .17em;
 }
@@ -128,11 +126,11 @@
 
 /* The language control stays in reach when comparing a figure or a table. */
 .post-article .exp-toolbar {
-  display: flex; justify-content: space-between; align-items: center; gap: 8px;
+  display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 4px 8px;
   position: sticky; top: 0; z-index: 3; background: var(--bg);
   margin: -8px 0 16px; padding: 6px 0; line-height: 1.3;
 }
-.post-article .exp-toolbar .post-back { margin: 0; font-size: .92em; }
+.post-article .exp-toolbar .article-nav { font-size: .92em; }
 .post-article .exp-language { color: var(--muted); font-size: .92em; white-space: nowrap; }
 .post-article .exp-language button { border: 0; padding: 6px 4px; background: none; font: inherit; }
 .post-article .exp-language button:last-child { padding-right: 0; }
