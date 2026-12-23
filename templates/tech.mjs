@@ -245,9 +245,9 @@ function essayEdition(post, _files, ko) {
   const body = includeGraphics(post, marked.parse(post.markdownContent, { renderer: new EssayRenderer() }));
   const html = `<div class="exp-edition" lang="${ko ? "ko" : "en"}">
     <h1 class="post-title">${escape(post.title)}</h1>
-    ${existsSync(titleGraphic) ? read(titleGraphic) : ""}
     ${post.subtitle ? `<p class="exp-subtitle">${escape(post.subtitle)}</p>` : ""}
     <div class="post-meta">${ko ? "Hyogon Ryu" : "By Hyogon Ryu"} · <time datetime="${date}">${day(date, ko)}</time>${post.listed ? "" : ko ? " · 초안" : " · Draft"}</div>
+    ${existsSync(titleGraphic) ? read(titleGraphic) : ""}
     <div class="post-content">${body}</div>
   </div>`;
   // The language switch preserves the current paragraph or figure by index.
