@@ -317,7 +317,10 @@ export function techPage(post, renderLayout) {
   ${measuredFigures(post)}
   ${draw ? `<script>(()=>{ const src = document.querySelector('a[download="results.json"]');
     const experiment = src ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(src.href.split(",")[1]), c=>c.charCodeAt(0)))) : {records: []};\n${draw}\n})();</script>` : ""}`;
-  return renderLayout(inner, { title, isPost:true, permalink, ogDescription:escape(post.takeaway || post.subtitle || post.title),
+  const image = post.shareImage;
+  return renderLayout(inner, { title, isPost:true, permalink,
+    ogImage:image?.path, ogWidth:image?.width, ogHeight:image?.height, ogAlt:escape(image?.alt || ""),
+    ogDescription:escape(post.takeaway || post.subtitle || post.title),
     extraHead: `<script>document.documentElement.classList.add("post-page")</script>
     ${post.listed ? "" : '<meta name="robots" content="noindex">'}<style>${css}${figureStyle}</style>` });
 }

@@ -130,8 +130,11 @@ function renderLayout(content, opts = {}) {
     <meta property="og:type" content="website">
     <meta property="og:url" content="${opts.permalink || site.canonical}">
     ${ogImage ? `<meta property="og:image" content="${site.canonical}${ogImage}">
-    <meta property="og:image:width" content="1024">
-    <meta property="og:image:height" content="1024">` : ""}
+    <meta property="og:image:width" content="${opts.ogWidth || 1024}">
+    <meta property="og:image:height" content="${opts.ogHeight || 1024}">
+    <meta name="twitter:image" content="${site.canonical}${ogImage}">${opts.ogAlt ? `
+    <meta property="og:image:alt" content="${opts.ogAlt}">
+    <meta name="twitter:image:alt" content="${opts.ogAlt}">` : ""}` : ""}
     <meta name="twitter:card" content="${ogImage ? "summary_large_image" : "summary"}">
     <meta name="twitter:title" content="${titleTag}">
     <meta name="twitter:description" content="${ogDescription || site.description}">
@@ -250,6 +253,7 @@ function scanPosts() {
           listed,
           author,
           thumbnail,
+          shareImage: data.shareImage,
           url,
           slug,
           layout: data.layout,
@@ -520,6 +524,7 @@ function copyStaticFiles() {
     "assets/files/precision",
     "assets/files/secure-coding-slide.v2.pdf",
     "assets/images/playground-og.png",
+    "assets/images/precision-og.png",
     "assets/video/precision-640.mp4",
     "assets/video/precision-1280.mp4",
     "assets/video/precision.mp4",

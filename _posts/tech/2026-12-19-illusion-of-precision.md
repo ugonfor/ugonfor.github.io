@@ -1,5 +1,10 @@
 ---
 layout: essay
+shareImage:
+  path: /assets/images/precision-og.png
+  width: 1200
+  height: 630
+  alt: "Two sets of blue curves converge in discrete steps to a single point."
 title: "The Illusion of Precision"
 subtitle: "A Fundamental Cause of Failures in ML Systems"
 date: 2026-12-19
