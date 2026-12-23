@@ -578,3 +578,4 @@
 .essay .paper-cite{white-space:nowrap;font:500 .84em var(--doc-ui);color:var(--fig-accent)}
 .essay .paper-cite a{text-decoration:none;color:inherit}
 .essay .paper-cite a:hover{text-decoration:underline}
+.essay .precision-cover{display:block;width:100%;height:auto;margin:12px 0 16px}

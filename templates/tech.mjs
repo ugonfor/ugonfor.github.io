@@ -241,9 +241,11 @@ class EssayRenderer extends Renderer {
 // Essays use continuous prose. All languages share the same plotted data.
 function essayEdition(post, _files, ko) {
   const date = post.date.toISOString().slice(0, 10);
+  const titleGraphic = join(dirname(post.srcPath), post.slug, "title.html");
   const body = includeGraphics(post, marked.parse(post.markdownContent, { renderer: new EssayRenderer() }));
   const html = `<div class="exp-edition" lang="${ko ? "ko" : "en"}">
     <h1 class="post-title">${escape(post.title)}</h1>
+    ${existsSync(titleGraphic) ? read(titleGraphic) : ""}
     ${post.subtitle ? `<p class="exp-subtitle">${escape(post.subtitle)}</p>` : ""}
     <div class="post-meta">${ko ? "Hyogon Ryu" : "By Hyogon Ryu"} · <time datetime="${date}">${day(date, ko)}</time>${post.listed ? "" : ko ? " · 초안" : " · Draft"}</div>
     <div class="post-content">${body}</div>
