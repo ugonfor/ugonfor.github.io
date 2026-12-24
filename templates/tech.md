@@ -21,7 +21,8 @@ author: human
 <details class="guide" open>
 <summary>Author notes · page</summary>
 
-- Give the experiment a title that names the quantity you measured. Use the same title in Writing.
+- Name the question or quantity you want to measure. Start with one <code>[Testing]</code> question.
+- Keep <code>listed: false</code> for a local draft. With <code>listed: true</code> the experiment has a shareable link and stays out of Writing. Anyone with the link can read it.
 - Write in English for a reader who has never seen the project. Describe each method in plain words. Keep job identifiers, flags, confidence intervals and checks in Details. Put a limitation in the answer when it changes the interpretation.
 - Open with a 10–15 second loop of the most informative figure. Use the same data and scale as the figure below. Keep the cover out of the contents. Give readers a pause button and a static view.
 - While work is in progress, mark unfinished figures Planned, Queued or Running. Keep their axes and legend visible. Drop abandoned figures.
@@ -32,7 +33,7 @@ author: human
 <details class="guide" open>
 <summary>Author notes · palette and figures</summary>
 
-Download editable HTML and CSS from the [experiment figure template](https://ugonfor.kr/experiments/template/).
+Download editable HTML and CSS from the [experiment figure template](/experiments/template/).
 
 - Use ink `#131215` for type and the reference, gray `#CBCBCC` for context and the homepage link blue (currently `#29549b`) for the change to follow. Use a white background.
 - Reuse `var(--fig-ink)`, `var(--fig-gray)` and `var(--fig-accent)`. Keep labels dark enough to read.

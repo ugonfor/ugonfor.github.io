@@ -1,0 +1,21 @@
+<div class="lab-chart horizon">
+<div class="lab-head"><b>Direct search − selected rule</b><span>Positive favors selection · bpc</span></div>
+    <div class="lab-curve" aria-hidden="true">
+      <div class="lab-hline" style="top:16.6667%"><span>+0.02</span></div>
+      <div class="lab-hline lab-zero" style="top:50%"><span>0</span></div>
+      <div class="lab-hline" style="top:83.3333%"><span>−0.02</span></div>
+      <div class="lab-stem" style="left:3.846154%;top:57.332077%;height:25.075286%"><i style="top:49.042372%"></i></div><span class="lab-tick" style="left:3.84615%">12</span><div class="lab-stem" style="left:11.538462%;top:56.038210%;height:25.700694%"><i style="top:49.534952%"></i></div><div class="lab-stem" style="left:19.230769%;top:50.291508%;height:27.396663%"><i style="top:48.713399%"></i></div><span class="lab-tick" style="left:19.23077%">24</span><div class="lab-stem" style="left:26.923077%;top:47.178026%;height:29.164316%"><i style="top:47.992344%"></i></div><div class="lab-stem" style="left:34.615385%;top:42.847749%;height:31.292312%"><i style="top:49.456402%"></i></div><span class="lab-tick" style="left:34.61538%">48</span><div class="lab-stem" style="left:42.307692%;top:40.102836%;height:31.687812%"><i style="top:49.673357%"></i></div><div class="lab-stem lab-now" style="left:50.000000%;top:33.695586%;height:26.829794%"><i style="top:49.076716%"></i></div><span class="lab-tick" style="left:50.00000%">96</span><div class="lab-stem" style="left:57.692308%;top:32.982327%;height:24.226540%"><i style="top:48.390255%"></i></div><div class="lab-stem" style="left:65.384615%;top:32.240093%;height:25.933504%"><i style="top:48.091248%"></i></div><span class="lab-tick" style="left:65.38462%">192</span><div class="lab-stem" style="left:73.076923%;top:31.240154%;height:27.513919%"><i style="top:48.309175%"></i></div><div class="lab-stem" style="left:80.769231%;top:29.608240%;height:27.361942%"><i style="top:47.859052%"></i></div><span class="lab-tick" style="left:80.76923%">384</span><div class="lab-stem" style="left:88.461538%;top:28.400872%;height:27.662476%"><i style="top:48.641401%"></i></div><div class="lab-stem" style="left:96.153846%;top:26.442831%;height:19.630816%"><i style="top:51.505174%"></i></div><span class="lab-tick" style="left:96.15385%">∞</span>
+    </div>
+    <div class="lab-split lab-display"><label for="lab-h">Future problems</label><b data-h-label>96</b></div>
+    <input type="range" id="lab-h" min="0" max="12" value="6" step="1" aria-valuetext="96">
+    <div class="lab-options">
+      <label>Direct rule <select id="lab-direct"><option value="G">Greedy</option><option value="U">Random</option></select></label>
+      <label>95% interval <select id="lab-band"><option value="single">Pointwise</option><option value="joint">Simultaneous</option></select></label>
+      <button type="button" data-reset-h>Reset</button>
+    </div>
+    <div class="lab-reading" aria-live="polite" aria-atomic="true">
+     <div class="lab-split"><span data-budget>28 direct trials vs. 20 after selection</span><span data-trials>2,688 total</span></div>
+     <div class="lab-split"><b data-h-delta>+0.0019 bpc</b><span data-h-ci>95% [−0.0063, +0.0098]</span></div>
+     <div data-h-wins>Selected rule · 32 wins, 4 ties, 28 losses</div>
+    </div>
+</div>

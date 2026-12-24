@@ -5,7 +5,7 @@
 import { readFileSync, writeFileSync, mkdirSync, cpSync, existsSync, readdirSync, statSync, rmSync } from "node:fs";
 import { resolve, dirname, basename, join, extname, relative } from "node:path";
 import { fileURLToPath } from "node:url";
-import { techPage, previewTechPost } from "../templates/tech.mjs";
+import { techPage, previewTechPost, buildExperiments, readDraft } from "../templates/tech.mjs";
 import matter from "gray-matter";
 import { marked } from "marked";
 
@@ -71,6 +71,7 @@ function writeDist(relPath, content) {
  * @param {boolean} [opts.hideHeader] - Hide sidebar header
  * @param {boolean} [opts.isPost] - Is a post page (loads post.css, hides header)
  * @param {boolean} [opts.loadPostCss] - Force load post.css
+ * @param {boolean} [opts.unlisted] - Direct links only, including draft previews
  * @param {string} [opts.extraHead] - Extra HTML for <head>
  * @param {string} [opts.ogImage] - OG image path (absolute)
  * @param {string} [opts.ogDescription] - OG description override
@@ -119,7 +120,9 @@ function renderLayout(content, opts = {}) {
     <meta charset="UTF-8">
     <meta http-equiv="X-UA-Compatible" content="IE=edge">
     <meta name="viewport" content="width=device-width, initial-scale=1">
-    <title>${titleTag}</title>
+    <title>${titleTag}</title>${opts.unlisted ? `
+    <meta name="robots" content="noindex">
+    <meta name="referrer" content="no-referrer">` : ""}
     <meta name="description" content="${ogDescription || site.description}">
     <meta name="keywords" content="${site.keywords}">
     <link rel="canonical" href="${opts.permalink || site.canonical}"/>
@@ -143,9 +146,9 @@ function renderLayout(content, opts = {}) {
     <link rel="icon" media="(prefers-color-scheme:light)" href="${site.favicon}" type="image/png" />
     <script src="/assets/js/favicon-switcher.js" type="application/javascript"></script>
 
-    <!-- 외부 아이콘 스타일 -->
+    ${opts.unlisted ? "" : `<!-- 외부 아이콘 스타일 -->
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/academicons/1.8.6/css/academicons.min.css" integrity="sha256-uFVgMKfistnJAfoCUQigIl+JfUaP47GrRKjf6CTPVmw=" crossorigin="anonymous">
-    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.2/css/all.min.css" integrity="sha512-z3gLpd7yknf1YoNbCzqRKc4qyor8gaKU1qmn+CShxbuBusANI9QpRohGBreCFkKxLhei6S9CQXFEbbKuqLg0DA==" crossorigin="anonymous" referrerpolicy="no-referrer" />`}
 
     <!-- 공통 스타일시트 -->
     <link rel="stylesheet" href="/assets/css/top-menu.css?v=${BUILD_TS}">
@@ -181,8 +184,8 @@ function renderLayout(content, opts = {}) {
       </footer>
     </div>
 
-    <script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
-    <script>mermaid.initialize({startOnLoad:true, theme:'neutral', securityLevel:'loose'});</script>
+    ${opts.unlisted ? "" : `<script src="https://cdn.jsdelivr.net/npm/mermaid@10/dist/mermaid.min.js"></script>
+    <script>mermaid.initialize({startOnLoad:true, theme:'neutral', securityLevel:'loose'});</script>`}
   </body>
 </html>
 `;
@@ -257,6 +260,8 @@ function scanPosts() {
           url,
           slug,
           layout: data.layout,
+          keepDatedUrl: data.keepDatedUrl === true,
+          reproduction: data.reproduction === true,
           subtitle: data.subtitle,
           takeaway: data.takeaway,
           markdownContent: content,
@@ -279,7 +284,7 @@ function scanPosts() {
 // ---------------------------------------------------------------------------
 
 function renderPostPage(post, prevPost, nextPost) {
-  if (["experiment", "essay"].includes(post.layout)) return techPage(post, renderLayout);
+  if (post.layout === "essay") return techPage(post, renderLayout);
   const htmlContent = marked.parse(post.markdownContent);
   const thumbnailHtml = post.thumbnail
     ? `<figure class="post-thumbnail">
@@ -595,13 +600,22 @@ console.log(`     Found ${posts.length} posts`);
 
 // 5. Build individual post pages
 console.log("[4/5] Building post pages...");
-// Experiment records remain available through the essays that cite them.
+// Separate the notebook before generating navigation, listings or discovery metadata.
 const writing = posts.filter(post => post.layout !== "experiment");
-for (const post of posts) {
-  const i = writing.indexOf(post);
+const experiments = posts.filter(post => post.layout === "experiment");
+// Explicit local builds can preview an external draft without storing it in the site repo.
+if (process.argv[2] === "--local-experiment") {
+  const draft = readDraft(process.argv[3]);
+  if (draft.layout !== "experiment") throw new Error("Expected an experiment draft.");
+  // An external revision replaces its published version only in this preview.
+  const previous = experiments.findIndex(post => post.slug === draft.slug);
+  if (previous === -1) experiments.push(draft);
+  else experiments[previous] = draft;
+}
+for (const [i, post] of writing.entries()) {
   // Jekyll convention: previous = older (i+1), next = newer (i-1)
-  const prevPost = i >= 0 ? writing[i + 1] : null;
-  const nextPost = i > 0 ? writing[i - 1] : null;
+  const prevPost = writing[i + 1];
+  const nextPost = writing[i - 1];
 
   const html = renderPostPage(post, prevPost, nextPost);
   // Remove leading slash for writeDist
@@ -611,10 +625,16 @@ for (const post of posts) {
 // 6. Build posts listing page
 console.log("[5/5] Building posts listing...");
 writeDist("posts/index.html", renderPostsListing(writing));
+const indexPath = process.env.NOTEBOOK_INDEX_PATH?.trim();
+if (indexPath && (!/^\/[a-z0-9][a-z0-9_-]*\/$/.test(indexPath) ||
+    existsSync(join(DIST, indexPath)) || indexPath === "/experiments/")) {
+  throw new Error("Expected an unused top-level path for the notebook index.");
+}
+buildExperiments(experiments, renderLayout, writeDist, indexPath);
 
 // Only advertise public pages that the builder actually publishes.
 // Keep these exclusions aligned with the existing robots.txt crawl policy.
-const sitemapPaths = ["/", "/posts/", ...posts.map((post) => post.url)]
+const sitemapPaths = ["/", "/posts/", ...writing.map((post) => post.url)]
   .filter((path) => !path.startsWith("/lecture") && !path.startsWith("/assets/files"));
 const sitemapURLs = [...new Set(sitemapPaths.map((path) => new URL(path, site.canonical).href))];
 const sitemapEntries = sitemapURLs.map((url) => {
@@ -631,6 +651,6 @@ writeDist("sitemap.xml", [
 
 // Summary
 console.log(`\n✅ Build complete!`);
-console.log(`   ${posts.length} posts`);
-console.log(`   4 static pages (home, about, playground, posts)`);
+console.log(`   ${writing.length} posts, ${experiments.length} unlisted experiments`);
+console.log(`   Static pages and experiment templates`);
 console.log(`   Output: ${DIST}\n`);

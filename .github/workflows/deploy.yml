@@ -31,6 +31,8 @@ jobs:
         run: npm ci
 
       - name: Build site
+        env:
+          NOTEBOOK_INDEX_PATH: ${{ secrets.NOTEBOOK_INDEX_PATH }}
         run: npm run build
 
       - name: Upload artifact

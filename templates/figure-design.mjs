@@ -88,7 +88,7 @@ ${rows}
 </div>`;
 }
 
-const url = "/tech/2026/12/19/rounding.html";
+const url = "/experiments/rounding/";
 const title = ko => ko ? "실험 그림 템플릿" : "Experiment figure template";
 function example(data, ko, second) {
   const name = second ? (ko?"결과 비교":"Paired values") : (ko?"연산 순서":"Operation order");
@@ -152,6 +152,7 @@ function standalone(data, ko) {
   return `<!doctype html>
 <html lang="${ko ? "ko" : "en"}">
 <meta charset="utf-8">
+<meta name="robots" content="noindex">
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>${title(ko)}</title>
 <style>

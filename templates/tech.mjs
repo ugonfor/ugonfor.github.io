@@ -1,12 +1,13 @@
 import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
+import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
 import { marked, Renderer } from "marked";
 import hljs from "highlight.js/lib/core";
 import python from "highlight.js/lib/languages/python";
 import matter from "gray-matter";
 import { site, articleNav } from "../scripts/site-config.mjs";
-import { paletteCSS, compareCSS, comparePaths, templatePath, templateTitle, templateEdition,
+import { paletteCSS, compareCSS, comparePaths, paletteDots, templatePath, templateTitle, templateEdition,
   templateFiles, templateCSS, templateJS } from "./figure-design.mjs";
 
 const read = path => readFileSync(path, "utf8");
@@ -26,6 +27,9 @@ function experimentFiles(post) {
   const code = optional("run.py");
   const lean = optional("GradientAngle.lean");
   const results = optional("results.json");
+  // A draft can carry its full research archive in a stand-alone offline preview.
+  const bundle = post.listed === false && post.reproduction === true
+    ? readFileSync(join(dir, "reproduction.zip")) : null;
   const data = results ? JSON.parse(results) : { records: [] };
   if (!Array.isArray(data.records)) throw new Error("Expected a records array in results.json.");
   if (data.code_sha256 && createHash("sha256").update(code).digest("hex") !== data.code_sha256) {
@@ -42,6 +46,9 @@ function experimentFiles(post) {
       download("run.py", code, bilingual("Code", "코드")),
       download("results.json", results, bilingual("Data", "데이터")),
       download("GradientAngle.lean", lean, bilingual("Lean proof", "Lean 증명")),
+      post.archiveUrl
+        ? `<a download="${post.slug}-reproduction.zip" href="${post.archiveUrl}">${bilingual("Reproduction archive", "전체 재현 자료")}</a>`
+        : download(post.slug + "-reproduction.zip", bundle, bilingual("Reproduction archive", "전체 재현 자료")),
     ].filter(Boolean).join(" · "),
   };
 }
@@ -92,7 +99,7 @@ function sectionsFor(markdown, runs, ko) {
     s.runs = runs.filter(r => r.figures.some(f => s.figures.includes(f)));
     s.newRuns = s.runs.filter(r => !used.has(r));
     s.runs.forEach(r => used.add(r));
-    s.started = s.newRuns.map(r => r.start).sort()[0];
+    s.started = s.newRuns.map(r => r.date || r.start).sort()[0];
   }
   if (used.size !== runs.length || runs.some(r => r.figures.some(f => !figureIds.has(f)))) {
     throw new Error("Every run needs matching figure numbers.");
@@ -123,7 +130,7 @@ function record(q, ko, final = false) {
   const columns = ko ? ["실험 조건", "시작 시각 (UTC)", "소요 시간(초)", "그림"] : ["Setup", "Start (UTC)", "Seconds", "Figures"];
   const table = rows.length ? `<div class="record-scroll"><table>
     <thead><tr>${columns.map(c => `<th scope="col">${c}</th>`).join("")}</tr></thead>
-    <tbody>${rows.map(r => `<tr><td>${escape(r.name)}</td><td>${escape(r.start.slice(5,19).replace("T"," "))}</td>
+    <tbody>${rows.map(r => `<tr><td>${escape(ko && r.name_ko ? r.name_ko : r.name)}</td><td>${escape(r.start.slice(5,19).replace("T"," "))}</td>
       <td>${r.seconds.toFixed(3)}</td><td>${r.figures.map(f => `<a href="#fig-${f}">${f}</a>`).join(", ")}</td></tr>`).join("")}</tbody></table></div>`
     : ko ? "첫 실험을 마치면 여기에 기록이 표시됩니다." : "The first recorded run will appear here.";
   return `<details class="runs"><summary>${title} <small>· ${summary}</small></summary>${table}</details>`;
@@ -201,7 +208,7 @@ function experimentEdition(post, files, ko) {
   // All interactive controls and links must resolve to the same experiment in either language.
   const shape = JSON.stringify([sections.map(s => [s.id, s.state, s.figures]), Boolean(takeaway), Boolean(post.subtitle),
     [...body.matchAll(/\b(?:id|value|href)="([^"]+)"|<details\b/g)].map(m => m[0].replace(/(\.html|\/)\?lang=ko(?=#|")/, "$1"))]);
-  return { html, shape };
+  return { html, shape, questions };
 }
 
 function bilingual(en, ko) {
@@ -219,7 +226,10 @@ function experimentAppendix(post, files, title, permalink) {
   howpublished = {Blog post},
   url = {${permalink}}
 }`;
-  const count = bilingual(`${data.records.length} runs · ${duration} s elapsed`, `총 ${data.records.length}회 · ${duration}초`);
+  const count = Number.isSafeInteger(data.total_fits)
+    ? bilingual(`${data.records.length} phases · ${data.total_fits.toLocaleString("en-US")} fits · ${duration} s combined`,
+        `${data.records.length}단계 · 학습 ${data.total_fits.toLocaleString("ko-KR")}회 · 단계별 시간 합계 ${duration}초`)
+    : bilingual(`${data.records.length} runs · ${duration} s elapsed`, `총 ${data.records.length}회 · ${duration}초`);
   return `<div class="post-content exp-end">
       ${data.records.length || links ? `<p id="files" class="exp-links">${count}${links ? " · " + links : ""}</p>` : ""}
       <h2 id="citation">${bilingual("Citation", "인용")}</h2>
@@ -267,10 +277,96 @@ function languageToolbar(ko) {
     </div>`;
 }
 
+function experimentIndex(entries, ko) {
+  const lang = ko ? "?lang=ko" : "";
+  const group = (complete, heading, empty) => {
+    const rows = entries.filter(item => item.complete === complete).map(item => {
+      const { title, koTitle, url, date, answered, total } = item;
+      const href = url + (koTitle ? lang : "");
+      const progress = complete
+        ? (ko ? `질문 ${total}개` : `${total} question${total === 1 ? "" : "s"}`)
+        : (ko ? `질문 ${total}개 중 ${answered}개 완료` : `${answered} of ${total} answered`);
+      return `<li class="post-list-item">
+        <a class="post-list-link" href="${href}">
+          <span class="post-list-link-title">${escape(ko && koTitle || title)}</span>
+          <span class="post-list-date">${progress} · <time datetime="${date}">${date.replaceAll("-", ".")}</time></span>
+        </a>
+      </li>`;
+    });
+    return `<h2>${heading}</h2>${rows.length ? `<ul class="post-list">${rows.join("")}</ul>` : `<p class="post-list-empty">${empty}</p>`}`;
+  };
+  return `<div class="exp-edition" lang="${ko ? "ko" : "en"}">
+    <h1 class="post-title">${ko ? "실험 노트" : "Experiments"}</h1>
+    <p class="post-meta">${ko ? "이 목록은 주소를 아는 누구나 볼 수 있습니다." : "Unlisted · Anyone with the link can read these notes."}</p>
+    ${group(false, ko ? "진행 중" : "In progress", ko ? "진행 중인 실험이 없습니다." : "No experiments in progress.")}
+    ${group(true, ko ? "완료" : "Completed", ko ? "완료한 실험이 없습니다." : "No completed experiments.")}
+    <h2>${ko ? "템플릿" : "Templates"}</h2>
+    <ul class="post-list">
+      <li class="post-list-item"><a class="post-list-link" href="${templatePath}post.html${lang}">
+        <span class="post-list-link-title">${ko ? "실험 글 템플릿" : "Experiment Template"}</span>
+        <span class="post-list-date">Markdown</span></a></li>
+      <li class="post-list-item"><a class="post-list-link" href="${templatePath}${lang}">
+        <span class="post-list-link-title">${ko ? "그림 템플릿과 색상표" : "Figures &amp; Palette"}</span>
+        ${paletteDots}</a></li>
+    </ul>
+  </div>`;
+}
+
+// Only the index lists notes. A shared note must not link back to the index.
+export function buildExperiments(posts, renderLayout, write, indexPath) {
+  const paths = new Set([templatePath]);
+  const entries = posts.map(post => {
+    const url = `/experiments/${post.slug}/`;
+    if (paths.has(url) || !/^[a-z0-9][a-z0-9_-]*$/.test(post.slug)) {
+      throw new Error("Reserved, duplicate or invalid experiment slug: " + post.slug);
+    }
+    paths.add(url);
+    // Keep the full archive out of the network payload until the reader requests it.
+    const archiveUrl = post.listed && post.reproduction ? url + post.slug + "-reproduction.zip" : null;
+    if (archiveUrl) {
+      const file = join(dirname(post.srcPath), post.slug, "reproduction.zip");
+      write(archiveUrl.slice(1), readFileSync(file));
+    }
+    const { html, questions, koTitle } = renderTechPage({...post, url, archiveUrl}, renderLayout);
+    write(url.slice(1) + "index.html", html);
+    // Existing citations include language queries and deep links into either edition.
+    if (post.keepDatedUrl) write(post.url.slice(1), techPage(post, renderLayout));
+    const answered = questions.filter(q => q.state === "Answered").length;
+    return { url, title:post.title, koTitle, date:(post.updated || post.date).toISOString().slice(0,10),
+      answered, total:questions.length, complete:questions.length > 0 && answered === questions.length };
+  });
+  buildExperimentTemplate(renderLayout, write);
+  // Missing configuration must never result in a discoverable default directory.
+  if (!indexPath) return;
+  entries.sort((a,b) => b.date.localeCompare(a.date));
+  const body = `<article class="post-article experiment notebook" id="top">
+    ${languageToolbar(true)}
+    ${experimentIndex(entries, false)}
+    <template id="translation-source">${experimentIndex(entries, true)}</template>
+  </article>
+  <script>(()=>{\n${behavior}\n})();</script>`;
+  write(indexPath.slice(1) + "index.html", renderLayout(body, {
+    title:"Experiments", isPost:true, unlisted:true, permalink:site.canonical + indexPath,
+    ogDescription:"Research notes, experiment records and templates.",
+    extraHead:`<script>document.documentElement.classList.add("post-page")</script>
+    <style>${css}
+      .notebook h2 { font-size:1.15em; margin:1.65em 0 .25em; }
+      .notebook .palette-dots { display:flex; gap:5px; }
+      .notebook .palette-dots i { width:12px; height:12px; border-radius:50%; }
+      @media (max-width:680px) {
+        .notebook .post-list-date { order:0; width:auto; }
+        .notebook .post-list-link-title { min-width:fit-content; }
+      }
+    </style>`,
+  }));
+}
+
 // A permanent resource in Experiments, separate from dated results or unpublished drafts.
 export function buildExperimentTemplate(renderLayout, write) {
   const data = JSON.parse(read(new URL("../_posts/tech/rounding/results.json", import.meta.url)));
   const dir = templatePath.slice(1);
+  const draft = readDraft(fileURLToPath(new URL("./tech.md", import.meta.url)));
+  write(dir + "post.html", techPage({...draft, url:templatePath + "post.html"}, renderLayout));
   for (const [name, content] of Object.entries(templateFiles(data))) write(dir + name, content);
   const body = `<article class="post-article experiment figure-guide" id="top">
     ${languageToolbar(true)}
@@ -279,7 +375,7 @@ export function buildExperimentTemplate(renderLayout, write) {
   </article>
   <script>(()=>{\n${behavior}\n${templateJS}\n})();</script>`;
   write(dir+"index.html",renderLayout(body,{
-    title:templateTitle, isPost:true, permalink:site.canonical+templatePath,
+    title:templateTitle, isPost:true, unlisted:true, permalink:site.canonical+templatePath,
     ogDescription:"The homepage link blue, two editable figures and bilingual Markdown templates for experiment notes.",
     extraHead:`<script>document.documentElement.classList.add("post-page")</script>
     <style>${css}${compareCSS}${templateCSS}</style>`
@@ -287,16 +383,21 @@ export function buildExperimentTemplate(renderLayout, write) {
 }
 
 export function techPage(post, renderLayout) {
+  return renderTechPage(post, renderLayout).html;
+}
+
+function renderTechPage(post, renderLayout) {
   const essay = post.layout === "essay";
   const edition = essay ? essayEdition : experimentEdition;
   const files = essay ? {} : experimentFiles(post);
   const { draw } = files;
   const en = edition(post, files, false);
   const translation = post.srcPath.replace(/\.md$/, ".ko.md");
-  let ko;
+  let ko, koTitle;
   if (existsSync(translation)) {
     const {data: meta, content} = matter(read(translation));
     if (meta.layout !== post.layout + "-translation" || !meta.title) throw new Error("Invalid translation " + translation);
+    koTitle = meta.title;
     ko = edition({...post, srcPath:translation, title:meta.title, subtitle:meta.subtitle, takeaway:meta.takeaway, markdownContent:content}, files, true);
     if (ko.shape !== en.shape) throw new Error("Check sections, controls, details and links in " + translation);
   }
@@ -318,21 +419,26 @@ export function techPage(post, renderLayout) {
   ${draw ? `<script>(()=>{ const src = document.querySelector('a[download="results.json"]');
     const experiment = src ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(src.href.split(",")[1]), c=>c.charCodeAt(0)))) : {records: []};\n${draw}\n})();</script>` : ""}`;
   const image = post.shareImage;
-  return renderLayout(inner, { title, isPost:true, permalink,
+  const html = renderLayout(inner, { title, isPost:true, unlisted:!essay || !post.listed, permalink,
     ogImage:image?.path, ogWidth:image?.width, ogHeight:image?.height, ogAlt:escape(image?.alt || ""),
     ogDescription:escape(post.takeaway || post.subtitle || post.title),
     extraHead: `<script>document.documentElement.classList.add("post-page")</script>
-    ${post.listed ? "" : '<meta name="robots" content="noindex">'}<style>${css}${figureStyle}</style>` });
+    <style>${css}${figureStyle}</style>` });
+  return { html, questions:en.questions, koTitle };
 }
 
-// Reuse the published layout and inline its styles for a self-contained local file.
-export function previewTechPost(path, renderLayout) {
+export function readDraft(path) {
   const { data, content } = matter(read(path));
   if (!["experiment", "essay"].includes(data.layout)) throw new Error("Preview an experiment or an essay.");
   const date = new Date(data.date);
   const slug = basename(path, ".md").replace(/^\d{4}-\d{2}-\d{2}-/, "");
-  const url = "/" + data.categories.join("/") + "/" + date.toISOString().slice(0,10).replaceAll("-", "/") + "/" + slug + ".html";
-  return techPage({...data, date, srcPath:resolve(path), markdownContent:content, listed:false, slug, url}, renderLayout)
+  const url = data.layout === "experiment" ? `/experiments/${slug}/` : "/" + data.categories.join("/") + "/" + date.toISOString().slice(0,10).replaceAll("-", "/") + "/" + slug + ".html";
+  return {...data, date, srcPath:resolve(path), markdownContent:content, listed:false, slug, url};
+}
+
+// Reuse the published layout and inline its styles for a self-contained local file.
+export function previewTechPost(path, renderLayout) {
+  return techPage(readDraft(path), renderLayout)
     .replace(/<link rel="stylesheet" href="\/(assets\/css\/[\w-]+\.css)[^"]*">/g,
       (_, file) => `<style>${read(new URL("../" + file, import.meta.url))}</style>`)
     .replace(/<link rel="(?:stylesheet|icon)"[^>]*>/g, "")

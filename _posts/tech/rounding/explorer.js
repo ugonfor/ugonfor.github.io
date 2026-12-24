@@ -191,7 +191,7 @@ function connectBeyond(){
   updateBlock(blockMax);
 
   const record='#';
-  const essay='illusion-of-precision.html'+(ko?'?lang=ko':'');
+  const essay='/tech/2026/12/19/illusion-of-precision.html'+(ko?'?lang=ko':'');
   const ref=record+'q';
   const te='https://docs.nvidia.com/deeplearning/transformer-engine/examples/fp8_primer.html';
   // The first line names the case, the second gives the consequence.
