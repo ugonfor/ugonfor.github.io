@@ -243,6 +243,231 @@ def single(archive=None):
                 prompts_per_test=NTEST,grp=G,lr=LR,eps=EPS,features=FEATURE,
                 fits=len(SEEDS)*len(out)*2*len(ARMS),panels=out)
 
+# Event simulation and learning with variable answer length, no rejected jobs.
+Q_SEEDS = tuple(range(81200,81456))
+Q_WAVES, Q_TEST = 12, 2048
+Q_RULES = ("fifo","long","short")
+Q_LENGTH = np.repeat([2,8],32)
+Q_MASK = np.arange(8)[None,:] < Q_LENGTH[:,None]
+
+
+def signed_tokens(rng, shape):
+    """Represent choices in correct/incorrect coordinates without changing logits.
+
+    For sign y in {-1,+1}, P(correct) = sigmoid(w @ (y*x)). Coupled uniform
+    draws therefore sample the same policy as ordinary Bernoulli draws.
+    """
+    x=rng.standard_normal((*shape,FEATURE))
+    return x*np.where(x.sum(-1,keepdims=True)>0,1.,-1.)
+
+
+def warm_start(rng):
+    w=signed_tokens(rng,(96,)).sum(0)
+    return 2*w/np.linalg.norm(w)
+
+
+def q_wave(rng):
+    arrivals=np.tile(np.repeat(np.arange(1,5),8),2)
+    arrivals[32:]+=2
+    return (arrivals,rng.permutation(64),signed_tokens(rng,(64,8)),rng.random((64,G,8)))
+
+
+def service_order(arrival, ties, rule):
+    """Release at integer virtual ticks. One update takes one tick."""
+    n=len(arrival)
+    priority={'fifo':np.zeros(64), 'long':8-Q_LENGTH, 'short':Q_LENGTH-2}[rule]
+    key=priority*1000+arrival*64+ties
+    pending=np.ones_like(arrival,dtype=bool)
+    order=[]
+    rows=np.arange(n)[:,None]
+    for tick in range(1,17):
+        ready=(arrival<=tick)&pending
+        assert np.all(ready.sum(axis=1)>=4)
+        idx=np.where(ready,key,np.inf).argsort(axis=1)[:,:4]
+        assert ready[rows,idx].all()
+        pending[rows,idx]=False
+        order.append(idx)
+    assert not pending.any()
+    return np.stack(order,axis=1)
+
+
+def conditional_gradients(old,p,active,x):
+    """Exact expected token-clipped and fresh gradients for each group.
+
+    Tokens are independent given the prompt. a=1 denotes a correct token.
+    R=1 iff all tokens are correct. Under the behaviour policy let s=P(R=1).
+    For an answer of reward R, E[R-mean|R]=(1-1/G)*(R-s). Split the
+    distribution into success, correct token in a failure and wrong token.
+    Their masses are s, old-s and 1-old. Clipping uses the sign of R-s.
+    """
+    s=np.prod(np.where(active,old,1.),axis=-1,keepdims=True)
+    new=np.prod(np.where(active,p,1.),axis=-1,keepdims=True)
+    yes=p/old
+    no=(1-p)/(1-old)
+    pos=(1-s)*yes*(1-p)*(yes<=1+EPS)
+    correct_failure=(old-s)*yes*(1-p)*(yes>=1-EPS)
+    wrong=(1-old)*no*p*(no>=1-EPS)
+    weight=(1-1/G)*active/active.sum(-1,keepdims=True)
+    old_c=weight*s*(pos-correct_failure+wrong)
+    fresh_c=weight*new*(1-p)
+    return (np.einsum("nji,njid->njd",old_c,x),
+            np.einsum("nji,njid->njd",fresh_c,x))
+
+
+def q_step(x,u,active,source,w):
+    logit=lambda a: np.einsum("ni,njti->njt",a,x)
+    z0,z1=logit(source),logit(w)
+    old,p=1/(1+np.exp(-z0)),1/(1+np.exp(-z1))
+    assert old.min()>0 and old.max()<1
+    act=u<old[:,:,None,:]
+    use=active[:,:,None,:]
+    length=active.sum(-1)
+    r=(act | ~use).all(-1).astype(float)
+    adv=(r-r.mean(-1,keepdims=True))[...,None]
+    ratio=np.where(act,(p/old)[:,:,None,:],((1-p)/(1-old))[:,:,None,:])
+    cut=((adv>0)&(ratio>1+EPS))|((adv<0)&(ratio<1-EPS))
+    weights=np.where(use&~cut,ratio*adv*(act-p[:,:,None,:]),0.).mean(2)
+    grad=np.einsum("njt,njtd->nd",weights/length[...,None],x)/4
+    clip=(cut&use).sum((2,3))*100/(G*length)
+    kl=np.logaddexp(0.,z1)-np.logaddexp(0.,z0)+old*(z0-z1)
+    seq_kl=(active*kl).sum(-1)
+    assert kl.min()>-1e-12
+    g,f=conditional_gradients(old,p,active,x)
+    err2=((g-f)**2).sum(-1)
+    norm2=(f**2).sum(-1)
+    return w+LR*grad, (seq_kl,clip,err2,norm2)
+
+
+def population(w):
+    # Independence of token inputs gives exact greedy sequence accuracy.
+    cos=w.sum(1)/(np.linalg.norm(w,axis=1)*np.sqrt(FEATURE))
+    hit=1-np.arccos(np.clip(cos,-1,1))/np.pi
+    return 100*np.stack([hit**2,hit**8],axis=1)
+
+
+def q_test(weights,rngs):
+    totals={k:[] for k in weights}
+    for length in (2,8):
+        sums={k:np.zeros(len(rngs)) for k in weights}
+        for _ in range(Q_TEST//128):
+            test=np.stack([signed_tokens(rng,(128,length)) for rng in rngs])
+            for k,w in weights.items():
+                score=np.einsum('njti,ni->njt',test,w)
+                sums[k]+=(score>0).all(-1).sum(1)
+        for k,v in sums.items():
+            totals[k].append(100*v/Q_TEST)
+    return {k:np.stack(pair,axis=1) for k,pair in totals.items()}
+
+
+def queue(archive=None):
+    rngs=[np.random.default_rng(i) for i in Q_SEEDS]
+    n=len(rngs)
+    rows=np.arange(n)[:,None]
+    w0=np.stack([warm_start(r) for r in rngs])
+    keys=[mode+'_'+rule for mode in ('lag','fresh') for rule in Q_RULES]
+    weights={k:w0.copy() for k in keys}
+    # Accumulate by response length: jobs, lag, sequence KL, clipping,
+    # squared expectation error, squared fresh gradient norm.
+    logs={k:np.zeros((n,2,6)) for k in keys}
+    lengths={r:np.zeros((16,2),dtype=int) for r in Q_RULES}
+    traces={}
+    path={k:[population(w0).mean(0).round(6).tolist()] for k in keys}
+    for wave in range(Q_WAVES):
+        arrival,ties,features,coins=(np.stack(v) for v in zip(*(q_wave(r) for r in rngs)))
+        if not wave:traces=dict(seed=Q_SEEDS[0],arrival=arrival[0].tolist(),ties=ties[0].tolist())
+        for rule in Q_RULES:
+            order=service_order(arrival,ties,rule)
+            if not wave:traces[rule]=order[0].tolist()
+            snap=weights['lag_'+rule].copy()
+            for step in range(16):
+                idx=order[:,step]
+                x,u,mask=features[rows,idx],coins[rows,idx],Q_MASK[idx]
+                types=Q_LENGTH[idx][...,None]==np.array([2,8])
+                lengths[rule][step]+=types.sum((0,1))
+                for mode in ('lag','fresh'):
+                    name=mode+'_'+rule
+                    w=weights[name]
+                    source=snap if mode=='lag' else w
+                    weights[name],diag=q_step(x,u,mask,source,w)
+                    if mode=='fresh':
+                        assert abs(diag[0]).max()<1e-12 and not diag[1].any()
+                        assert diag[2].max()<1e-22
+                    ones=np.ones_like(idx)
+                    lag=step if mode=='lag' else 0
+                    stats=np.stack((ones,ones*lag,*diag),axis=-1)
+                    logs[name]+=np.einsum("njt,nji->nti",types,stats)
+        for k,w in weights.items():
+            path[k].append(population(w).mean(0).round(6).tolist())
+    for counts in lengths.values():
+        assert (counts.sum(1)==4*n*Q_WAVES).all()
+        assert (counts.sum(0)==32*n*Q_WAVES).all()
+    test=q_test(weights,rngs)
+    indices=np.random.default_rng(903114).integers(0,n,(20000,n))
+    raw,arms,samples={},{},{}
+    for name,w in weights.items():
+        s=logs[name]
+        assert np.all(s[:,:,0]==32*Q_WAVES)
+        assert np.all(s[:,:,1].sum(1)==(480*Q_WAVES if name.startswith('lag') else 0))
+        hit=population(w)
+        assert abs((hit-test[name]).mean(0)).max()<.25
+        metrics={'macro':hit.mean(1),'test':test[name].mean(1)}
+        for j,label in enumerate(['short','long']):
+            metrics[label]=hit[:,j]
+            metrics[label+'_test']=test[name][:,j]
+            for i,cat in enumerate(['lag','kl','clip'],1):
+                metrics[label+'_'+cat]=s[:,j,i]/s[:,j,0]
+            metrics[label+'_err']=100*np.sqrt(s[:,j,4]/s[:,j,5])
+        samples[name]=metrics
+        arms[name]=dict(summary={k:summarize(v,indices) for k,v in metrics.items()},curve=path[name])
+        raw[name]=dict(samples={k:v.round(12).tolist() for k,v in metrics.items()},
+                       final_weights=w.round(14).tolist(),diagnostics=s.tolist())
+    delta={}
+    for rule in ['long','short']:
+        for mode in ['lag','fresh','interaction']:
+            contrasts={}
+            for k in samples['lag_fifo']:
+                d=lambda m: samples[m+'_'+rule][k]-samples[m+'_fifo'][k]
+                v=d(mode) if mode!='interaction' else d('lag')-d('fresh')
+                contrasts[k]=dict(ci=summarize(v,indices),wins=int((v>0).sum()),ties=int((v==0).sum()))
+            delta[mode+'_'+rule]=contrasts
+    if archive:
+        Path(archive).mkdir(exist_ok=True,parents=True)
+        (Path(archive)/'queue-seeds.json').write_text(json.dumps(dict(seeds=Q_SEEDS,results=raw),
+                            allow_nan=False,separators=(",",":"))+"\n")
+    return dict(numpy=np.__version__,seeds=[Q_SEEDS[0],Q_SEEDS[-1]],waves=Q_WAVES,updates=16*Q_WAVES,
+                test_per_length=Q_TEST,grp=G,lr=LR,eps=EPS,fits=len(Q_SEEDS)*len(keys),
+                trace=traces,lag_length={k:v.tolist() for k,v in lengths.items()},arms=arms,delta=delta)
+
+# Exact counterexample for token weighting with an all-correct reward.
+def token_example():
+    # A correct token gets probability q under the sampler and p under
+    # the current policy. All token outputs are independent. No clipping
+    # is triggered by the ratios below. Sum out every answer for L<=12.
+    q,p=.65,.70
+    assert 1-EPS < (1-p)/(1-q) < p/q < 1+EPS
+    outcomes=[]
+    for length in range(1,13):
+        # First token's logit. The zero columns cancel other coordinates.
+        identity=np.zeros((1,1,length,1))
+        identity[0,0,0,0]=1
+        src=np.full((1,1,length),q)
+        cur=np.full_like(src,p)
+        estimated,fresh=conditional_gradients(src,cur,np.ones_like(src,dtype=bool),identity)
+        direct=0.
+        for answer in range(1<<length):
+            k=answer.bit_count()
+            prob=q**k*(1-q)**(length-k)
+            mean_adv=(1-1/G)*(int(k==length)-q**length)
+            ratio_score=p/q*(1-p) if answer&1 else -(1-p)/(1-q)*p
+            direct+=prob*mean_adv*ratio_score/length
+        analytic=(q/p)**(length-1)
+        assert abs(direct-estimated.item())<1e-14
+        assert abs(direct/fresh.item()-analytic)<1e-11
+        outcomes.append(dict(length=length,strings=1<<length,token=direct,
+                             fresh=fresh.item(),relative=100*analytic))
+    return dict(sampler=q,current=p,epsilon=EPS,group=G,outcomes=outcomes,
+                strings=sum(x['strings'] for x in outcomes))
+
 
 def main():
     import argparse
@@ -254,6 +479,9 @@ def main():
         measure([2], "Recalculate six filters", "채택 규칙 6개 재계산", csc),
         measure([3,4,5], "Binary policy · 128 matched seeds", "이진 정책 · 시드 128쌍",
                 lambda:single(args.raw)),
+        measure([6,7], "Response priority · 256 matched seeds", "응답 우선순위 · 시드 256쌍",
+                lambda:queue(args.raw)),
+        measure([8], "Exact token gradients", "토큰별 기대 기울기 전수 계산", token_example),
     ]
     print(json.dumps(dict(code_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
                           python=python_version(), records=records,

@@ -87,3 +87,32 @@
  .rs-interval .rs-shelf {gap:1px 6px}
  .rs-interval .rs-shelf span+span {margin-left:auto}
 }
+.rs-two {background:var(--fig-ink)}
+.rs-eighth {background:var(--fig-accent)}
+.rs-eights i {width:15px;height:10px;display:inline-block;margin-inline:10px 5px}
+.rs-wrow,.rs-rule {margin-top:17px}
+.rs-wrow b,.rs-metric b {font-weight:600}
+.rs-wrow .rs-shelf {margin-bottom:5px}
+.rs-timeline {display:grid;grid-template-columns:repeat(16,minmax(0,1fr));gap:4px;text-align:center}
+.rs-timeline.rs-key {margin-top:4px}
+.rs-jobs {display:grid;grid-template-rows:repeat(4,10px);gap:2px}
+.rs-update {text-align:center;margin-top:3px}
+.rs-rule>span {font-weight:600}
+.rs-metric {display:grid;grid-template-columns:72px minmax(0,1fr) 82px;align-items:center;font-size:.95em;margin-top:4px}
+.rs-metric b {text-align:right}
+.rs-metric>div:not(.rs-shelf) {height:11px;background:var(--fig-panel)}
+.rs-metric i {display:block;height:100%}
+.rs-mticks {margin:0 -4px;position:relative}
+.rs-mticks span:nth-child(2) {position:absolute;left:50%;transform:translateX(-50%)}
+.rs-lengths {grid-template-columns:repeat(12,minmax(0,1fr));margin:44px 0 0;height:178px}
+.rs-lengths .rs-bin b {font-size:.92em;white-space:nowrap}
+.rs-lengths .rs-bin i {width:62%}
+@media(max-width:560px){
+ .rs-timeline {gap:2px;font-size:12px}
+ .rs-metric {grid-template-columns:60px minmax(0,1fr) 64px}
+ .rs-lengths .rs-bin b {font-size:11px}
+ .rs-lengths .rs-bin {font-size:12px}
+ .rs-lengths .rs-bin:first-child b {align-self:flex-start}
+ .rs-lengths .rs-bin:last-child b {align-self:flex-end}
+ .rs-eights i {margin-left:4px;width:12px}
+}
