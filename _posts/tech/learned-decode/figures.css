@@ -1,0 +1,130 @@
+/* Inline, bilingual experiment graphics. Geometry is shared with the text export. */
+.experiment .ld {
+  --ink:var(--fig-ink); --blue:var(--fig-accent); --gray:var(--fig-gray); --quiet:var(--fig-muted);
+  border-block:1px solid var(--gray);padding:16px 0;
+  font:14px/1.5 system-ui,-apple-system,sans-serif;font-variant-numeric:tabular-nums;
+  color:var(--ink);word-break:keep-all;letter-spacing:0;min-width:0;
+}
+.experiment .ld [hidden] {display:none!important}
+.experiment .ld-cover {margin:24px 0 10px}
+.experiment .ld-times table {font-size:.85em;font-variant-numeric:tabular-nums}
+.experiment .ld-times :is(th,td) {padding:7px 5px}
+.experiment .ld-times td {white-space:nowrap}
+.ld * {box-sizing:border-box}
+.ld b,.ld strong {color:inherit;font-weight:630}
+.ld .ld-title {display:flex;align-items:baseline;justify-content:space-between;gap:4px 15px;flex-wrap:wrap}
+.ld .ld-title strong {font-size:1.08em;line-height:1.45}
+.ld .ld-title span,.ld .ld-note {font-size:.93em;color:var(--quiet);font-weight:400}
+.ld .ld-blue {color:var(--blue)}
+.ld .ld-answer {
+  font:500 1.03em/1.55 ui-monospace,SFMono-Regular,Consolas,monospace;
+  white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;letter-spacing:.005em;
+  padding:10px 0 11px;color:var(--ink);
+}
+.ld .ld-banner {border-left:2px solid var(--blue);margin:14px 0 20px;padding:3px 0 3px 14px}
+.ld .ld-banner .ld-answer {padding:1px 0}
+.ld .ld-bar {display:grid;grid-template-columns:8.4em 1fr 2.6em;align-items:center;gap:12px;margin:10px 0;font-size:.98em}
+.ld .ld-bar>:last-child {text-align:right;font-weight:640}
+.ld .ld-strip {display:flex;width:100%;height:21px;gap:0;overflow:hidden}
+.ld .ld-strip>i {display:block;height:100%;background:currentColor;box-shadow:inset -1px 0 white;flex-basis:0;min-width:0}
+.ld .ld-strip>i:last-child:not(.ld-focus) {box-shadow:none}
+.ld .ld-strip>i.ld-tip {background:var(--blue)}
+.ld .ld-strip>i.ld-off {background:var(--fig-grid)}
+.ld .ld-strip>i.ld-before {background:var(--gray)}
+.ld .ld-strip>i.ld-focus {background:var(--blue);box-shadow:inset 0 -3px var(--ink),inset -1px 0 white}
+.ld .ld-small {color:var(--quiet);font-size:.91em}
+.ld .ld-bars {margin-top:13px}
+.ld .ld-summary {display:flex;align-items:baseline;gap:8px 22px;flex-wrap:wrap;margin-top:9px}
+.ld .ld-summary b {font-weight:680;white-space:nowrap}
+.ld .ld-divider {border-top:1px solid var(--fig-grid);padding-top:12px;margin-top:14px}
+.ld .ld-axis {position:relative;height:142px;margin:12px 21px 0 32px;overflow:visible}
+.ld .ld-axis.ld-cost {height:186px;margin-top:24px}
+.ld .ld-cost .ld-cross {width:10px;height:10px;border-width:2px}
+.ld .ld-summary+.ld-note {margin-top:10px}
+.ld .ld-grid {position:absolute;inset-inline:0;display:block;border-top:1px solid var(--fig-grid);pointer-events:none}
+.ld .ld-grid.ld-ref {border-color:var(--fig-axis);border-top-style:dashed}
+.ld .ld-grid b {position:absolute;right:calc(100% + 8px);top:-1px;transform:translateY(-50%);font-weight:450;font-style:normal;font-size:.83em;color:var(--quiet);white-space:nowrap}
+.ld .ld-axis svg {position:absolute;top:0;left:0;width:100%;height:100%;overflow:visible}
+.ld .ld-axis polyline {fill:none;stroke:currentColor;stroke-width:2;vector-effect:non-scaling-stroke;stroke-linecap:round;stroke-linejoin:round}
+.ld .ld-axis .ld-faint {stroke-dasharray:4 4}
+.ld .ld-guide {position:absolute;inset-block:0;width:1px;background:var(--fig-axis);pointer-events:none}
+.ld .ld-point {width:8px;height:8px;position:absolute;display:block;background:white;border:1.7px solid currentColor;border-radius:50%;transform:translate(-50%,-50%)}
+.ld .ld-point.ld-blue {width:7px;height:7px;background:var(--blue);border-radius:0;transform:translate(-50%,-50%) rotate(45deg)}
+.ld .ld-point.ld-faint {width:7px;height:7px;border-radius:0;background:white}
+.ld .ld-point.ld-on {outline:1px solid currentColor;outline-offset:2px;z-index:1}
+.ld .ld-labels {position:relative;margin:10px 21px 0 32px;height:20px;font-size:.84em;color:var(--quiet)}
+.ld .ld-labels>span {position:absolute;transform:translateX(-50%);white-space:nowrap}
+.ld .ld-labels>.ld-on {font-weight:700;color:var(--blue)}
+.ld .ld-key {display:flex;align-items:baseline;gap:5px 18px;flex-wrap:wrap;min-height:22px;margin:12px 0 16px;font-size:.96em}
+.ld .ld-key>span {display:inline-flex;align-items:baseline;gap:6px}
+.ld .ld-key>span::before {content:"";align-self:center;display:inline-block;width:6px;height:6px;border-radius:50%;border:1.7px solid currentColor}
+.ld .ld-key>.ld-blue::before {border-radius:0;transform:rotate(45deg);background:currentColor;width:5px;height:5px}
+.ld .ld-key>.ld-faint::before {border-radius:0;width:5px;height:5px}
+.ld .ld-ctrl,.ld .ld-settings {display:flex;align-items:center;gap:8px;flex-wrap:wrap;margin-top:13px}
+.ld .ld-settings {margin-bottom:10px}
+.ld .ld-ctrl label {font-weight:500}
+.ld .ld-ctrl input[type=range] {flex:1;min-width:54px;height:34px;padding:1px 0;margin:0 3px}
+.ld .ld-ctrl output {color:var(--blue);min-width:5ch;text-align:right;font-weight:640}
+.ld .ld-settings label {display:flex;align-items:center;gap:7px;flex:0 1 auto;max-width:100%;color:var(--quiet);font-size:.94em}
+.ld .ld-settings select {min-height:32px;max-width:100%;min-width:0}
+.ld :is(button,select,input):focus-visible {outline:2px solid var(--blue);outline-offset:3px}
+.ld .ld-ctrl button {font:650 15px/1 system-ui;width:34px;height:34px;padding:0;display:grid;place-items:center}
+.ld .ld-ctrl button:disabled {opacity:.38;cursor:default;background:white}
+.ld .ld-title+.ld-key {margin-top:10px}
+.ld .ld-compare {display:grid;grid-template-columns:7em repeat(5,minmax(0,1fr));gap:4px;align-items:center;margin:5px 0}
+.ld .ld-compare>div {display:grid;place-items:center;font-family:ui-monospace,SFMono-Regular,Consolas,monospace;font-size:17px;line-height:1.3;padding:8px 0;background:var(--fig-panel)}
+.ld .ld-compare>div.ld-good {background:var(--fig-accent-wash);color:var(--blue);font-weight:700}
+.ld .ld-compare>div.ld-add {background:var(--ink);color:white;font-weight:700}
+.ld .ld-compare>div.ld-miss {text-decoration:line-through;color:var(--quiet)}
+.ld .ld-compare>div.ld-null {color:var(--quiet);background:white}
+.ld .ld-steps {margin-block:15px}
+.ld .ld-focus-line {font:500 1rem/1.6 ui-monospace,SFMono-Regular,Consolas,monospace;overflow-wrap:anywhere;word-break:break-all;white-space:pre-wrap;margin:14px 0;background:var(--fig-panel);padding:11px 12px}
+.ld .ld-focus-line mark {padding:1px 0;color:white;background:var(--blue)}
+.ld .ld-focus-line span {color:var(--quiet);opacity:.85}
+.ld .ld-report {color:var(--ink);margin-top:9px;font-size:.95em}
+.ld .ld-board {width:100%;display:grid;align-items:center;text-align:right;gap:0;font-size:.94em;margin:12px 0 5px}
+.ld .ld-board [role="row"]>span {padding:7px 0;min-width:0;border-bottom:1px solid var(--fig-grid);white-space:nowrap}
+.ld .ld-board .ld-left {text-align:left}
+.ld .ld-board .ld-col {font-size:.92em;color:var(--quiet);border-color:var(--gray)}
+.ld .ld-board .ld-strong {color:var(--blue);font-weight:670}
+.ld .ld-board .ld-win {color:var(--blue);font-weight:670;text-decoration:underline;text-underline-offset:3px}
+.ld .ld-board .ld-ar {color:var(--quiet)}
+.ld .ld-board .ld-pick {color:var(--blue);font-weight:600}
+.ld .ld-board .ld-zero {font-weight:540}
+.ld .ld-timing-row {display:grid;grid-template-columns:7.3em 1fr 4.2em;gap:9px;align-items:center;margin-top:7px;font-size:.98em}
+.ld .ld-timing-row b {text-align:right;font-weight:600}
+.ld .ld-track {height:18px;position:relative;background:var(--fig-panel);margin:1px 0}
+.ld .ld-track i {height:100%;display:block;background:currentColor}
+.ld .ld-track em {position:absolute;top:-4px;height:26px;width:0;border-left:1px dashed var(--fig-axis)}
+.ld .ld-runtime {margin:18px 0 8px}
+.ld .ld-runtime+.ld-runtime {margin-top:24px}
+.ld .ld-runtime .ld-title {font-weight:580;font-size:.96em}
+.ld .ld-noise .ld-bar {grid-template-columns:8em 1fr 3em}
+.ld .ld-noise .ld-bar i {display:block;height:15px;background:currentColor}
+.ld .ld-noise .ld-bar .ld-dashed {background:repeating-linear-gradient(130deg,transparent 0,transparent 2px,var(--ink) 2px,var(--ink) 3px);border:1px solid var(--ink)}
+.ld .ld-compact {margin:11px 0}
+@media(max-width:580px) {
+ .experiment .ld {font-size:13px}
+ .ld .ld-bar {grid-template-columns:6.65em 1fr 2.3em;gap:7px}
+ .ld .ld-axis {height:126px}
+ .ld .ld-key {gap:4px 11px}
+ .ld .ld-compare {grid-template-columns:5.6em repeat(5,minmax(0,1fr));gap:3px}
+ .ld .ld-compare>div {padding:6px 0}
+ .ld .ld-board {font-size:.9em}
+ .ld .ld-ctrl,.ld .ld-settings {gap:6px}
+ .ld .ld-ctrl button {height:39px;width:37px}
+ .ld .ld-settings select {min-height:37px}
+ .ld .ld-ctrl label,.ld .ld-ctrl output {font-size:.96em}
+ .ld .ld-focus-line {font-size:.91rem}
+ .ld .ld-timing-row {grid-template-columns:6.4em 1fr 3.7em;gap:6px}
+ .ld .ld-noise .ld-bar {grid-template-columns:6.9em 1fr 2.6em}
+}
+@media(max-width:376px) {
+ .ld .ld-labels {font-size:10px}
+ .ld .ld-labels,.ld .ld-axis {margin-left:27px;margin-right:18px}
+ .ld .ld-board.ld-models {font-size:10.6px}
+ .ld .ld-key {font-size:.9em}
+ .ld .ld-ctrl button {width:32px}
+}
+@media(forced-colors:active){.ld .ld-strip>i,.ld .ld-track i {outline:1px solid currentColor;outline-offset:-1px}}
+@media print{.ld .ld-ctrl,.ld .ld-settings {display:none}.ld {-webkit-print-color-adjust:exact;print-color-adjust:exact}}
