@@ -128,3 +128,20 @@
   .experiment .rs-scores :is(th,td) {padding-inline:2px}
   .experiment .rs-scores th:first-child {width:34%;font-size:.94em;white-space:normal}
 }
+.rs-color-key {margin-top:12px}
+.rs-color-key i:first-child {margin-left:0}
+.rs-ribbon {display:grid;grid-template-columns:60px minmax(0,1fr);align-items:center;gap:7px 3px;margin-top:11px;font-size:.88em}
+.rs-ribbon div {display:grid;grid-template-columns:repeat(64,minmax(0,1fr));gap:1px;height:17px}
+.rs-ribbon .rs-now {outline:2px solid var(--fig-ink);outline-offset:2px;z-index:1}
+#rs-pick-read {min-width:3ch}
+.rs-choice-out {margin-top:10px}
+.rs-choice-out b {color:var(--fig-accent)}
+.experiment .rs-decide th:first-child {width:24%}
+.experiment .rs-curriculum th:first-child {width:38%}
+.experiment .rs-curriculum thead th {white-space:normal}
+@media(max-width:560px){
+ .rs-ribbon {grid-template-columns:52px minmax(0,1fr)}
+ .experiment .rs-curriculum th:first-child {width:33%}
+ .experiment .rs-curriculum thead th {font-size:.88em}
+ .experiment .rs-decide th:first-child {width:22%}
+}

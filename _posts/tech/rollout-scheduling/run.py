@@ -1,6 +1,6 @@
 """Rollout scheduling notebook. Python 3.12.12 with numpy==2.4.3.
 Run python3 run.py > replay.json. Add --raw DIRECTORY for per-seed data. Timing and start dates will vary.
-Figures 9 and 10 need prepared/ from the reproduction archive.
+Figures 9 through 12 need prepared/ from the reproduction archive.
 Use --synthetic-only for figures 1 through 8 with no prepared data.
 This code recomputes the CSC masks and trains small policies. It does NOT train
 the language model in Zhang (2026), whose reported numbers are inputs.
@@ -660,6 +660,126 @@ def readout(directory,archive=None):
                 train_per_type=R_TRAIN,test_per_type=R_TEST,grp=G,lr=LR,eps=EPS,
                 fits=len(R_SEEDS)*len(arms),inputs=sources,baseline=baseline,arms=arms,delta=delta)
 
+# Controlled adaptation of ICML 2026 GAS, equations (7)–(8), two levels.
+C_SEEDS=tuple(range(95000,95128))
+C_POLICIES=('balanced','ucb','blend','window50','shuffle','sum_norm')
+
+
+def curriculum_random(seed):
+    rng=np.random.default_rng(seed)
+    jobs=np.stack([rng.permutation(1024)[:512].reshape(128,4) for _ in range(2)])
+    coins=rng.random((2,128,4,8))
+    first=rng.integers(2)
+    order=rng.permutation(np.arange(2,128))
+    return jobs,coins,first,order
+
+
+def curriculum_fit(rule,x,base,y,tape,prior=None):
+    jobs,coins,first,order=tape
+    n=len(first)
+    idx=np.arange(n)
+    weights=np.zeros((n,129))
+    counts=np.zeros((n,2),dtype=np.int64)
+    successes=np.zeros((n,2))
+    window=50 if rule=='window50' else 100
+    sizes=np.zeros((n,2,window))
+    trace=np.zeros((n,128),dtype=np.int8)
+    norms=np.zeros((n,128))
+    rewards=np.zeros((n,128),dtype=np.int16)
+    example=[]
+    reversals=np.zeros(n,dtype=int)
+    for step in range(128):
+        if step<2 or rule=='balanced':
+            selected=first if step%2==0 else 1-first
+        elif rule=='shuffle':
+            selected=prior[idx,order[:,step-2]]
+        else:
+            ucb=successes/counts+np.sqrt(np.log(step)/counts)
+            recent=sizes.sum(-1)/np.minimum(counts,window)
+            scale=recent.sum(1,keepdims=True) if rule=='sum_norm' else recent.max(1,keepdims=True)
+            norm=np.divide(recent,scale,out=np.zeros_like(recent),where=scale>0)
+            values=ucb if rule=='ucb' else .7*ucb+.3*norm
+            selected=np.where(values[:,0]==values[:,1],first,values[:,1]>values[:,0]).astype(int)
+            if rule=='blend':
+                reversals+=(ucb[idx,selected]<ucb.max(1))
+                example.append(dict(step=step+1,counts=counts[0].tolist(),
+                             ucb=ucb[0].tolist(),strength=norm[0].tolist(),score=values[0].tolist(),
+                             decision=int(selected[0])))
+        trace[:,step]=selected
+        turn=counts[idx,selected]
+        prompts=jobs[idx,selected,turn]
+        u=coins[idx,selected,turn]
+        feat=x[selected[:,None],prompts]
+        original=base[selected[:,None],prompts]
+        labels=y[selected[:,None],prompts]
+        logit=original+np.einsum('nij,nj->ni',feat,weights)
+        p=1/(1+np.exp(-logit))
+        actions=(u<p[:,:,None]).astype(float)
+        r=(actions==labels[:,:,None]).astype(float)
+        adv=r-r.mean(2,keepdims=True)
+        # Synchronous PPO ratio is 1. No term is clipped on this single step.
+        factor=(adv*(actions-p[:,:,None])).mean(2)
+        grad=np.einsum('ni,nij->nj',factor,feat)/4
+        magnitude=np.linalg.norm(grad,axis=1)
+        weights+=LR*grad
+        counts[idx,selected]+=1
+        successes[idx,selected]+=r.mean((1,2))
+        sizes[idx,selected,turn%window]=magnitude
+        norms[:,step]=magnitude
+        rewards[:,step]=r.sum((1,2))
+    assert np.all(counts.sum(1)==128) and np.all(counts>=1)
+    if rule=='balanced':assert (counts==64).all()
+    if rule=='shuffle':assert (prior.sum(1)==trace.sum(1)).all()
+    pred=np.einsum('nf,ijf->nij',weights,x[:,R_TRAIN:])+base[:,R_TRAIN:]>0
+    hit=pred==y[:,R_TRAIN:]
+    return weights,hit,trace,norms,rewards,example,reversals
+
+
+def curriculum(directory,archive=None):
+    x,base,y,_=cached(directory)
+    tape=tuple(np.stack(v) for v in zip(*(curriculum_random(i) for i in C_SEEDS)))
+    seeds=np.random.default_rng(5330).integers(0,len(C_SEEDS),(20000,len(C_SEEDS)))
+    sdraw,pdraw=paired_resampling()
+    raw,report,points,boot={},{},{},{}
+    prior=None
+    for rule in C_POLICIES:
+        w,hit,trace,norms,rewards,example,reversals=curriculum_fit(rule,x[0],base[0],y,tape,prior)
+        if rule=='blend':
+            prior=trace.copy()
+            demo=example
+            override=reversals.copy()
+        scores=100*hit.mean(2)
+        metrics=dict(short=scores[:,0],long=scores[:,1],macro=scores.mean(1),n_long=trace.sum(1))
+        points[rule]=metrics
+        boot[rule]=np.stack([100*((sdraw@hit[:,j,:].astype(float))*pdraw[j]).sum(1)
+                             for j in (0,1)],axis=1)
+        report[rule]={k:summarize(v,seeds) for k,v in metrics.items()}
+        report[rule]['range_long']=[int(trace.sum(1).min()),int(trace.sum(1).max())]
+        report[rule]['long_by_step']=trace.sum(0).tolist()
+        raw[rule]=dict(choices=trace.tolist(),norms=norms.tolist(),successes=rewards.tolist(),
+                       weights=w.round(14).tolist(),
+                       test_hits=[np.packbits(row).tobytes().hex() for row in hit])
+    diffs={}
+    for a,b in [('blend','ucb'),('blend','balanced'),('blend','shuffle'),
+                ('window50','blend'),('sum_norm','blend'),('ucb','balanced')]:
+        rows={}
+        for field in ['macro','long','short','n_long']:
+            v=points[a][field]-points[b][field]
+            d=dict(ci=summarize(v,seeds),wins=int((v>0).sum()),ties=int((v==0).sum()))
+            if field!='n_long':
+                m=boot[a]-boot[b]
+                j=m.mean(1) if field=='macro' else m[:,int(field=='long')]
+                d['joint']=np.quantile(j,[.025,.975]).round(6).tolist()
+            rows[field]=d
+        diffs[a+'-'+b]=rows
+    if archive:
+        Path(archive).mkdir(exist_ok=True,parents=True)
+        obj=dict(seeds=C_SEEDS,results=raw,example=demo)
+        (Path(archive)/'curriculum-seeds.json').write_text(json.dumps(obj,allow_nan=False,separators=(",",":"))+"\n")
+    return dict(numpy=np.__version__,seeds=[C_SEEDS[0],C_SEEDS[-1]],updates=128,grp=G,lr=LR,
+                fits=len(C_SEEDS)*len(C_POLICIES),arms=report,delta=diffs,
+                reversals=int(override.sum()),first_seed=demo,sample_choices=prior[0].tolist())
+
 
 def main():
     import argparse
@@ -683,6 +803,8 @@ def main():
     if not args.synthetic_only:
         records.append(measure([9,10], "Frozen Qwen readout · 128 matched seeds",
                        "Qwen 출력층 · 시드 128쌍",lambda:readout(args.prepared,args.raw)))
+        records.append(measure([11,12], "Difficulty selection · 128 matched seeds",
+                       "난이도 선택 · 시드 128쌍",lambda:curriculum(args.prepared,args.raw)))
     print(json.dumps(dict(code_sha256=sha256(Path(__file__).read_bytes()).hexdigest(),
                           python=python_version(), records=records,
                           total_fits=sum(r.get('fits',0) for r in records)),

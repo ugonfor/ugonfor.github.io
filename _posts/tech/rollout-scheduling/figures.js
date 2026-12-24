@@ -93,7 +93,22 @@ function updateRanges(){
     mark.style.width=(pos(b)-pos(a))+'%';
   });
 }
-function updateScheduling(){ updateAssignment(); updateGate(); updateMixture(); updateService(); updateIndicator(); updateReadout(); updateRanges(); }
+function updateSelection(){
+  const n=Number(rsGet('#rs-pick').value);
+  const record=experiment.records[6].first_seed[n-3];
+  rsGet('#rs-pick-read').textContent=n;
+  rsAll('.rs-ribbon i').forEach((mark,k)=>mark.classList.toggle('rs-now',k===n-1));
+  rsAll('.rs-choice').forEach((row,i)=>{
+    row.querySelectorAll('td').forEach((cell,k)=>{
+      cell.textContent=record[['ucb','strength','score'][k]][i].toFixed(3);
+    });
+  });
+  const type=i=>i===0?rsText('2 digits','두 자리'):rsText('8 digits','여덟 자리');
+  const [a,b]=record.ucb;
+  rsGet('#rs-high').textContent=a===b?rsText('Tie','동점'):type(+(b>a));
+  rsGet('#rs-chosen').textContent=type(record.decision);
+}
+function updateScheduling(){ updateAssignment(); updateGate(); updateMixture(); updateService(); updateIndicator(); updateReadout(); updateRanges(); updateSelection(); }
 for(const evt of ['input','change'])document.addEventListener(evt,e=>{
   if(e.target.id==='rs-max') updateAssignment();
   if(e.target.id==='rs-gate') updateGate();
@@ -102,8 +117,10 @@ for(const evt of ['input','change'])document.addEventListener(evt,e=>{
   if(e.target.id==='rs-indicator') updateIndicator();
   if(e.target.id==='rs-path') updateReadout();
   if(e.target.id==='rs-draw') updateRanges();
+  if(e.target.id==='rs-pick') updateSelection();
 });
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-rs-seventh]')) { rsGet('#rs-pick').value=7; updateSelection(); }
   if(e.target.closest('[data-rs-centre]')) { rsGet('#rs-share').value=50; updateMixture(); }
   if(e.target.closest('[data-rs-reset]')) { rsGet('#rs-max').value=3; updateAssignment(); }
 });
