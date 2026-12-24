@@ -27,12 +27,29 @@ function updateGate(){
   rsGet('#rs-kept').textContent=r.reported.kept+'%';
   rsGet('#rs-score').textContent=r.reported.pass1.toFixed(1)+' ± '+r.reported.ci95.toFixed(1)+'%';
 }
-function updateScheduling(){ updateAssignment(); updateGate(); }
+const rsSigned=v=>(v<0?'−':'+')+Math.abs(v).toFixed(2);
+function updateMixture(){
+  const slider=rsGet('#rs-share');
+  const f=Number(slider.value)/100;
+  rsGet('#rs-share-value').textContent=slider.value+'%';
+  rsGet('#rs-probe').style.left=slider.value+'%';
+  const [cap,random]=['cap','random'].map(k=>{
+    const {fast,slow}=experiment.records[2].panels[0].arms['lag_'+k].summary;
+    const acc=(1-f)*fast[0]+f*slow[0];
+    rsGet('#rs-marker-'+k).style.top=(10*(93-acc))+'%';
+    rsGet('#rs-'+k).textContent=acc.toFixed(2)+'%';
+    return acc;
+  });
+  rsGet('#rs-diff').textContent=rsSigned(random-cap)+rsText(' pp','%p');
+}
+function updateScheduling(){ updateAssignment(); updateGate(); updateMixture(); }
 for(const evt of ['input','change'])document.addEventListener(evt,e=>{
   if(e.target.id==='rs-max') updateAssignment();
   if(e.target.id==='rs-gate') updateGate();
+  if(e.target.id==='rs-share') updateMixture();
 });
 document.addEventListener('click',e=>{
+  if(e.target.closest('[data-rs-centre]')) { rsGet('#rs-share').value=50; updateMixture(); }
   if(e.target.closest('[data-rs-reset]')) { rsGet('#rs-max').value=3; updateAssignment(); }
 });
 document.addEventListener('experiment-language',updateScheduling);
