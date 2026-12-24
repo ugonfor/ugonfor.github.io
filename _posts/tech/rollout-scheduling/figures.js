@@ -64,13 +64,44 @@ function updateIndicator(){
   });
   rsAll('.rs-mticks span').forEach((s,k)=>s.textContent=(max*k/2).toString());
 }
-function updateScheduling(){ updateAssignment(); updateGate(); updateMixture(); updateService(); updateIndicator(); }
+function updateReadout(){
+  const path=rsGet('#rs-path').value;
+  const record=experiment.records[5];
+  rsAll('#fig-9 [data-rs-item]').forEach(row=>{
+    const metrics=record.arms[path+'_'+row.dataset.rsItem];
+    row.querySelectorAll('td').forEach((td,j)=>{
+      const v=metrics[['short','long','macro'][j]][0];
+      td.querySelector('span').textContent=v.toFixed(2);
+      td.querySelector('i').style.width=v+'%';
+    });
+  });
+  const v=record.delta[path+'_random-'+path+'_cap'].macro;
+  const [a,b]=v.joint.map(rsSigned);
+  rsGet('#rs-readout-gap').textContent=rsSigned(v.ci[0])+' ['+a+', '+b+']'+rsText(' pp','%p');
+}
+function updateRanges(){
+  const menu=rsGet('#rs-draw');
+  const bound=Number(menu.dataset.bound);
+  const pos=x=>50+50*x/bound;
+  rsAll('#fig-10 .rs-interval').forEach(row=>{
+    const key=row.id.slice('rs-path-'.length);
+    const points=experiment.records[5].delta[key].macro;
+    const [a,b]=points[menu.value].slice(-2);
+    row.querySelector('.rs-range').textContent='['+rsSigned(a)+', '+rsSigned(b)+']';
+    const mark=row.querySelector('.rs-ci');
+    mark.style.left=pos(a)+'%';
+    mark.style.width=(pos(b)-pos(a))+'%';
+  });
+}
+function updateScheduling(){ updateAssignment(); updateGate(); updateMixture(); updateService(); updateIndicator(); updateReadout(); updateRanges(); }
 for(const evt of ['input','change'])document.addEventListener(evt,e=>{
   if(e.target.id==='rs-max') updateAssignment();
   if(e.target.id==='rs-gate') updateGate();
   if(e.target.id==='rs-share') updateMixture();
   if(e.target.id==='rs-when') updateService();
   if(e.target.id==='rs-indicator') updateIndicator();
+  if(e.target.id==='rs-path') updateReadout();
+  if(e.target.id==='rs-draw') updateRanges();
 });
 document.addEventListener('click',e=>{
   if(e.target.closest('[data-rs-centre]')) { rsGet('#rs-share').value=50; updateMixture(); }

@@ -195,13 +195,66 @@ The expected gradient is (7/8) × (1/<i>L</i>) × <i>q</i><sup>L − 1</sup> × 
 
 </details>
 
-### [Testing] Does selection still matter when adapting a language model’s readout?
+### [Answered] Does selection still matter when adapting a language model’s readout?
 
-Freeze the parameters of [Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17) and train only a readout to choose the larger number. Running the same model in two execution paths lets us examine numerical differences and group selection separately.
+With the lag distribution fixed, changing the retained prompts raised accuracy from 79.82% to 81.32%. It cost 3.85 pp on two-digit comparisons and gained 6.84 pp on eight-digit comparisons. The mean difference of +1.50 pp had a 95% interval of +0.53 to +2.50 pp.
+
+[Qwen3.5-0.8B](https://huggingface.co/Qwen/Qwen3.5-0.8B/tree/2fc06364715b967f1860aea9cf38778875588b17) received two numbers and had to pick the larger one. The two-digit pairs contained distinct numbers such as 62 and 29. The eight-digit pairs shared the first five digits, as in 69310556 and 69310686. The only allowed answers were A and B. The model stayed frozen. Training updated just 129 parameters that adjust the score difference between the answers.
+
+The primary comparison from Figure 3, random acceptance minus the limit, gave +0.48 pp with an interval containing 0. Keeping the original lags for the randomly chosen prompts scored 1.01 pp below reassigning those same prompts to lags 0 through 3. This offset part of the gain from changing the mix.
 
 <figure id="fig-9">
+<!-- graphic: readout-en -->
+<figcaption>Figure 9. All policies take the same CPU evaluation. Choosing 2 of each type gained 1.25 pp on average over the limit. The default uses CPU sampling and scoring.</figcaption>
+</figure>
+
+<details>
+<summary>What the input format and readout let us measure</summary>
+
+The prompt had this exact format, without a chat template or demonstrations.
+
+<pre>Which is larger?
+A) 62
+B) 29
+Answer:</pre>
+
+Before adaptation both paths picked A for all 1,024 test prompts. Each type had half of its answers on each side, giving 50% initial accuracy. This score describes the prompt above with the choice restricted to the two literal tokens A and B without leading spaces. It cannot measure general mathematical ability under free generation.
+
+Each type had 1,024 training pairs and 512 evaluation pairs. No pair appeared twice, even with the order reversed. The inputs contained 19 and 31 tokens respectively. The assignment from Figure 3 gave eight-digit comparisons more high-lag slots. No queue times were measured.
+
+A fixed random matrix projected the last hidden vector from 1,024 dimensions to 128. CPU training features supplied a common center and scale. The readout added a linear combination of these features and a bias to the original difference between the A and B logits. Other training settings followed Figure 3. The same training and evaluation pools served all 128 seeds.
+
+</details>
+
+### [Answered] Does changing the sampling path change the conclusion?
+
+With GPU sampling, random acceptance gained 0.47 pp over the limit, close to the 0.48 pp on CPU. The difference between these gains was −0.01 pp with a 95% interval of −0.19 to +0.17 pp.
+
+The same source weights and input tokens ran in FP32 on CPU and FP16 on the Mac GPU. Before adaptation, the mean absolute difference in the probability of A across test prompts was about 0.10 pp. Both the device and the precision changed in this comparison.
+
+<figure id="fig-10">
+<!-- graphic: paths-en -->
+<figcaption>Figure 10. Conditions share each resampled seed and evaluation prompt. Resampling only seeds shows variability conditional on this particular test set.</figcaption>
+</figure>
+
+<details>
+<summary>Which probability enters the denominator and what the intervals cover</summary>
+
+The default divides the current action probability by the probability logged at sampling. The CPU estimate instead recomputes the probability of the GPU action on the CPU path with the same old weights. Under the lag limit, the CPU estimate differed from the logged condition by −0.01 pp with a 95% interval of −0.12 to +0.11 pp. This magnitude may change with the model and execution paths.
+
+The default intervals in Figures 9 and 10 use 5,000 resamples of both seeds and evaluation prompts within each type. Each resample uses the same seeds and prompts across conditions. The seed-only option uses 20,000 resamples as in Figure 3. Both keep the pool of training prompts fixed.
+
+The reproduction archive includes prompts, frozen outputs, training code, seed-level weights and per-prompt test outcomes. The cached outputs let the training run again without downloading the model.
+
+</details>
+
+### [Testing] Does gradient magnitude help choose the next prompt?
+
+GAS uses gradients when selecting the next difficulty level. Without lag or rejection, the next comparison will add gradient magnitude to a rule that uses success rates and an exploration bonus.
+
+<figure id="fig-11">
 <!-- graphic: plan-en -->
-<figcaption>Figure 9. The planned test weights comparisons of two-digit numbers and eight-digit numbers equally.</figcaption>
+<figcaption>Figure 11. The planned comparison varies the difficulty selector on the same number comparison task.</figcaption>
 </figure>
 
 ## Related work

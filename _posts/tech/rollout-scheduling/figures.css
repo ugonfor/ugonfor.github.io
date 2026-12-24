@@ -116,3 +116,15 @@
  .rs-lengths .rs-bin:last-child b {align-self:flex-end}
  .rs-eights i {margin-left:4px;width:12px}
 }
+.experiment .rs .rs-scores {width:100%;table-layout:fixed;border-collapse:collapse;font-size:1em;line-height:1.4;margin:15px 0 2px}
+.experiment .rs-scores :is(th,td) {border:none;padding:9px 4px 10px;text-align:right;font-weight:450;overflow-wrap:normal;white-space:nowrap}
+.experiment .rs-scores th:first-child {padding-left:0;width:32%;text-align:left}
+.experiment .rs-scores thead th {border-bottom:1px solid var(--fig-rule);font-size:.92em;color:var(--fig-muted)}
+.experiment .rs-scores td {position:relative}
+.experiment .rs-scores td:last-child {font-weight:600;color:var(--fig-accent)}
+.experiment .rs-scores td i {position:absolute;bottom:5px;left:5%;transform:scaleX(.90);transform-origin:left;height:3px;background:var(--fig-axis)}
+.experiment .rs-scores td:last-child i {background:var(--fig-accent)}
+@media(max-width:560px){
+  .experiment .rs-scores :is(th,td) {padding-inline:2px}
+  .experiment .rs-scores th:first-child {width:34%;font-size:.94em;white-space:normal}
+}
