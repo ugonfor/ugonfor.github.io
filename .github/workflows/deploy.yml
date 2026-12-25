@@ -33,6 +33,7 @@ jobs:
       - name: Build site
         env:
           NOTEBOOK_INDEX_PATH: ${{ secrets.NOTEBOOK_INDEX_PATH }}
+          NOTEBOOK_TOOLS_KEY: ${{ secrets.NOTEBOOK_TOOLS_KEY }}
         run: npm run build
 
       - name: Upload artifact
@@ -50,3 +51,36 @@ jobs:
       - name: Deploy to GitHub Pages
         id: deployment
         uses: actions/deploy-pages@v4
+
+      - name: Verify the unlisted notebook and viewer files
+        env:
+          NOTEBOOK_INDEX_PATH: ${{ secrets.NOTEBOOK_INDEX_PATH }}
+        run: |
+          node --input-type=module <<'JS'
+          import {createHash} from "node:crypto";
+          import {setTimeout as delay} from "node:timers/promises";
+          const root = process.env.NOTEBOOK_INDEX_PATH?.trim();
+          if (!root) process.exit(0);
+          if (!/^\/[a-z0-9][a-z0-9_-]*\/$/.test(root)) process.exit(1);
+          async function read(relative) {
+            const url = "https://ugonfor.kr" + root + relative + "?build=" + process.env.GITHUB_SHA;
+            const response = await fetch(url, {redirect:"error",signal:AbortSignal.timeout(30000)});
+            if (!response.ok) throw Error();
+            return Buffer.from(await response.arrayBuffer());
+          }
+          // Never print the secret path, raw network errors, or HTML on failure.
+          for (let attempt=0; attempt<8; attempt++) {
+            try {
+              const index = (await read("")).toString("utf8");
+              const tools = new Map([...index.matchAll(/data-notebook-tool="([a-f0-9]{64})" href="\.\/([a-z0-9/-]+)"/g)]
+                .map(([,hash,route])=>[route,hash]));
+              if (!tools.size || !index.includes('content="noindex"')) throw Error();
+              for (const [route,hash] of tools) {
+                if (createHash("sha256").update(await read(route)).digest("hex") !== hash) throw Error();
+              }
+              console.log("Verified the live notebook and " + tools.size + " tool files.");
+              process.exit(0);
+            } catch { await delay(6000); }
+          }
+          throw Error("The notebook deployment could not be verified.");
+          JS

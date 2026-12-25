@@ -321,7 +321,19 @@ function languageToolbar(ko) {
     </div>`;
 }
 
-function experimentIndex(entries, ko) {
+function notebookToolLinks(tools, ko) {
+  if (!tools.length) return "";
+  const language = ko ? 1 : 0;
+  const rows = tools.map(({route, label, detail, digest}) => `<li class="post-list-item">
+    <a class="post-list-link" data-notebook-tool="${digest}" href="./${route}" rel="noreferrer">
+      <span class="post-list-link-title">${escape(label[language])}</span>
+      <span class="post-list-date">${escape(detail[language])}</span>
+    </a>
+  </li>`).join("");
+  return `<h2>${ko ? "도구" : "Tools"}</h2><ul class="post-list">${rows}</ul>`;
+}
+
+function experimentIndex(entries, ko, tools) {
   const lang = ko ? "?lang=ko" : "";
   const group = (complete, heading, empty) => {
     const rows = entries.filter(item => item.complete === complete).map(item => {
@@ -342,6 +354,7 @@ function experimentIndex(entries, ko) {
   return `<div class="exp-edition" lang="${ko ? "ko" : "en"}">
     <h1 class="post-title">${ko ? "실험 노트" : "Experiments"}</h1>
     <p class="post-meta">${ko ? "이 목록은 주소를 아는 누구나 볼 수 있습니다." : "Unlisted · Anyone with the link can read these notes."}</p>
+    ${notebookToolLinks(tools, ko)}
     ${group(false, ko ? "진행 중" : "In progress", ko ? "진행 중인 실험이 없습니다." : "No experiments in progress.")}
     ${group(true, ko ? "완료" : "Completed", ko ? "완료한 실험이 없습니다." : "No completed experiments.")}
     <h2>${ko ? "템플릿" : "Templates"}</h2>
@@ -357,7 +370,7 @@ function experimentIndex(entries, ko) {
 }
 
 // Only the index lists notes. A shared note must not link back to the index.
-export function buildExperiments(posts, renderLayout, write, indexPath) {
+export function buildExperiments(posts, renderLayout, write, indexPath, tools = []) {
   const paths = new Set([templatePath]);
   const entries = posts.map(post => {
     const url = `/experiments/${post.slug}/`;
@@ -382,11 +395,14 @@ export function buildExperiments(posts, renderLayout, write, indexPath) {
   buildExperimentTemplate(renderLayout, write);
   // Missing configuration must never result in a discoverable default directory.
   if (!indexPath) return;
+  for (const {route, html} of tools) {
+    write(indexPath.slice(1) + route + "index.html", html);
+  }
   entries.sort((a,b) => b.date.localeCompare(a.date));
   const body = `<article class="post-article experiment notebook" id="top">
     ${languageToolbar(true)}
-    ${experimentIndex(entries, false)}
-    <template id="translation-source">${experimentIndex(entries, true)}</template>
+    ${experimentIndex(entries, false, tools)}
+    <template id="translation-source">${experimentIndex(entries, true, tools)}</template>
   </article>
   <script>(()=>{\n${behavior}\n})();</script>`;
   write(indexPath.slice(1) + "index.html", renderLayout(body, {

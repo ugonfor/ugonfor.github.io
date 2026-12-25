@@ -10,6 +10,7 @@ import matter from "gray-matter";
 import { marked } from "marked";
 
 import { site, mainLinks, articleNav } from "./site-config.mjs";
+import { notebookTools } from "./notebook-tools.mjs";
 
 const __dirname = dirname(fileURLToPath(import.meta.url));
 const ROOT = resolve(__dirname, "..");
@@ -57,7 +58,7 @@ function readSrc(relPath) {
 function writeDist(relPath, content) {
   // Only the notebook index may include its own URL, e.g. in its canonical tag.
   if (indexPath && typeof content === "string" && relPath !== indexPath.slice(1) + "index.html" && content.includes(indexPath)) {
-    throw new Error("Unexpected notebook index URL in " + relPath);
+    throw new Error("Unexpected notebook index URL outside its index.");
   }
   const abs = resolve(DIST, relPath);
   ensureDir(dirname(abs));
@@ -634,7 +635,8 @@ if (indexPath && (!/^\/[a-z0-9][a-z0-9_-]*\/$/.test(indexPath) ||
     existsSync(join(DIST, indexPath)) || indexPath === "/experiments/")) {
   throw new Error("Expected an unused top-level path for the notebook index.");
 }
-buildExperiments(experiments, renderLayout, writeDist, indexPath);
+const tools = notebookTools(indexPath, process.env.NOTEBOOK_TOOLS_KEY);
+buildExperiments(experiments, renderLayout, writeDist, indexPath, tools);
 
 // Only advertise public pages that the builder actually publishes.
 // Keep these exclusions aligned with the existing robots.txt crawl policy.
