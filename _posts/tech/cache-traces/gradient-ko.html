@@ -1,0 +1,12 @@
+<section class="ct ct-grad" lang="ko" aria-label="후보를 바꿔서 KV1의 학습 규칙 찾기">
+<div class="ct-head"><strong>후보를 바꾸면 같은 가중치에서 어떤 답이 나올까?</strong></div>
+<div class="ct-tools">
+<label>입력 <select data-corpus></select></label>
+<label>비교 <select data-kind></select></label>
+<label>투영 <select data-projection><option value="cos">K와 V</option><option value="cos_k">K</option><option value="cos_v">V</option></select></label>
+</div>
+<div class="ct-sub"><span>순위와 규칙</span><span>코사인</span></div>
+<div data-gradient></div>
+<div class="ct-result" aria-live="polite"></div>
+<p class="ct-note">상위 다섯 개에 실제 규칙이 빠지면 그 행을 마지막에 덧붙였다. 파란색은 원래의 Hadamard 변환, 4단계 반올림, 처음 4토큰 고정밀이다. R과 X는 변환 전에 채널의 부호를 달리한 후보들이다. 표의 막대는 0에서 시작한다.</p>
+</section>

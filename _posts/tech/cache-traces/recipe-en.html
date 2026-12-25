@@ -1,0 +1,7 @@
+<section class="ct ct-recipe" lang="en" aria-label="Changing the menu of training rules matched by weight direction">
+<div class="ct-head"><strong>Remove the true rule from the menu</strong><label>Ground truth <select data-truth></select></label></div>
+<div class="ct-tools"><label>Updates <select data-steps><option>8</option><option>16</option><option selected>32</option></select></label><label>Stream <select data-stream></select></label></div>
+<div class="ct-tools" role="group" aria-label="Candidate rules"><button data-menu="five" aria-pressed="false">Original five</button><button data-menu="all" aria-pressed="true">All 21</button><button data-menu="missing" aria-pressed="false">Omit truth</button></div>
+<div data-match></div><div class="ct-result" aria-live="polite"></div>
+<p class="ct-note">Scores are cosine similarities between row-norm changes. They have no probability interpretation. Each of the first 40 targets is compared with simulations trained for 32 updates on separate text.</p>
+</section>

@@ -1,0 +1,6 @@
+<section class="ct ct-confusion" lang="ko" data-task="kv" aria-label="여덟 가지 KV 학습 방법 중 어떤 것을 골랐나">
+<div class="ct-head"><strong>BF16 가중치로 K와 V의 학습 이력 찾기</strong></div>
+<div class="ct-tools"><label>QSA 층 <select data-depth><option>3</option><option>19</option><option>39</option></select></label><label>실제 조건 <select data-case></select></label><label>판별에 쓴 값 <select data-how><option value="cos">원본에서 변한 방향</option><option value="moments">최종 노름의 평균과 편차</option></select></label></div>
+<div data-choices></div><div class="ct-result" aria-live="polite"></div>
+<p class="ct-note">열마다 학습에 쓴 문장이 다르다. 파란 원은 정답, 회색 마름모는 오답이다. 기준으로 쓴 모델은 조건마다 별도의 문장 네 개로 32회씩 학습했다.</p>
+</section>

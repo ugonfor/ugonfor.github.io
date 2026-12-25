@@ -1,0 +1,12 @@
+<section class="ct ct-grad" lang="en" aria-label="Identify the training rule of KV1 using different candidate sets">
+<div class="ct-head"><strong>Do the same weights give a different answer with a different menu?</strong></div>
+<div class="ct-tools">
+<label>Input <select data-corpus></select></label>
+<label>Compare <select data-kind></select></label>
+<label>Projection <select data-projection><option value="cos">K and V</option><option value="cos_k">K</option><option value="cos_v">V</option></select></label>
+</div>
+<div class="ct-sub"><span>Rank and rule</span><span>Cosine</span></div>
+<div data-gradient></div>
+<div class="ct-result" aria-live="polite"></div>
+<p class="ct-note">The top five are shown. The documented rule appears last if it falls outside them. Blue marks the original Hadamard transform with four levels and four precise initial tokens. R and X flip channel signs before the transform. Bars start at zero.</p>
+</section>

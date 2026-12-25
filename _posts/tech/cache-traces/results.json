@@ -1,0 +1,4867 @@
+{
+ "code_sha256": "30004a9b2fa70c934076d1f3caaca9695d87cc137b6a6a87cbd4189438b33e68",
+ "other_compute": [
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "lattice",
+   "reason": "Supporting CPU run · lattice",
+   "seconds": 14.893397,
+   "start": "2026-12-25T05:05:09.848+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "scale_control",
+   "reason": "Supporting CPU run · scale_control",
+   "seconds": 4.900225,
+   "start": "2026-12-25T05:06:56.376+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_lfm",
+   "reason": "Supporting CPU run · check_lfm",
+   "seconds": 17.738342,
+   "start": "2026-12-25T05:12:33.563+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "extract",
+   "reason": "Supporting CPU run · extract",
+   "seconds": 0.161956,
+   "start": "2026-12-25T05:16:28.760+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "adapters",
+   "reason": "Supporting CPU run · adapters",
+   "seconds": 2.34879,
+   "start": "2026-12-25T05:16:28.933+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_glimmer",
+   "reason": "Supporting CPU run · check_glimmer",
+   "seconds": 12.304147,
+   "start": "2026-12-25T05:19:07.643+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_main_qad",
+   "reason": "Supporting CPU run · glimmer_main_qad",
+   "seconds": 3570.387046,
+   "start": "2026-12-25T05:19:50.735+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "survey",
+   "reason": "Supporting CPU run · survey",
+   "seconds": 34.199777,
+   "start": "2026-12-25T05:23:21.555+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "basis_energy",
+   "reason": "Supporting CPU run · basis_energy",
+   "seconds": 3.082777,
+   "start": "2026-12-25T05:28:11.482+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "kv_direction",
+   "reason": "Supporting CPU run · kv_direction",
+   "seconds": 87.81266,
+   "start": "2026-12-25T05:28:14.590+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_direction",
+   "reason": "Supporting CPU run · check_direction",
+   "seconds": 0.037915,
+   "start": "2026-12-25T05:28:55.401+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_state_kernel",
+   "reason": "Supporting CPU run · check_state_kernel",
+   "seconds": 1.559954,
+   "start": "2026-12-25T05:30:22.234+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_first",
+   "reason": "Supporting CPU run · check_first",
+   "seconds": 0.824482,
+   "start": "2026-12-25T05:32:49.980+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "shadow_0",
+   "reason": "Supporting CPU run · shadow_0",
+   "seconds": 582.703924,
+   "start": "2026-12-25T05:35:33.608+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_nv",
+   "reason": "Supporting CPU run · check_nv",
+   "seconds": 0.10064,
+   "start": "2026-12-25T05:44:04.111+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "configs",
+   "reason": "Supporting CPU run · configs",
+   "seconds": 0.008302,
+   "start": "2026-12-25T05:44:53.679+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "shadow_pilot",
+   "reason": "Supporting CPU run · shadow_pilot",
+   "seconds": 0.850357,
+   "start": "2026-12-25T05:45:23.458+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "folded",
+   "reason": "Supporting CPU run · folded",
+   "seconds": 573.360677,
+   "start": "2026-12-25T05:49:55.836+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "inverse_templates",
+   "reason": "Supporting CPU run · inverse_templates",
+   "seconds": 310.090125,
+   "start": "2026-12-25T05:59:44.327+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_trajectory",
+   "reason": "Supporting CPU run · check_trajectory",
+   "seconds": 1.870474,
+   "start": "2026-12-25T06:04:14.626+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "inverse_observed",
+   "reason": "Supporting CPU run · inverse_observed",
+   "seconds": 544.026265,
+   "start": "2026-12-25T06:04:54.465+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "state_response_0",
+   "reason": "Supporting CPU run · state_response_0",
+   "seconds": 8.593934,
+   "start": "2026-12-25T06:13:41.804+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "response_pilot",
+   "reason": "Supporting CPU run · response_pilot",
+   "seconds": 1.974652,
+   "start": "2026-12-25T06:13:50.647+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_main_teacher",
+   "reason": "Supporting CPU run · glimmer_main_teacher",
+   "seconds": 2797.801261,
+   "start": "2026-12-25T06:13:59.753+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_cross",
+   "reason": "Supporting CPU run · check_cross",
+   "seconds": 40.908571,
+   "start": "2026-12-25T06:18:55.476+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_main_partial",
+   "reason": "Supporting CPU run · glimmer_main_partial",
+   "seconds": 3010.131831,
+   "start": "2026-12-25T06:19:23.388+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_q4",
+   "reason": "Supporting CPU run · check_q4",
+   "seconds": 1.933086,
+   "start": "2026-12-25T06:21:48.303+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "q4_verify",
+   "reason": "Supporting CPU run · q4_verify",
+   "seconds": 47.261542,
+   "start": "2026-12-25T06:21:51.388+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "q4_check",
+   "reason": "Supporting CPU run · q4_check",
+   "seconds": 98.06767,
+   "start": "2026-12-25T06:22:38.657+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "ds_probe",
+   "reason": "Supporting CPU run · ds_probe",
+   "seconds": 15.660924,
+   "start": "2026-12-25T06:33:41.509+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_distill",
+   "reason": "Supporting CPU run · check_distill",
+   "seconds": 0.873676,
+   "start": "2026-12-25T06:36:35.426+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "distill",
+   "reason": "Supporting CPU run · distill",
+   "seconds": 3985.555713,
+   "start": "2026-12-25T06:37:03.108+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_audit",
+   "reason": "Supporting CPU run · check_audit",
+   "seconds": 2.852002,
+   "start": "2026-12-25T06:39:19.743+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "public_gain",
+   "reason": "Supporting CPU run · public_gain",
+   "seconds": 0.440311,
+   "start": "2026-12-25T06:48:54.416+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "weight_stats",
+   "reason": "Supporting CPU run · weight_stats",
+   "seconds": 1.466082,
+   "start": "2026-12-25T06:51:48.182+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "weight_holdout",
+   "reason": "Supporting CPU run · weight_holdout",
+   "seconds": 665.983488,
+   "start": "2026-12-25T06:57:03.372+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_grid_cli",
+   "reason": "Supporting CPU run · check_grid_cli",
+   "seconds": 0.884772,
+   "start": "2026-12-25T06:58:38.962+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_main_ptq",
+   "reason": "Supporting CPU run · glimmer_main_ptq",
+   "seconds": 7340.987674,
+   "start": "2026-12-25T07:00:37.696+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "holdout_stats",
+   "reason": "Supporting CPU run · holdout_stats",
+   "seconds": 0.31058,
+   "start": "2026-12-25T07:08:09.768+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "local_kv",
+   "reason": "Supporting CPU run · local_kv",
+   "seconds": 57.471646,
+   "start": "2026-12-25T07:09:38.200+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "q4_probe",
+   "reason": "Supporting CPU run · q4_probe",
+   "seconds": 302.963148,
+   "start": "2026-12-25T07:10:36.074+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_qsa_history",
+   "reason": "Supporting CPU run · check_qsa_history",
+   "seconds": 2.217424,
+   "start": "2026-12-25T07:18:52.338+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "qsa_control_3",
+   "reason": "Supporting CPU run · qsa_control_3",
+   "seconds": 85.839813,
+   "start": "2026-12-25T07:18:55.236+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "mx_first",
+   "reason": "Supporting CPU run · mx_first",
+   "seconds": 54.289496,
+   "start": "2026-12-25T07:29:57.564+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_mx",
+   "reason": "Supporting CPU run · check_mx",
+   "seconds": 3.193861,
+   "start": "2026-12-25T07:30:52.772+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "mx_held",
+   "reason": "Supporting CPU run · mx_held",
+   "seconds": 512.018282,
+   "start": "2026-12-25T07:30:56.608+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "single_check",
+   "reason": "Supporting CPU run · single_check",
+   "seconds": 1.054122,
+   "start": "2026-12-25T07:34:00.295+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "extract_extension",
+   "reason": "Supporting CPU run · extract_extension",
+   "seconds": 0.147585,
+   "start": "2026-12-25T07:38:23.553+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "adapters_extension",
+   "reason": "Supporting CPU run · adapters_extension",
+   "seconds": 2.146961,
+   "start": "2026-12-25T07:38:23.708+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "mx_stats",
+   "reason": "Supporting CPU run · mx_stats",
+   "seconds": 0.849936,
+   "start": "2026-12-25T07:39:29.036+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "qsa_control_19",
+   "reason": "Supporting CPU run · qsa_control_19",
+   "seconds": 74.779127,
+   "start": "2026-12-25T07:39:45.248+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "single_first",
+   "reason": "Supporting CPU run · single_first",
+   "seconds": 33.057255,
+   "start": "2026-12-25T07:41:00.787+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "single_held",
+   "reason": "Supporting CPU run · single_held",
+   "seconds": 389.866713,
+   "start": "2026-12-25T07:41:33.860+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "distill_stats",
+   "reason": "Supporting CPU run · distill_stats",
+   "seconds": 1.062791,
+   "start": "2026-12-25T07:44:02.444+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "balanced_targets",
+   "reason": "Supporting CPU run · balanced_targets",
+   "seconds": 2489.925562,
+   "start": "2026-12-25T07:44:10.127+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "kv_repeat_check",
+   "reason": "Supporting CPU run · kv_repeat_check",
+   "seconds": 95.922794,
+   "start": "2026-12-25T07:46:05.220+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "kv_repeat",
+   "reason": "Supporting CPU run · kv_repeat",
+   "seconds": 15107.134303,
+   "start": "2026-12-25T07:47:50.552+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "single_stats",
+   "reason": "Supporting CPU run · single_stats",
+   "seconds": 0.538072,
+   "start": "2026-12-25T07:48:04.088+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "state_response_5",
+   "reason": "Supporting CPU run · state_response_5",
+   "seconds": 10.95302,
+   "start": "2026-12-25T07:53:32.017+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "state_response_13",
+   "reason": "Supporting CPU run · state_response_13",
+   "seconds": 10.266803,
+   "start": "2026-12-25T07:53:42.987+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "state_response_21",
+   "reason": "Supporting CPU run · state_response_21",
+   "seconds": 8.669004,
+   "start": "2026-12-25T07:53:53.263+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "state_response_29",
+   "reason": "Supporting CPU run · state_response_29",
+   "seconds": 8.608403,
+   "start": "2026-12-25T07:54:01.939+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "state_response_37",
+   "reason": "Supporting CPU run · state_response_37",
+   "seconds": 9.091397,
+   "start": "2026-12-25T07:54:10.557+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "qsa_control_39",
+   "reason": "Supporting CPU run · qsa_control_39",
+   "seconds": 105.12193,
+   "start": "2026-12-25T07:54:44.724+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "qsa_history_stats",
+   "reason": "Supporting CPU run · qsa_history_stats",
+   "seconds": 1.23471,
+   "start": "2026-12-25T07:56:30.411+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "qsa_phase",
+   "reason": "Supporting CPU run · qsa_phase",
+   "seconds": 177.835222,
+   "start": "2026-12-25T07:56:32.132+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "balanced_bank",
+   "reason": "Supporting CPU run · balanced_bank",
+   "seconds": 1092.432817,
+   "start": "2026-12-25T08:25:40.071+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "balanced_stats",
+   "reason": "Supporting CPU run · balanced_stats",
+   "seconds": 0.635906,
+   "start": "2026-12-25T08:43:53.445+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "transfer_control",
+   "reason": "Supporting CPU run · transfer_control",
+   "seconds": 23.631165,
+   "start": "2026-12-25T08:44:00.518+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "transfer_direct",
+   "reason": "Supporting CPU run · transfer_direct",
+   "seconds": 1021.257858,
+   "start": "2026-12-25T08:44:24.162+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "q4_groups",
+   "reason": "Supporting CPU run · q4_groups",
+   "seconds": 2984.124542,
+   "start": "2026-12-25T08:49:49.843+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "transfer_rate",
+   "reason": "Supporting CPU run · transfer_rate",
+   "seconds": 601.31369,
+   "start": "2026-12-25T09:01:25.442+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "transfer_group",
+   "reason": "Supporting CPU run · transfer_group",
+   "seconds": 597.991915,
+   "start": "2026-12-25T09:11:26.767+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_cross_teacher",
+   "reason": "Supporting CPU run · glimmer_cross_teacher",
+   "seconds": 920.802576,
+   "start": "2026-12-25T09:20:32.954+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "transfer_stats",
+   "reason": "Supporting CPU run · transfer_stats",
+   "seconds": 0.602039,
+   "start": "2026-12-25T09:21:25.609+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "check_matching",
+   "reason": "Supporting CPU run · check_matching",
+   "seconds": 4.675388,
+   "start": "2026-12-25T09:21:26.556+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "shadow_5",
+   "reason": "Supporting CPU run · shadow_5",
+   "seconds": 672.644835,
+   "start": "2026-12-25T09:21:38.930+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "shadow_13",
+   "reason": "Supporting CPU run · shadow_13",
+   "seconds": 638.40447,
+   "start": "2026-12-25T09:32:51.580+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_cross_ptq",
+   "reason": "Supporting CPU run · glimmer_cross_ptq",
+   "seconds": 902.004227,
+   "start": "2026-12-25T09:35:53.807+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "shadow_21",
+   "reason": "Supporting CPU run · shadow_21",
+   "seconds": 637.191298,
+   "start": "2026-12-25T09:43:30.000+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_cross_qad",
+   "reason": "Supporting CPU run · glimmer_cross_qad",
+   "seconds": 604.916044,
+   "start": "2026-12-25T09:50:55.864+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "shadow_29",
+   "reason": "Supporting CPU run · shadow_29",
+   "seconds": 575.796946,
+   "start": "2026-12-25T09:54:07.209+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_cross_nvqad",
+   "reason": "Supporting CPU run · glimmer_cross_nvqad",
+   "seconds": 1911.210207,
+   "start": "2026-12-25T10:01:00.831+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "shadow_37",
+   "reason": "Supporting CPU run · shadow_37",
+   "seconds": 534.122894,
+   "start": "2026-12-25T10:03:43.019+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "glimmer_cross_nvptq",
+   "reason": "Supporting CPU run · glimmer_cross_nvptq",
+   "seconds": 1868.70402,
+   "start": "2026-12-25T10:32:52.062+00:00"
+  },
+  {
+   "device": "CPU",
+   "gpus": 0,
+   "id": "kv_repeat_stats",
+   "reason": "Supporting CPU run · kv_repeat_stats",
+   "seconds": 0.11305,
+   "start": "2026-12-25T11:59:35.716+00:00"
+  }
+ ],
+ "records": [
+  {
+   "device": "CPU",
+   "figures": [
+    1
+   ],
+   "gpus": 0,
+   "id": "state32",
+   "name": "GDN projection statistics",
+   "name_ko": "GDN 투영 가중치 통계",
+   "params": {
+    "bin_channels": 8,
+    "head_size": 128,
+    "layers": 30,
+    "model": "Qwen4-35B-A3B"
+   },
+   "points": {
+    "1": {
+     "last": [
+      [
+       8,
+       1.4205839162071545
+      ],
+      [
+       16,
+       1.407796190927426
+      ],
+      [
+       24,
+       1.426049101104339
+      ],
+      [
+       32,
+       1.426824568460385
+      ],
+      [
+       40,
+       1.4182419744630654
+      ],
+      [
+       48,
+       1.4126239374279976
+      ],
+      [
+       56,
+       1.4112534468372664
+      ],
+      [
+       64,
+       1.4115492189923922
+      ],
+      [
+       72,
+       1.4486698056260745
+      ],
+      [
+       80,
+       1.4332001137236754
+      ],
+      [
+       88,
+       1.430337745944659
+      ],
+      [
+       96,
+       1.4318764473001162
+      ],
+      [
+       104,
+       1.0040911429872115
+      ],
+      [
+       112,
+       1.0169208563864232
+      ],
+      [
+       120,
+       1.0146895594894887
+      ],
+      [
+       128,
+       1.026632871478796
+      ]
+     ],
+     "other": [
+      [
+       8,
+       1.4163951158689128
+      ],
+      [
+       16,
+       1.415656422186229
+      ],
+      [
+       24,
+       1.414577303222484
+      ],
+      [
+       32,
+       1.418090533680386
+      ],
+      [
+       40,
+       1.4100120223396355
+      ],
+      [
+       48,
+       1.4113455250196987
+      ],
+      [
+       56,
+       1.416875314563513
+      ],
+      [
+       64,
+       1.416153256346782
+      ],
+      [
+       72,
+       1.4137739150391684
+      ],
+      [
+       80,
+       1.4123039752576085
+      ],
+      [
+       88,
+       1.4113070086555348
+      ],
+      [
+       96,
+       1.4158132563696968
+      ],
+      [
+       104,
+       1.3967007414458525
+      ],
+      [
+       112,
+       1.3995359252310462
+      ],
+      [
+       120,
+       1.396516425046656
+      ],
+      [
+       128,
+       1.3997425875895553
+      ]
+     ]
+    }
+   },
+   "seconds": 9.539143,
+   "source_sha256": "db9172e82343c9f844f3e57f1b9f472cbcf1352a63ad79e21ecd6a21b1cdb297",
+   "start": "2026-12-25T06:00:40.417Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    2
+   ],
+   "gpus": 0,
+   "id": "equivalence",
+   "name": "Projection and convolution rescaling",
+   "name_ko": "투영과 합성곱 배율 변경",
+   "params": {
+    "input": [
+     2,
+     33,
+     2048
+    ],
+    "scale": 2,
+    "seed": 714,
+    "shifts": [
+     0,
+     16
+    ]
+   },
+   "points": {
+    "2": {
+     "combined": [
+      [
+       0,
+       0.11910161364804273
+      ],
+      [
+       1,
+       0.21057098544441377
+      ],
+      [
+       2,
+       -0.4679273780935356
+      ],
+      [
+       4,
+       1.7070884072078796
+      ],
+      [
+       5,
+       0.31410806011631376
+      ],
+      [
+       6,
+       0.6332377355763197
+      ],
+      [
+       8,
+       1.4174570162826305
+      ],
+      [
+       9,
+       -0.44787344180166055
+      ],
+      [
+       10,
+       -0.1938644352741381
+      ],
+      [
+       12,
+       -0.4292768863143781
+      ],
+      [
+       13,
+       -0.410311874410052
+      ],
+      [
+       14,
+       0.08844622003879588
+      ],
+      [
+       16,
+       -0.42896630263047353
+      ],
+      [
+       17,
+       -0.16043643595853307
+      ],
+      [
+       18,
+       -0.33698024366504153
+      ],
+      [
+       20,
+       -0.11753394067053335
+      ],
+      [
+       21,
+       1.1559868797273887
+      ],
+      [
+       22,
+       -0.3104516037791827
+      ],
+      [
+       24,
+       -0.29706996803742225
+      ],
+      [
+       25,
+       0.37461381146114414
+      ],
+      [
+       26,
+       0.17163229596025564
+      ],
+      [
+       28,
+       0.03596189736730926
+      ],
+      [
+       29,
+       -0.21740124450397857
+      ],
+      [
+       30,
+       0.831236667777524
+      ],
+      [
+       32,
+       0.2166224565028796
+      ],
+      [
+       33,
+       -0.4977392530791658
+      ],
+      [
+       34,
+       0.7486097662451119
+      ],
+      [
+       36,
+       0.1907840140132233
+      ],
+      [
+       37,
+       -0.20351006838510433
+      ],
+      [
+       38,
+       -0.14116978260825253
+      ]
+     ],
+     "omit_last": [
+      [
+       0,
+       0.1931817573655903
+      ],
+      [
+       1,
+       0.5124205050050845
+      ],
+      [
+       2,
+       0.24851552013347433
+      ],
+      [
+       4,
+       -0.15336917482073886
+      ],
+      [
+       5,
+       0.016778849924847794
+      ],
+      [
+       6,
+       0.6002273292371907
+      ],
+      [
+       8,
+       0.7959112892354625
+      ],
+      [
+       9,
+       -0.5395461131960211
+      ],
+      [
+       10,
+       0.31735384735190886
+      ],
+      [
+       12,
+       0.08309044776773078
+      ],
+      [
+       13,
+       0.6007653171914318
+      ],
+      [
+       14,
+       0.18418968807094593
+      ],
+      [
+       16,
+       0.6680422198221403
+      ],
+      [
+       17,
+       1.0058177837286575
+      ],
+      [
+       18,
+       0.8053397425464404
+      ],
+      [
+       20,
+       0.8450798752497546
+      ],
+      [
+       21,
+       2.2449008764431677
+      ],
+      [
+       22,
+       -0.12357397207733989
+      ],
+      [
+       24,
+       0.7334812831341742
+      ],
+      [
+       25,
+       0.6823301578060104
+      ],
+      [
+       26,
+       0.6690601465017765
+      ],
+      [
+       28,
+       0.46459882718116186
+      ],
+      [
+       29,
+       -0.1703145795922456
+      ],
+      [
+       30,
+       0.6768111128513055
+      ],
+      [
+       32,
+       0.7734189176689221
+      ],
+      [
+       33,
+       0.47193140412161716
+      ],
+      [
+       34,
+       -0.04733148844338064
+      ],
+      [
+       36,
+       -0.3103830430271515
+      ],
+      [
+       37,
+       0.59443034716814
+      ],
+      [
+       38,
+       0.6277254774743612
+      ]
+     ],
+     "original": [
+      [
+       0,
+       3.17625738822771
+      ],
+      [
+       1,
+       5.251036663799791
+      ],
+      [
+       2,
+       4.808127547905306
+      ],
+      [
+       4,
+       6.634962941727385
+      ],
+      [
+       5,
+       5.949091123721684
+      ],
+      [
+       6,
+       6.16888658721394
+      ],
+      [
+       8,
+       11.594865527146581
+      ],
+      [
+       9,
+       4.127835892478371
+      ],
+      [
+       10,
+       2.3917874188073673
+      ],
+      [
+       12,
+       5.619476858851058
+      ],
+      [
+       13,
+       5.985147811105729
+      ],
+      [
+       14,
+       4.843576185051024
+      ],
+      [
+       16,
+       1.644574125601006
+      ],
+      [
+       17,
+       6.686865968243039
+      ],
+      [
+       18,
+       4.536781088816566
+      ],
+      [
+       20,
+       5.011396036084581
+      ],
+      [
+       21,
+       3.9557920626019594
+      ],
+      [
+       22,
+       4.251754092102267
+      ],
+      [
+       24,
+       6.486295356554129
+      ],
+      [
+       25,
+       3.3815215105475915
+      ],
+      [
+       26,
+       3.071402235264775
+      ],
+      [
+       28,
+       2.3724276126375177
+      ],
+      [
+       29,
+       3.8200686080439583
+      ],
+      [
+       30,
+       3.311937783541119
+      ],
+      [
+       32,
+       2.377172726235799
+      ],
+      [
+       33,
+       3.438379346377629
+      ],
+      [
+       34,
+       6.741810408595372
+      ],
+      [
+       36,
+       4.901294852366411
+      ],
+      [
+       37,
+       6.392427074953222
+      ],
+      [
+       38,
+       4.627042290804518
+      ]
+     ]
+    }
+   },
+   "seconds": 4.182389,
+   "source_sha256": "5dad7b3aa34a0f0ede78f1a088db0c27fee6c50cb905235f685e0b41709f1f82",
+   "start": "2026-12-25T06:02:47.024Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    3
+   ],
+   "gpus": 0,
+   "id": "pairs",
+   "name": "Whole-tensor byte comparisons",
+   "name_ko": "텐서 전체 바이트 비교",
+   "params": {
+    "match": "exact",
+    "pairs": 10,
+    "unit": "tensor"
+   },
+   "points": {
+    "3": {
+     "i1": [
+      [
+       0,
+       5.0
+      ],
+      [
+       1,
+       10.0
+      ],
+      [
+       2,
+       15.0
+      ],
+      [
+       3,
+       20.0
+      ],
+      [
+       4,
+       25.0
+      ],
+      [
+       5,
+       30.0
+      ],
+      [
+       6,
+       35.0
+      ],
+      [
+       7,
+       40.0
+      ],
+      [
+       8,
+       45.0
+      ],
+      [
+       9,
+       50.0
+      ],
+      [
+       10,
+       55.0
+      ],
+      [
+       11,
+       60.0
+      ],
+      [
+       12,
+       65.0
+      ],
+      [
+       13,
+       70.0
+      ],
+      [
+       14,
+       75.0
+      ],
+      [
+       15,
+       80.0
+      ],
+      [
+       16,
+       85.0
+      ],
+      [
+       17,
+       90.0
+      ],
+      [
+       18,
+       95.0
+      ],
+      [
+       19,
+       100.0
+      ],
+      [
+       20,
+       105.0
+      ],
+      [
+       21,
+       110.0
+      ],
+      [
+       22,
+       115.0
+      ],
+      [
+       23,
+       120.0
+      ],
+      [
+       24,
+       125.0
+      ],
+      [
+       25,
+       130.0
+      ],
+      [
+       26,
+       135.0
+      ],
+      [
+       27,
+       140.0
+      ],
+      [
+       28,
+       145.0
+      ],
+      [
+       29,
+       150.0
+      ],
+      [
+       30,
+       155.0
+      ],
+      [
+       31,
+       160.0
+      ],
+      [
+       32,
+       165.0
+      ],
+      [
+       33,
+       170.0
+      ],
+      [
+       34,
+       175.0
+      ],
+      [
+       35,
+       180.0
+      ],
+      [
+       36,
+       185.0
+      ],
+      [
+       37,
+       190.0
+      ],
+      [
+       38,
+       195.0
+      ],
+      [
+       39,
+       200.0
+      ],
+      [
+       40,
+       205.0
+      ],
+      [
+       41,
+       210.0
+      ],
+      [
+       42,
+       215.0
+      ],
+      [
+       43,
+       220.0
+      ],
+      [
+       44,
+       225.0
+      ],
+      [
+       45,
+       230.0
+      ],
+      [
+       46,
+       235.0
+      ],
+      [
+       47,
+       240.0
+      ],
+      [
+       48,
+       245.0
+      ],
+      [
+       49,
+       250.0
+      ],
+      [
+       50,
+       255.0
+      ],
+      [
+       51,
+       260.0
+      ],
+      [
+       52,
+       265.0
+      ],
+      [
+       53,
+       270.0
+      ],
+      [
+       54,
+       275.0
+      ],
+      [
+       55,
+       280.0
+      ],
+      [
+       56,
+       285.0
+      ],
+      [
+       57,
+       290.0
+      ],
+      [
+       58,
+       295.0
+      ],
+      [
+       59,
+       300.0
+      ],
+      [
+       60,
+       305.0
+      ],
+      [
+       61,
+       310.0
+      ],
+      [
+       62,
+       315.0
+      ],
+      [
+       63,
+       320.0
+      ],
+      [
+       64,
+       325.0
+      ],
+      [
+       65,
+       330.0
+      ]
+     ],
+     "imb": [
+      [
+       0,
+       0.0
+      ],
+      [
+       1,
+       0.0
+      ],
+      [
+       2,
+       0.0
+      ],
+      [
+       3,
+       0.0
+      ],
+      [
+       4,
+       0.0
+      ],
+      [
+       5,
+       0.0
+      ],
+      [
+       6,
+       0.0
+      ],
+      [
+       7,
+       0.0
+      ],
+      [
+       8,
+       0.0
+      ],
+      [
+       9,
+       0.0
+      ],
+      [
+       10,
+       0.0
+      ],
+      [
+       11,
+       0.0
+      ],
+      [
+       12,
+       0.0
+      ],
+      [
+       13,
+       0.0
+      ],
+      [
+       14,
+       0.0
+      ],
+      [
+       15,
+       0.0
+      ],
+      [
+       16,
+       0.0
+      ],
+      [
+       17,
+       0.0
+      ],
+      [
+       18,
+       0.0
+      ],
+      [
+       19,
+       0.0
+      ],
+      [
+       20,
+       0.0
+      ],
+      [
+       21,
+       0.0
+      ],
+      [
+       22,
+       0.0
+      ],
+      [
+       23,
+       0.0
+      ]
+     ],
+     "q4": [
+      [
+       0,
+       7.0
+      ],
+      [
+       1,
+       14.0
+      ],
+      [
+       2,
+       21.0
+      ],
+      [
+       3,
+       26.0
+      ],
+      [
+       4,
+       33.0
+      ],
+      [
+       5,
+       40.0
+      ],
+      [
+       6,
+       47.0
+      ],
+      [
+       7,
+       52.0
+      ],
+      [
+       8,
+       59.0
+      ],
+      [
+       9,
+       66.0
+      ],
+      [
+       10,
+       73.0
+      ],
+      [
+       11,
+       78.0
+      ],
+      [
+       12,
+       85.0
+      ],
+      [
+       13,
+       92.0
+      ],
+      [
+       14,
+       99.0
+      ],
+      [
+       15,
+       104.0
+      ],
+      [
+       16,
+       111.0
+      ],
+      [
+       17,
+       118.0
+      ],
+      [
+       18,
+       125.0
+      ],
+      [
+       19,
+       130.0
+      ],
+      [
+       20,
+       137.0
+      ],
+      [
+       21,
+       144.0
+      ],
+      [
+       22,
+       151.0
+      ],
+      [
+       23,
+       156.0
+      ],
+      [
+       24,
+       163.0
+      ],
+      [
+       25,
+       170.0
+      ],
+      [
+       26,
+       177.0
+      ],
+      [
+       27,
+       182.0
+      ],
+      [
+       28,
+       189.0
+      ],
+      [
+       29,
+       196.0
+      ],
+      [
+       30,
+       203.0
+      ],
+      [
+       31,
+       208.0
+      ],
+      [
+       32,
+       215.0
+      ],
+      [
+       33,
+       222.0
+      ],
+      [
+       34,
+       229.0
+      ],
+      [
+       35,
+       234.0
+      ],
+      [
+       36,
+       241.0
+      ],
+      [
+       37,
+       248.0
+      ],
+      [
+       38,
+       255.0
+      ],
+      [
+       39,
+       260.0
+      ]
+     ],
+     "ums": [
+      [
+       0,
+       3.0
+      ],
+      [
+       1,
+       6.0
+      ],
+      [
+       2,
+       9.0
+      ],
+      [
+       3,
+       12.0
+      ],
+      [
+       4,
+       15.0
+      ],
+      [
+       5,
+       18.0
+      ],
+      [
+       6,
+       21.0
+      ],
+      [
+       7,
+       24.0
+      ],
+      [
+       8,
+       27.0
+      ],
+      [
+       9,
+       30.0
+      ],
+      [
+       10,
+       33.0
+      ],
+      [
+       11,
+       36.0
+      ],
+      [
+       12,
+       39.0
+      ],
+      [
+       13,
+       42.0
+      ],
+      [
+       14,
+       45.0
+      ],
+      [
+       15,
+       48.0
+      ],
+      [
+       16,
+       51.0
+      ],
+      [
+       17,
+       54.0
+      ],
+      [
+       18,
+       57.0
+      ],
+      [
+       19,
+       60.0
+      ],
+      [
+       20,
+       63.0
+      ],
+      [
+       21,
+       66.0
+      ],
+      [
+       22,
+       69.0
+      ],
+      [
+       23,
+       72.0
+      ],
+      [
+       24,
+       75.0
+      ],
+      [
+       25,
+       78.0
+      ],
+      [
+       26,
+       81.0
+      ],
+      [
+       27,
+       84.0
+      ],
+      [
+       28,
+       87.0
+      ],
+      [
+       29,
+       90.0
+      ],
+      [
+       30,
+       93.0
+      ],
+      [
+       31,
+       96.0
+      ],
+      [
+       32,
+       99.0
+      ],
+      [
+       33,
+       102.0
+      ],
+      [
+       34,
+       105.0
+      ],
+      [
+       35,
+       108.0
+      ],
+      [
+       36,
+       111.0
+      ],
+      [
+       37,
+       114.0
+      ],
+      [
+       38,
+       117.0
+      ],
+      [
+       39,
+       120.0
+      ],
+      [
+       40,
+       123.0
+      ],
+      [
+       41,
+       126.0
+      ],
+      [
+       42,
+       129.0
+      ],
+      [
+       43,
+       132.0
+      ],
+      [
+       44,
+       135.0
+      ],
+      [
+       45,
+       138.0
+      ],
+      [
+       46,
+       141.0
+      ],
+      [
+       47,
+       144.0
+      ],
+      [
+       48,
+       147.0
+      ],
+      [
+       49,
+       150.0
+      ],
+      [
+       50,
+       153.0
+      ],
+      [
+       51,
+       156.0
+      ],
+      [
+       52,
+       159.0
+      ],
+      [
+       53,
+       162.0
+      ],
+      [
+       54,
+       165.0
+      ],
+      [
+       55,
+       168.0
+      ],
+      [
+       56,
+       171.0
+      ],
+      [
+       57,
+       174.0
+      ],
+      [
+       58,
+       177.0
+      ],
+      [
+       59,
+       180.0
+      ],
+      [
+       60,
+       183.0
+      ],
+      [
+       61,
+       186.0
+      ]
+     ]
+    }
+   },
+   "seconds": 8.672225,
+   "source_sha256": "26f4bec3a70fabb3bbe750c168d6e4871a6adb59c8df441c2ce9d0171de782fc",
+   "start": "2026-12-25T05:11:45.345Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    4
+   ],
+   "gpus": 0,
+   "id": "alignment",
+   "name": "DeepSeek-V4.1-Flash group offsets",
+   "name_ko": "DeepSeek-V4.1-Flash 경계 이동",
+   "params": {
+    "main": 4,
+    "model": "DeepSeek-V4.1-Flash",
+    "rotary_channels": 64,
+    "window": 40
+   },
+   "points": {
+    "4": {
+     "main_all": [
+      [
+       4,
+       75.0
+      ],
+      [
+       8,
+       50.0
+      ],
+      [
+       16,
+       75.0
+      ],
+      [
+       32,
+       75.0
+      ],
+      [
+       64,
+       0.0
+      ]
+     ],
+     "main_nope": [
+      [
+       4,
+       50.0
+      ],
+      [
+       8,
+       0.0
+      ],
+      [
+       16,
+       0.0
+      ],
+      [
+       32,
+       25.0
+      ],
+      [
+       64,
+       0.0
+      ]
+     ],
+     "swa_all": [
+      [
+       4,
+       80.0
+      ],
+      [
+       8,
+       82.5
+      ],
+      [
+       16,
+       77.5
+      ],
+      [
+       32,
+       57.49999999999999
+      ],
+      [
+       64,
+       7.5
+      ]
+     ],
+     "swa_nope": [
+      [
+       4,
+       37.5
+      ],
+      [
+       8,
+       5.0
+      ],
+      [
+       16,
+       5.0
+      ],
+      [
+       32,
+       0.0
+      ],
+      [
+       64,
+       0.0
+      ]
+     ]
+    }
+   },
+   "seconds": 45.014067,
+   "source_sha256": "8ef85316da21b28b1db28da2c75e9a85ece6dc6b7d8f3a1e54ef6ac7c9ecb54e",
+   "start": "2026-12-25T05:14:27.858Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    5
+   ],
+   "gpus": 0,
+   "id": "rotary",
+   "name": "RoPE pairing control",
+   "name_ko": "RoPE 채널 짝 대조",
+   "params": {
+    "head_size": 128,
+    "layers": 52,
+    "model": "Muse Glimmer 1.5"
+   },
+   "points": {
+    "5": {
+     "key": [
+      [
+       1,
+       0.7489183635104895
+      ],
+      [
+       2,
+       0.7712659709836746
+      ],
+      [
+       3,
+       0.6910793841766879
+      ],
+      [
+       4,
+       0.8122636070567647
+      ],
+      [
+       5,
+       0.8651715014879765
+      ],
+      [
+       6,
+       0.9668670500298249
+      ],
+      [
+       7,
+       0.9773768897816217
+      ],
+      [
+       8,
+       0.9322401235035859
+      ],
+      [
+       9,
+       0.8986222228124672
+      ],
+      [
+       10,
+       0.9310046809305143
+      ],
+      [
+       11,
+       0.7669259984835883
+      ],
+      [
+       12,
+       0.8752837415651408
+      ],
+      [
+       13,
+       0.902951410062757
+      ]
+     ],
+     "value": [
+      [
+       1,
+       0.05876794287844337
+      ],
+      [
+       2,
+       0.10126746384033639
+      ],
+      [
+       3,
+       -0.06592355200321387
+      ],
+      [
+       4,
+       -0.0778019696633889
+      ],
+      [
+       5,
+       -0.2103970067862913
+      ],
+      [
+       6,
+       0.2169250065822506
+      ],
+      [
+       7,
+       -0.11106651700336971
+      ],
+      [
+       8,
+       -0.1381494225706891
+      ],
+      [
+       9,
+       0.09721700447018929
+      ],
+      [
+       10,
+       0.05738065445256961
+      ],
+      [
+       11,
+       -0.24052037930408085
+      ],
+      [
+       12,
+       0.0002912489832715588
+      ],
+      [
+       13,
+       0.12865302447940308
+      ]
+     ]
+    }
+   },
+   "seconds": 10.581949,
+   "source_sha256": "927d13f3be1e26d732c5f046c55baf59964278b48db55042ebeb38b15fccd445",
+   "start": "2026-12-25T05:58:12.164Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    6
+   ],
+   "gpus": 0,
+   "id": "weighted_grid",
+   "name": "Code differences on the INT4 grid",
+   "name_ko": "INT4 격자의 코드 차이",
+   "params": {
+    "format": "W4 g256",
+    "groups": 13,
+    "noise_sd": 5e-05
+   },
+   "points": {
+    "6": {
+     "noise_raw": [
+      [
+       1,
+       0.0
+      ],
+      [
+       2,
+       1.0
+      ],
+      [
+       3,
+       2.0
+      ],
+      [
+       4,
+       3.0
+      ],
+      [
+       5,
+       4.0
+      ],
+      [
+       6,
+       5.0
+      ],
+      [
+       7,
+       6.0
+      ],
+      [
+       8,
+       7.0
+      ],
+      [
+       9,
+       8.0
+      ],
+      [
+       10,
+       9.0
+      ],
+      [
+       11,
+       10.0
+      ],
+      [
+       12,
+       11.0
+      ],
+      [
+       13,
+       12.0
+      ]
+     ],
+     "noise_weighted": [
+      [
+       1,
+       0.0
+      ],
+      [
+       2,
+       0.0
+      ],
+      [
+       3,
+       0.0
+      ],
+      [
+       4,
+       0.0
+      ],
+      [
+       5,
+       1.0
+      ],
+      [
+       6,
+       1.0
+      ],
+      [
+       7,
+       2.0
+      ],
+      [
+       8,
+       2.0
+      ],
+      [
+       9,
+       2.0
+      ],
+      [
+       10,
+       2.0
+      ],
+      [
+       11,
+       2.0
+      ],
+      [
+       12,
+       2.0
+      ],
+      [
+       13,
+       2.0
+      ]
+     ],
+     "observed_raw": [
+      [
+       1,
+       1.0
+      ],
+      [
+       2,
+       2.0
+      ],
+      [
+       3,
+       3.0
+      ],
+      [
+       4,
+       4.0
+      ],
+      [
+       5,
+       5.0
+      ],
+      [
+       6,
+       5.0
+      ],
+      [
+       7,
+       5.0
+      ],
+      [
+       8,
+       6.0
+      ],
+      [
+       9,
+       7.0
+      ],
+      [
+       10,
+       8.0
+      ],
+      [
+       11,
+       9.0
+      ],
+      [
+       12,
+       10.0
+      ],
+      [
+       13,
+       11.0
+      ]
+     ],
+     "observed_weighted": [
+      [
+       1,
+       1.0
+      ],
+      [
+       2,
+       1.0
+      ],
+      [
+       3,
+       2.0
+      ],
+      [
+       4,
+       3.0
+      ],
+      [
+       5,
+       3.0
+      ],
+      [
+       6,
+       3.0
+      ],
+      [
+       7,
+       3.0
+      ],
+      [
+       8,
+       3.0
+      ],
+      [
+       9,
+       4.0
+      ],
+      [
+       10,
+       5.0
+      ],
+      [
+       11,
+       5.0
+      ],
+      [
+       12,
+       5.0
+      ],
+      [
+       13,
+       5.0
+      ]
+     ]
+    }
+   },
+   "seconds": 24.670797,
+   "source_sha256": "f9cb89b3acb64ec448bf4893ca1f01f9ec4b484f45ecc756837174da9445f418",
+   "start": "2026-12-25T05:46:08.979Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    7,
+    8
+   ],
+   "gpus": 0,
+   "id": "rotation",
+   "name": "LFM2.5 and KV1 full-decoder test",
+   "name_ko": "LFM2.5와 KV1 전체 디코더 실험",
+   "params": {
+    "block": 64,
+    "length": 256,
+    "policies": 15,
+    "windows": 16
+   },
+   "points": {
+    "7": {
+     "kv1": [
+      [
+       2,
+       40.32542435338734
+      ],
+      [
+       3,
+       36.06958860613221
+      ],
+      [
+       4,
+       35.78561177873972
+      ]
+     ],
+     "lfm": [
+      [
+       2,
+       50.55090157976464
+      ],
+      [
+       3,
+       33.726970633423356
+      ],
+      [
+       4,
+       33.25185227188247
+      ]
+     ]
+    },
+    "8": {
+     "kv1": [
+      [
+       0,
+       41.61482041428263
+      ],
+      [
+       1,
+       41.00212390140298
+      ],
+      [
+       2,
+       40.12295320222211
+      ],
+      [
+       3,
+       39.68199540534341
+      ],
+      [
+       4,
+       40.32542435338734
+      ],
+      [
+       5,
+       39.43444508776341
+      ],
+      [
+       8,
+       39.90229709380657
+      ],
+      [
+       16,
+       39.3067687912322
+      ]
+     ],
+     "lfm": [
+      [
+       0,
+       50.24405909239269
+      ],
+      [
+       1,
+       57.076102762877206
+      ],
+      [
+       2,
+       51.88983519122212
+      ],
+      [
+       3,
+       50.64714276059826
+      ],
+      [
+       4,
+       50.55090157976464
+      ],
+      [
+       5,
+       49.28183065211917
+      ],
+      [
+       8,
+       49.067298594231836
+      ],
+      [
+       16,
+       45.49431610618783
+      ]
+     ]
+    }
+   },
+   "seconds": 495.36524,
+   "source_sha256": "9e418175e4e38334e191ad903fc8ce0e96fc3a26ab0efac3a0372aaa854de97c",
+   "start": "2026-12-25T05:12:55.430Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    14
+   ],
+   "gpus": 0,
+   "id": "folded_stats",
+   "name": "Leave one training stream out",
+   "name_ko": "학습 데이터 묶음 하나씩 제외",
+   "params": {
+    "arms": 5,
+    "fit": 32,
+    "steps": [
+     8,
+     16,
+     32
+    ],
+    "streams": 8,
+    "tensor": "conv1d"
+   },
+   "points": {
+    "14": {
+     "five_kernel": [
+      [
+       8,
+       22.5
+      ],
+      [
+       16,
+       90.0
+      ],
+      [
+       32,
+       97.5
+      ]
+     ],
+     "five_size": [
+      [
+       8,
+       20.0
+      ],
+      [
+       16,
+       20.0
+      ],
+      [
+       32,
+       92.5
+      ]
+     ],
+     "ft_i4_kernel": [
+      [
+       8,
+       100.0
+      ],
+      [
+       16,
+       100.0
+      ],
+      [
+       32,
+       100.0
+      ]
+     ],
+     "i4_noise_kernel": [
+      [
+       8,
+       50.0
+      ],
+      [
+       16,
+       50.0
+      ],
+      [
+       32,
+       100.0
+      ]
+     ]
+    }
+   },
+   "seconds": 1.255135,
+   "source_sha256": "238ff2de1fda402679d0bc44f06f4c3c124776271702f427876f294d86619a7a",
+   "start": "2026-12-25T05:59:37.479Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    15
+   ],
+   "gpus": 0,
+   "id": "inverse_stats",
+   "name": "Simulated candidate matching",
+   "name_ko": "모의 학습 후보 대조",
+   "params": {
+    "candidates": 21,
+    "fit": 32,
+    "streams": 8
+   },
+   "points": {
+    "15": {
+     "five_cosine": [
+      [
+       8,
+       100.0
+      ],
+      [
+       16,
+       100.0
+      ],
+      [
+       32,
+       100.0
+      ]
+     ],
+     "large_cosine": [
+      [
+       8,
+       72.5
+      ],
+      [
+       16,
+       80.0
+      ],
+      [
+       32,
+       82.5
+      ]
+     ],
+     "large_euclidean": [
+      [
+       8,
+       20.0
+      ],
+      [
+       16,
+       37.5
+      ],
+      [
+       32,
+       82.5
+      ]
+     ],
+     "large_moments": [
+      [
+       8,
+       0.0
+      ],
+      [
+       16,
+       15.0
+      ],
+      [
+       32,
+       70.0
+      ]
+     ]
+    }
+   },
+   "seconds": 0.1459,
+   "source_sha256": "433d4434ee86dcbd8c5017175955a0a348c4facfb817c6b0e68c35020246bf0b",
+   "start": "2026-12-25T06:13:59.556Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    17,
+    18
+   ],
+   "gpus": 0,
+   "id": "weight_contrast",
+   "name": "Q4_0 movements and threshold counts",
+   "name_ko": "Q4_0 변화 방향과 코드 경계 계수",
+   "params": {
+    "block": 32,
+    "layers": 40,
+    "paths": [
+     "GDN_Q",
+     "GDN_K",
+     "GDN_V",
+     "QSA_K",
+     "QSA_V"
+    ],
+    "rows_per_projection": 128,
+    "seed": 316089,
+    "shifts": 32
+   },
+   "points": {
+    "17": {
+     "bc": [
+      [
+       0,
+       -3.425171443452777e-05
+      ],
+      [
+       1,
+       -7.033982298515083e-06
+      ],
+      [
+       2,
+       9.012858788986364e-05
+      ],
+      [
+       3,
+       4.058191337100623e-05
+      ],
+      [
+       4,
+       5.1329960704705766e-05
+      ],
+      [
+       5,
+       1.3692527934745163e-05
+      ],
+      [
+       6,
+       -6.371955262094201e-06
+      ],
+      [
+       7,
+       9.525224910293217e-07
+      ],
+      [
+       8,
+       -2.4548724255236855e-05
+      ],
+      [
+       9,
+       -6.829272560608499e-05
+      ],
+      [
+       10,
+       6.732405582130046e-05
+      ],
+      [
+       11,
+       2.7761770000661946e-05
+      ],
+      [
+       12,
+       -0.0002010777458609818
+      ],
+      [
+       13,
+       -0.00018715490441053494
+      ],
+      [
+       14,
+       -0.0002050042190031082
+      ],
+      [
+       15,
+       -0.00019622736507972247
+      ],
+      [
+       16,
+       -0.00015981864219597218
+      ],
+      [
+       17,
+       -6.008750074578728e-05
+      ],
+      [
+       18,
+       -5.566670213880639e-05
+      ],
+      [
+       19,
+       -0.00012071405671761339
+      ],
+      [
+       20,
+       -8.249684740047555e-05
+      ],
+      [
+       21,
+       -0.0001341153244707354
+      ],
+      [
+       22,
+       -0.00012187687425756436
+      ],
+      [
+       23,
+       -0.00018043772680312992
+      ],
+      [
+       24,
+       -0.00021132247024131679
+      ],
+      [
+       25,
+       -0.00010742983382015068
+      ],
+      [
+       26,
+       -7.446510524865717e-05
+      ],
+      [
+       27,
+       -7.953328651427681e-05
+      ],
+      [
+       28,
+       -4.9169644139173196e-05
+      ],
+      [
+       29,
+       -7.30097659708683e-05
+      ],
+      [
+       30,
+       -0.00012748786628674196
+      ],
+      [
+       31,
+       -0.00011829656140374223
+      ]
+     ],
+     "bm": [
+      [
+       0,
+       0.0040980333474817015
+      ],
+      [
+       1,
+       0.0038814190843113197
+      ],
+      [
+       2,
+       0.0037657383183066773
+      ],
+      [
+       3,
+       0.003492222035186869
+      ],
+      [
+       4,
+       0.003306100907846543
+      ],
+      [
+       5,
+       0.003146883925695168
+      ],
+      [
+       6,
+       0.00289605105334024
+      ],
+      [
+       7,
+       0.0028361936509458596
+      ],
+      [
+       8,
+       0.0026422464908614314
+      ],
+      [
+       9,
+       0.002468618512764286
+      ],
+      [
+       10,
+       0.002454355012023581
+      ],
+      [
+       11,
+       0.0024263033779714045
+      ],
+      [
+       12,
+       0.002093052437633202
+      ],
+      [
+       13,
+       0.002081757135434481
+      ],
+      [
+       14,
+       0.0020445494126114477
+      ],
+      [
+       15,
+       0.0020255484735519167
+      ],
+      [
+       16,
+       0.0020429234764346464
+      ],
+      [
+       17,
+       0.0021261861533300058
+      ],
+      [
+       18,
+       0.0021980211637776313
+      ],
+      [
+       19,
+       0.0021752239538865735
+      ],
+      [
+       20,
+       0.002226422343237338
+      ],
+      [
+       21,
+       0.00231168218192748
+      ],
+      [
+       22,
+       0.0024669020153729473
+      ],
+      [
+       23,
+       0.0024980122156608624
+      ],
+      [
+       24,
+       0.0025586120856062886
+      ],
+      [
+       25,
+       0.0027966814660072515
+      ],
+      [
+       26,
+       0.0029827690969772796
+      ],
+      [
+       27,
+       0.003115827413469857
+      ],
+      [
+       28,
+       0.0032911826851687725
+      ],
+      [
+       29,
+       0.003375696951293199
+      ],
+      [
+       30,
+       0.003528387138437486
+      ],
+      [
+       31,
+       0.003750319984254896
+      ]
+     ],
+     "bw": [
+      [
+       0,
+       0.005850198895070803
+      ],
+      [
+       1,
+       0.005517870148840914
+      ],
+      [
+       2,
+       0.005262447733357195
+      ],
+      [
+       3,
+       0.004923338091865692
+      ],
+      [
+       4,
+       0.004617081200920983
+      ],
+      [
+       5,
+       0.004447595803772657
+      ],
+      [
+       6,
+       0.004097593457726405
+      ],
+      [
+       7,
+       0.004029096119087072
+      ],
+      [
+       8,
+       0.0038269378055276354
+      ],
+      [
+       9,
+       0.003612960436506718
+      ],
+      [
+       10,
+       0.0034538037113168744
+      ],
+      [
+       11,
+       0.0034759306756778894
+      ],
+      [
+       12,
+       0.0032227668549190806
+      ],
+      [
+       13,
+       0.0032056590584295065
+      ],
+      [
+       14,
+       0.003175447885326887
+      ],
+      [
+       15,
+       0.003148069823703063
+      ],
+      [
+       16,
+       0.00313860649600331
+      ],
+      [
+       17,
+       0.0031341747089873653
+      ],
+      [
+       18,
+       0.0032302043575883808
+      ],
+      [
+       19,
+       0.0032507639818364353
+      ],
+      [
+       20,
+       0.003274965549732526
+      ],
+      [
+       21,
+       0.0034584348295368496
+      ],
+      [
+       22,
+       0.0036485067883464404
+      ],
+      [
+       23,
+       0.003736364483352665
+      ],
+      [
+       24,
+       0.003859357454508862
+      ],
+      [
+       25,
+       0.004083050306114983
+      ],
+      [
+       26,
+       0.004324214662633393
+      ],
+      [
+       27,
+       0.00453116982233698
+      ],
+      [
+       28,
+       0.00474533297363995
+      ],
+      [
+       29,
+       0.004859380858409391
+      ],
+      [
+       30,
+       0.005143389149453731
+      ],
+      [
+       31,
+       0.005441997885889254
+      ]
+     ],
+     "cm": [
+      [
+       0,
+       0.00569396397459196
+      ],
+      [
+       1,
+       0.005368084477547212
+      ],
+      [
+       2,
+       0.005110330767604014
+      ],
+      [
+       3,
+       0.004780302130036285
+      ],
+      [
+       4,
+       0.00447783740188456
+      ],
+      [
+       5,
+       0.0043049344494085606
+      ],
+      [
+       6,
+       0.003959891887943618
+      ],
+      [
+       7,
+       0.0038979427440147623
+      ],
+      [
+       8,
+       0.0036908392701653263
+      ],
+      [
+       9,
+       0.0034920613178947547
+      ],
+      [
+       10,
+       0.0033412633263972097
+      ],
+      [
+       11,
+       0.0033623192475328067
+      ],
+      [
+       12,
+       0.0031216647099170866
+      ],
+      [
+       13,
+       0.0031063356315802694
+      ],
+      [
+       14,
+       0.003074206871466374
+      ],
+      [
+       15,
+       0.0030483547849257495
+      ],
+      [
+       16,
+       0.003017701221802953
+      ],
+      [
+       17,
+       0.0030038244006623228
+      ],
+      [
+       18,
+       0.0031090938056644447
+      ],
+      [
+       19,
+       0.0031200612222270128
+      ],
+      [
+       20,
+       0.00314925280071405
+      ],
+      [
+       21,
+       0.00333407231558209
+      ],
+      [
+       22,
+       0.0035258495898263338
+      ],
+      [
+       23,
+       0.003592199560161209
+      ],
+      [
+       24,
+       0.003720004760838833
+      ],
+      [
+       25,
+       0.003950343464520619
+      ],
+      [
+       26,
+       0.004184022653292963
+      ],
+      [
+       27,
+       0.0043838288635438495
+      ],
+      [
+       28,
+       0.004605672045449797
+      ],
+      [
+       29,
+       0.004717583913416177
+      ],
+      [
+       30,
+       0.00500274957919204
+      ],
+      [
+       31,
+       0.005294972580761677
+      ]
+     ]
+    },
+    "18": {
+     "b": [
+      [
+       0,
+       9.965874675846177
+      ],
+      [
+       1,
+       9.965031420419207
+      ],
+      [
+       2,
+       9.96370482637387
+      ],
+      [
+       3,
+       9.963039163778936
+      ],
+      [
+       4,
+       9.962302517066936
+      ],
+      [
+       5,
+       9.963473780426947
+      ],
+      [
+       6,
+       9.963558247821611
+      ],
+      [
+       7,
+       9.965797468399316
+      ],
+      [
+       8,
+       9.96523020284381
+      ],
+      [
+       9,
+       9.964425004580026
+      ],
+      [
+       10,
+       9.9577576609929
+      ],
+      [
+       11,
+       9.958490537156829
+      ],
+      [
+       12,
+       9.960084556425702
+      ],
+      [
+       13,
+       9.960007701308134
+      ],
+      [
+       14,
+       9.960535741101816
+      ],
+      [
+       15,
+       9.962044785248626
+      ],
+      [
+       16,
+       9.960311028434322
+      ],
+      [
+       17,
+       9.961976014751945
+      ],
+      [
+       18,
+       9.960871598510694
+      ],
+      [
+       19,
+       9.958803617373375
+      ],
+      [
+       20,
+       9.957701532733417
+      ],
+      [
+       21,
+       9.95805715947521
+      ],
+      [
+       22,
+       9.961572604207769
+      ],
+      [
+       23,
+       9.961994952758468
+      ],
+      [
+       24,
+       9.96782980494359
+      ],
+      [
+       25,
+       9.967707118850836
+      ],
+      [
+       26,
+       9.963083323372928
+      ],
+      [
+       27,
+       9.960876889057394
+      ],
+      [
+       28,
+       9.962772670706617
+      ],
+      [
+       29,
+       9.967348712602062
+      ],
+      [
+       30,
+       9.96388749635795
+      ],
+      [
+       31,
+       9.960815878750477
+      ]
+     ],
+     "c": [
+      [
+       0,
+       9.96479547774581
+      ],
+      [
+       1,
+       9.964250073476368
+      ],
+      [
+       2,
+       9.962797121005583
+      ],
+      [
+       3,
+       9.9624557601932
+      ],
+      [
+       4,
+       9.961994325083117
+      ],
+      [
+       5,
+       9.963462474884926
+      ],
+      [
+       6,
+       9.963425803834962
+      ],
+      [
+       7,
+       9.965886230301573
+      ],
+      [
+       8,
+       9.964914081783292
+      ],
+      [
+       9,
+       9.9639218190445
+      ],
+      [
+       10,
+       9.95737709070137
+      ],
+      [
+       11,
+       9.958139839886256
+      ],
+      [
+       12,
+       9.959219718288853
+      ],
+      [
+       13,
+       9.959610628342281
+      ],
+      [
+       14,
+       9.960189522061297
+      ],
+      [
+       15,
+       9.962317292408875
+      ],
+      [
+       16,
+       9.960567155331507
+      ],
+      [
+       17,
+       9.962190632570175
+      ],
+      [
+       18,
+       9.961206009508548
+      ],
+      [
+       19,
+       9.958362902960324
+      ],
+      [
+       20,
+       9.957510279145538
+      ],
+      [
+       21,
+       9.958033290369494
+      ],
+      [
+       22,
+       9.961476568062606
+      ],
+      [
+       23,
+       9.961429820765513
+      ],
+      [
+       24,
+       9.967334111788853
+      ],
+      [
+       25,
+       9.967504024803869
+      ],
+      [
+       26,
+       9.962545095306357
+      ],
+      [
+       27,
+       9.960158655114117
+      ],
+      [
+       28,
+       9.961690056300256
+      ],
+      [
+       29,
+       9.966160561726321
+      ],
+      [
+       30,
+       9.962717033536938
+      ],
+      [
+       31,
+       9.959711593544847
+      ]
+     ],
+     "m": [
+      [
+       0,
+       9.967211866562323
+      ],
+      [
+       1,
+       9.966440481359871
+      ],
+      [
+       2,
+       9.964909064738487
+      ],
+      [
+       3,
+       9.964291984205449
+      ],
+      [
+       4,
+       9.963717804318676
+      ],
+      [
+       5,
+       9.965088691406256
+      ],
+      [
+       6,
+       9.964956395045789
+      ],
+      [
+       7,
+       9.966990964801486
+      ],
+      [
+       8,
+       9.966634193482474
+      ],
+      [
+       9,
+       9.965403951785188
+      ],
+      [
+       10,
+       9.958974045247535
+      ],
+      [
+       11,
+       9.960155301199197
+      ],
+      [
+       12,
+       9.961450026974969
+      ],
+      [
+       13,
+       9.961262764752046
+      ],
+      [
+       14,
+       9.961805564041544
+      ],
+      [
+       15,
+       9.963385948208984
+      ],
+      [
+       16,
+       9.96166553623576
+      ],
+      [
+       17,
+       9.96318974595649
+      ],
+      [
+       18,
+       9.962421779385647
+      ],
+      [
+       19,
+       9.960147006561503
+      ],
+      [
+       20,
+       9.95918572622592
+      ],
+      [
+       21,
+       9.960168603987992
+      ],
+      [
+       22,
+       9.964173622527102
+      ],
+      [
+       23,
+       9.964005287498887
+      ],
+      [
+       24,
+       9.969880499569062
+      ],
+      [
+       25,
+       9.96967786468438
+      ],
+      [
+       26,
+       9.965040623386187
+      ],
+      [
+       27,
+       9.962909021043643
+      ],
+      [
+       28,
+       9.964447302808562
+      ],
+      [
+       29,
+       9.96868310368723
+      ],
+      [
+       30,
+       9.964827669219755
+      ],
+      [
+       31,
+       9.962212811445117
+      ]
+     ],
+     "w": [
+      [
+       0,
+       9.967919900587527
+      ],
+      [
+       1,
+       9.96712308837136
+      ],
+      [
+       2,
+       9.96580501118819
+      ],
+      [
+       3,
+       9.96495718482807
+      ],
+      [
+       4,
+       9.964284051957959
+      ],
+      [
+       5,
+       9.965420394876636
+      ],
+      [
+       6,
+       9.965368508281648
+      ],
+      [
+       7,
+       9.967225483649537
+      ],
+      [
+       8,
+       9.966484234787908
+      ],
+      [
+       9,
+       9.965364307488613
+      ],
+      [
+       10,
+       9.958565613956186
+      ],
+      [
+       11,
+       9.959677606882984
+      ],
+      [
+       12,
+       9.961547183872712
+      ],
+      [
+       13,
+       9.961507622483976
+      ],
+      [
+       14,
+       9.962099660395676
+      ],
+      [
+       15,
+       9.963525783341222
+      ],
+      [
+       16,
+       9.961225971316278
+      ],
+      [
+       17,
+       9.962758862159543
+      ],
+      [
+       18,
+       9.9623388201601
+      ],
+      [
+       19,
+       9.960917006164866
+      ],
+      [
+       20,
+       9.959438432789758
+      ],
+      [
+       21,
+       9.959992991891555
+      ],
+      [
+       22,
+       9.963832241075673
+      ],
+      [
+       23,
+       9.963922513936762
+      ],
+      [
+       24,
+       9.969702040490422
+      ],
+      [
+       25,
+       9.969106359431512
+      ],
+      [
+       26,
+       9.964799362136292
+      ],
+      [
+       27,
+       9.963118567364074
+      ],
+      [
+       28,
+       9.965183695837904
+      ],
+      [
+       29,
+       9.96952504738168
+      ],
+      [
+       30,
+       9.965637135819758
+      ],
+      [
+       31,
+       9.963015203519376
+      ]
+     ]
+    }
+   },
+   "seconds": 171.953171,
+   "source_sha256": "c4c1baa39dc9483933fa4305dd855623c7d8a53dcdaf31155e8c0e99853cbab1",
+   "start": "2026-12-25T06:48:55.197Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    13
+   ],
+   "gpus": 0,
+   "id": "response_stats",
+   "name": "Perturb a single stored state",
+   "name_ko": "한 번의 상태 저장 개입",
+   "params": {
+    "layers": [
+     0,
+     5,
+     13,
+     21,
+     29,
+     37
+    ],
+    "positions": [
+     32,
+     64,
+     128,
+     192
+    ],
+    "windows": 16
+   },
+   "points": {
+    "13": {
+     "fp": [
+      [
+       16,
+       0.7816644542440809
+      ],
+      [
+       32,
+       -0.337834383045022
+      ],
+      [
+       64,
+       2.4572118300659462
+      ]
+     ],
+     "int": [
+      [
+       16,
+       4.32902043028117
+      ],
+      [
+       32,
+       -1.4191108763647002
+      ],
+      [
+       64,
+       6.622030210530321
+      ]
+     ],
+     "mx": [
+      [
+       16,
+       1.9448207064058616
+      ],
+      [
+       32,
+       -1.0802185969109517
+      ],
+      [
+       64,
+       6.296546823543949
+      ]
+     ]
+    }
+   },
+   "seconds": 15.65575,
+   "source_sha256": "87fed6683019b8b1e1056489f40e9ce233dc8a1f99e93a72e50c69551b75e251",
+   "start": "2026-12-25T07:54:20.024Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    11
+   ],
+   "gpus": 0,
+   "id": "q4_main",
+   "name": "Qwen4 at 256 tokens",
+   "name_ko": "Qwen4 256토큰",
+   "params": {
+    "length": 256,
+    "policies": 11,
+    "windows": 16
+   },
+   "points": {
+    "11": {
+     "int4": [
+      [
+       16,
+       0.04876375171228841
+      ],
+      [
+       32,
+       0.043087704462666535
+      ],
+      [
+       48,
+       0.04726098954671607
+      ],
+      [
+       64,
+       0.029786910256376697
+      ],
+      [
+       80,
+       0.03297004366845495
+      ],
+      [
+       96,
+       0.03442045221620679
+      ],
+      [
+       112,
+       0.04326029251434089
+      ],
+      [
+       128,
+       0.03801525186051717
+      ],
+      [
+       144,
+       0.026808959147318782
+      ],
+      [
+       160,
+       0.02370233669509289
+      ],
+      [
+       176,
+       0.032982255818161145
+      ],
+      [
+       192,
+       0.05741662756224767
+      ],
+      [
+       208,
+       0.03730991776560717
+      ],
+      [
+       224,
+       0.02969060181543097
+      ],
+      [
+       240,
+       0.03537147971056969
+      ],
+      [
+       256,
+       0.024321976963125165
+      ]
+     ],
+     "nv": [
+      [
+       16,
+       0.06740936090444063
+      ],
+      [
+       32,
+       0.04584085499564697
+      ],
+      [
+       48,
+       0.062364885920502405
+      ],
+      [
+       64,
+       0.036354788635050164
+      ],
+      [
+       80,
+       0.03946553930109102
+      ],
+      [
+       96,
+       0.0499691416857234
+      ],
+      [
+       112,
+       0.04964267865927882
+      ],
+      [
+       128,
+       0.04647850480511997
+      ],
+      [
+       144,
+       0.04194388774012653
+      ],
+      [
+       160,
+       0.03124217651108878
+      ],
+      [
+       176,
+       0.032445157288034196
+      ],
+      [
+       192,
+       0.06875301328193759
+      ],
+      [
+       208,
+       0.04137008730933242
+      ],
+      [
+       224,
+       0.0403259033266548
+      ],
+      [
+       240,
+       0.03560646250737191
+      ],
+      [
+       256,
+       0.03560316034906431
+      ]
+     ],
+     "permute": [
+      [
+       16,
+       0.06278491637144873
+      ],
+      [
+       32,
+       0.04160144580820497
+      ],
+      [
+       48,
+       0.07406137784963576
+      ],
+      [
+       64,
+       0.031556551358710466
+      ],
+      [
+       80,
+       0.039031699186065485
+      ],
+      [
+       96,
+       0.04172402906683122
+      ],
+      [
+       112,
+       0.04915788144964515
+      ],
+      [
+       128,
+       0.039584765705598414
+      ],
+      [
+       144,
+       0.03719789258102242
+      ],
+      [
+       160,
+       0.031087601958368134
+      ],
+      [
+       176,
+       0.03141484456138505
+      ],
+      [
+       192,
+       0.04863719902680563
+      ],
+      [
+       208,
+       0.03853094590954205
+      ],
+      [
+       224,
+       0.04751317026709535
+      ],
+      [
+       240,
+       0.039861837946647515
+      ],
+      [
+       256,
+       0.0395363156525545
+      ]
+     ],
+     "shift": [
+      [
+       16,
+       0.06604681764187136
+      ],
+      [
+       32,
+       0.042022818097122334
+      ],
+      [
+       48,
+       0.05998913400091022
+      ],
+      [
+       64,
+       0.038109478258768065
+      ],
+      [
+       80,
+       0.03573601113057383
+      ],
+      [
+       96,
+       0.038135572973111036
+      ],
+      [
+       112,
+       0.05332447072926473
+      ],
+      [
+       128,
+       0.039518260201545696
+      ],
+      [
+       144,
+       0.04179086789186984
+      ],
+      [
+       160,
+       0.03223265965787054
+      ],
+      [
+       176,
+       0.03351243926017343
+      ],
+      [
+       192,
+       0.04149944217985505
+      ],
+      [
+       208,
+       0.03778690597978264
+      ],
+      [
+       224,
+       0.03921991801012277
+      ],
+      [
+       240,
+       0.0483041126397452
+      ],
+      [
+       256,
+       0.0349202217544671
+      ]
+     ]
+    }
+   },
+   "seconds": 2755.447166,
+   "source_sha256": "1e2eb9d3c016286b1869f4d8cc552ee04ec518a2616b229379f5209eba761f26",
+   "start": "2026-12-25T07:15:39.048Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    12
+   ],
+   "gpus": 0,
+   "id": "q4_long",
+   "name": "Qwen4 at 1,024 tokens",
+   "name_ko": "Qwen4 1,024토큰",
+   "params": {
+    "length": 1024,
+    "policies": 6,
+    "windows": 8
+   },
+   "points": {
+    "12": {
+     "joint": [
+      [
+       64,
+       0.12539715870545176
+      ],
+      [
+       128,
+       0.19216297827590528
+      ],
+      [
+       192,
+       0.22000804636710275
+      ],
+      [
+       256,
+       0.24741045956980157
+      ],
+      [
+       320,
+       0.30580150135270295
+      ],
+      [
+       384,
+       0.26446744537660793
+      ],
+      [
+       448,
+       0.2593457067631966
+      ],
+      [
+       512,
+       0.28485008634357833
+      ],
+      [
+       576,
+       0.37036192101340865
+      ],
+      [
+       640,
+       0.3970020145793952
+      ],
+      [
+       704,
+       0.34942159973279074
+      ],
+      [
+       768,
+       0.4023299142808079
+      ],
+      [
+       832,
+       0.42516068288801817
+      ],
+      [
+       896,
+       0.5345930468675616
+      ],
+      [
+       960,
+       0.5101819814309014
+      ],
+      [
+       1024,
+       0.5894216437977612
+      ]
+     ],
+     "nv": [
+      [
+       64,
+       0.0462140757656109
+      ],
+      [
+       128,
+       0.04288775907619227
+      ],
+      [
+       192,
+       0.043706866581492594
+      ],
+      [
+       256,
+       0.029301730256652354
+      ],
+      [
+       320,
+       0.03599768756897262
+      ],
+      [
+       384,
+       0.0260902982495413
+      ],
+      [
+       448,
+       0.02535723890920244
+      ],
+      [
+       512,
+       0.019961146677008684
+      ],
+      [
+       576,
+       0.02243254308820695
+      ],
+      [
+       640,
+       0.026431253091734587
+      ],
+      [
+       704,
+       0.022274794128841577
+      ],
+      [
+       768,
+       0.0184686493446895
+      ],
+      [
+       832,
+       0.02373778018560747
+      ],
+      [
+       896,
+       0.02134084348736399
+      ],
+      [
+       960,
+       0.018183690423973935
+      ],
+      [
+       1024,
+       0.01965734892511588
+      ]
+     ],
+     "state4": [
+      [
+       64,
+       0.10493066471004849
+      ],
+      [
+       128,
+       0.18371512843178256
+      ],
+      [
+       192,
+       0.20595287323626127
+      ],
+      [
+       256,
+       0.23353488243906578
+      ],
+      [
+       320,
+       0.32768416714303195
+      ],
+      [
+       384,
+       0.2629870843163465
+      ],
+      [
+       448,
+       0.27365317326519417
+      ],
+      [
+       512,
+       0.25297442193767
+      ],
+      [
+       576,
+       0.3283838060906944
+      ],
+      [
+       640,
+       0.3994495994843952
+      ],
+      [
+       704,
+       0.3529639572616863
+      ],
+      [
+       768,
+       0.3953853665163632
+      ],
+      [
+       832,
+       0.4527080138631081
+      ],
+      [
+       896,
+       0.5337133974303601
+      ],
+      [
+       960,
+       0.5355045352878207
+      ],
+      [
+       1024,
+       0.6340993106124636
+      ]
+     ],
+     "state64": [
+      [
+       64,
+       0.0
+      ],
+      [
+       128,
+       0.04182237009986068
+      ],
+      [
+       192,
+       0.05339454001187617
+      ],
+      [
+       256,
+       0.0437086566528052
+      ],
+      [
+       320,
+       0.054201535311816235
+      ],
+      [
+       384,
+       0.046328918093294556
+      ],
+      [
+       448,
+       0.042103836776587925
+      ],
+      [
+       512,
+       0.039102506093328715
+      ],
+      [
+       576,
+       0.04406901400734982
+      ],
+      [
+       640,
+       0.04921957849645835
+      ],
+      [
+       704,
+       0.04349733318895879
+      ],
+      [
+       768,
+       0.0378019151945675
+      ],
+      [
+       832,
+       0.03459380128758989
+      ],
+      [
+       896,
+       0.041838710879074245
+      ],
+      [
+       960,
+       0.04175890555001625
+      ],
+      [
+       1024,
+       0.03893947204420946
+      ]
+     ]
+    }
+   },
+   "seconds": 2895.324555,
+   "source_sha256": "c2c3871f086bd6f303a2709cdec273d33bc9190c96a6453a534cf457e2c0b000",
+   "start": "2026-12-25T08:01:30.179Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    9
+   ],
+   "gpus": 0,
+   "id": "score_glimmer",
+   "name": "Glimmer text scoring",
+   "name_ko": "Glimmer 텍스트 채점",
+   "params": {
+    "global_layers": 13,
+    "length": 256,
+    "regimes": 4,
+    "windows": 16
+   },
+   "points": {
+    "9": {
+     "ptq": [
+      [
+       16,
+       0.011537590854937108
+      ],
+      [
+       32,
+       0.006063493307332024
+      ],
+      [
+       64,
+       0.009081445902320961
+      ]
+     ],
+     "qad": [
+      [
+       16,
+       -0.0005451998756784704
+      ],
+      [
+       32,
+       -0.004584124113604204
+      ],
+      [
+       64,
+       -0.0015113350334852171
+      ]
+     ]
+    }
+   },
+   "seconds": 987.223244,
+   "source_sha256": "6d67c305f783a71aeb9efa14d2bfca763366fddde93064b73b9cdf6bfccf3956",
+   "start": "2026-12-25T09:04:05.148Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    16
+   ],
+   "gpus": 0,
+   "id": "shadow_stats",
+   "name": "Transfer between GDN layers",
+   "name_ko": "GDN 층 사이의 전이",
+   "params": {
+    "arms": 5,
+    "features": 12,
+    "layers": [
+     0,
+     5,
+     13,
+     21,
+     29,
+     37
+    ],
+    "streams": 8
+   },
+   "points": {
+    "16": {
+     "local": [
+      [
+       0,
+       100.0
+      ],
+      [
+       5,
+       97.5
+      ],
+      [
+       13,
+       100.0
+      ],
+      [
+       21,
+       100.0
+      ],
+      [
+       29,
+       97.5
+      ],
+      [
+       37,
+       100.0
+      ]
+     ],
+     "transfer": [
+      [
+       0,
+       100.0
+      ],
+      [
+       5,
+       40.0
+      ],
+      [
+       13,
+       80.0
+      ],
+      [
+       21,
+       70.0
+      ],
+      [
+       29,
+       70.0
+      ],
+      [
+       37,
+       90.0
+      ]
+     ],
+     "unit": [
+      [
+       0,
+       100.0
+      ],
+      [
+       5,
+       60.0
+      ],
+      [
+       13,
+       40.0
+      ],
+      [
+       21,
+       40.0
+      ],
+      [
+       29,
+       42.5
+      ],
+      [
+       37,
+       60.0
+      ]
+     ]
+    }
+   },
+   "seconds": 3.785998,
+   "source_sha256": "266757db233fa3d87997a1eaedf934c2679c529a5660e468ef4bbf77d6e11ce0",
+   "start": "2026-12-25T10:12:37.667Z",
+   "status": "Finished"
+  },
+  {
+   "device": "CPU",
+   "figures": [
+    10
+   ],
+   "gpus": 0,
+   "id": "glimmer_cross_score",
+   "name": "Glimmer cache crossover",
+   "name_ko": "Glimmer 캐시 형식 교차 비교",
+   "params": {
+    "groups": [
+     16,
+     32,
+     64
+    ],
+    "length": 256,
+    "regimes": 5,
+    "windows": 16
+   },
+   "points": {
+    "10": {
+     "nvptq": [
+      [
+       32,
+       -0.000930763530752313
+      ],
+      [
+       64,
+       -0.006984513501355772
+      ],
+      [
+       96,
+       0.0030535004433626806
+      ],
+      [
+       128,
+       0.0056898485003074855
+      ],
+      [
+       160,
+       -0.0070125737422038585
+      ],
+      [
+       192,
+       0.001914483300300366
+      ],
+      [
+       224,
+       -0.0020212899422773403
+      ],
+      [
+       256,
+       -0.0034377354398570283
+      ]
+     ],
+     "nvqad": [
+      [
+       32,
+       -0.006119054344632304
+      ],
+      [
+       64,
+       0.0030995711889526822
+      ],
+      [
+       96,
+       0.003047503717518602
+      ],
+      [
+       128,
+       0.008240621008035945
+      ],
+      [
+       160,
+       -0.0042377061058581494
+      ],
+      [
+       192,
+       3.1142573730606055e-06
+      ],
+      [
+       224,
+       0.004161137160989077
+      ],
+      [
+       256,
+       0.003004220926440461
+      ]
+     ],
+     "ptq": [
+      [
+       32,
+       0.00329027502785717
+      ],
+      [
+       64,
+       0.0004782886192444234
+      ],
+      [
+       96,
+       0.020165162691215245
+      ],
+      [
+       128,
+       -0.002689585451298729
+      ],
+      [
+       160,
+       0.003779284810575703
+      ],
+      [
+       192,
+       0.004381810707854712
+      ],
+      [
+       224,
+       0.0014911163614510295
+      ],
+      [
+       256,
+       0.0015885641307850865
+      ]
+     ],
+     "qad": [
+      [
+       32,
+       -0.00018160799280249502
+      ],
+      [
+       64,
+       -0.0064893014990008
+      ],
+      [
+       96,
+       0.0020043207396447573
+      ],
+      [
+       128,
+       -0.0012244484311785993
+      ],
+      [
+       160,
+       0.0003260570720888742
+      ],
+      [
+       192,
+       -0.0020701180437517255
+      ],
+      [
+       224,
+       0.005781114791480834
+      ],
+      [
+       256,
+       -0.013826776735843151
+      ]
+     ]
+    }
+   },
+   "seconds": 415.572325,
+   "source_sha256": "a79060af455ec080f52bd26b6d64dbea154c4b7102f2d7972d8e086d6eebebec",
+   "start": "2026-12-25T11:04:00.770Z",
+   "status": "Finished"
+  }
+ ]
+}

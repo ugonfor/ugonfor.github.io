@@ -1,0 +1,7 @@
+<section class="ct ct-recipe" lang="ko" aria-label="후보를 바꿨을 때 가중치 변화 방향으로 찾은 학습 방법">
+<div class="ct-head"><strong>후보 목록에서 정답을 빼 보면</strong><label>실제 조건 <select data-truth></select></label></div>
+<div class="ct-tools"><label>학습 횟수 <select data-steps><option>8</option><option>16</option><option selected>32</option></select></label><label>데이터 묶음 <select data-stream></select></label></div>
+<div class="ct-tools" role="group" aria-label="비교할 후보"><button data-menu="five" aria-pressed="false">처음 5개</button><button data-menu="all" aria-pressed="true">전체 21개</button><button data-menu="missing" aria-pressed="false">정답 제외</button></div>
+<div data-match></div><div class="ct-result" aria-live="polite"></div>
+<p class="ct-note">점수는 행 노름이 변한 두 방향의 코사인 유사도다. 정답일 확률로 해석할 수 없다. 처음 만든 40개 대상과 다른 문장으로 32회씩 학습한 후보를 비교한다.</p>
+</section>

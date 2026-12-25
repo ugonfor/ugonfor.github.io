@@ -1,0 +1,1266 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "The final 32 key channels of Qwen4",
+        "Qwen4에서 마지막 32개 K 채널"
+      ],
+      "x": [
+        "Last channel in each group of eight",
+        "8채널 구간의 끝 번호"
+      ],
+      "y": [
+        "Mean row norm",
+        "행 노름 평균"
+      ],
+      "series": {
+        "last": {
+          "role": "main",
+          "label": [
+            "Last K head",
+            "마지막 K 헤드"
+          ],
+          "method": [
+            "Average the Euclidean row norms of the last key head across 30 layers.",
+            "30개 층의 마지막 K 헤드에서 행별 L2 노름을 평균한다."
+          ],
+          "setup": "f1_last"
+        },
+        "other": {
+          "role": "baseline",
+          "label": [
+            "Other 15 heads",
+            "나머지 15개 헤드"
+          ],
+          "method": [
+            "Use the same channel positions in the other key heads.",
+            "나머지 K 헤드의 같은 위치를 평균한다."
+          ],
+          "setup": "f1_other"
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Where the 32-channel signal comes from",
+        "32채널 경계가 보이는 이유"
+      ],
+      "x": [
+        "Layer index",
+        "층 번호"
+      ],
+      "y": [
+        "Reduction in variance (%)",
+        "분산 감소율 (%)"
+      ],
+      "series": {
+        "original": {
+          "role": "main",
+          "label": [
+            "All K heads",
+            "K 헤드 전체"
+          ],
+          "method": [
+            "Compare the native within-group variance to the average of all 32 circular offsets.",
+            "원래 경계 안의 분산을 32가지 경계에서 측정한 분산의 평균과 비교한다."
+          ],
+          "setup": "f2_original"
+        },
+        "omit_last": {
+          "role": "control",
+          "label": [
+            "First 15",
+            "앞 15개"
+          ],
+          "method": [
+            "Remove the last key head and repeat.",
+            "마지막 K 헤드를 빼고 반복한다."
+          ],
+          "setup": "f2_omit_last"
+        },
+        "combined": {
+          "role": "baseline",
+          "label": [
+            "Including convolution",
+            "합성곱 반영"
+          ],
+          "method": [
+            "Multiply each projection norm by the norm of its four convolution coefficients.",
+            "투영 행 노름에 대응하는 합성곱 계수 네 개의 노름을 곱한다."
+          ],
+          "setup": "f2_combined"
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Tensors shared across releases",
+        "배포본 사이에서 값이 같은 텐서"
+      ],
+      "x": [
+        "Layer index",
+        "층 번호"
+      ],
+      "y": [
+        "Cumulative equal tensors",
+        "누적 일치 텐서 수"
+      ],
+      "series": {
+        "q4": {
+          "role": "main",
+          "label": [
+            "Qwen4",
+            "Qwen4"
+          ],
+          "method": [
+            "Compare selected QSA and GDN tensors to the FP8 release.",
+            "선택한 QSA와 GDN 텐서를 FP8 배포본과 비교한다."
+          ],
+          "setup": "f3_q4"
+        },
+        "i1": {
+          "role": "baseline",
+          "label": [
+            "Inkling",
+            "Inkling"
+          ],
+          "method": [
+            "Compare the corresponding tensors in the BF16 and NVFP4 releases.",
+            "BF16과 NVFP4 배포본에서 대응하는 텐서를 비교한다."
+          ],
+          "setup": "f3_i1"
+        },
+        "ums": {
+          "role": "control",
+          "label": [
+            "Muse Spark Open",
+            "Muse Spark Open"
+          ],
+          "method": [
+            "Compare the BF16 and NVFP4 mirrors by exact bytes.",
+            "BF16과 NVFP4 미러에서 텐서 바이트를 비교한다."
+          ],
+          "setup": "f3_ums"
+        },
+        "imb": {
+          "role": "control",
+          "label": [
+            "Inkling 2 Mini",
+            "Inkling 2 Mini"
+          ],
+          "method": [
+            "Use Base and the post-trained checkpoint as a changed-weight control.",
+            "Base와 후학습본을 가중치가 바뀐 대조군으로 둔다."
+          ],
+          "setup": "f3_imb"
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "A 16-channel boundary in DeepSeek",
+        "DeepSeek의 16채널 경계"
+      ],
+      "x": [
+        "Channels per group",
+        "그룹당 채널 수"
+      ],
+      "y": [
+        "Layers with rank one (%)",
+        "원래 경계가 1위인 층 (%)"
+      ],
+      "series": {
+        "main_all": {
+          "role": "main",
+          "label": [
+            "Main · 512",
+            "Main · 512"
+          ],
+          "method": [
+            "Use all latent coordinates and multiply row norms by absolute RMSNorm gains.",
+            "전체 잠재 벡터에서 행 노름에 RMSNorm 가중치의 절댓값을 곱한다."
+          ],
+          "setup": "f4_main_all"
+        },
+        "main_nope": {
+          "role": "control",
+          "label": [
+            "Main · 448",
+            "Main · 448"
+          ],
+          "method": [
+            "Exclude the 64 rotated coordinates before shifting the groups.",
+            "회전하는 64개 채널을 제외한 뒤 경계를 옮긴다."
+          ],
+          "setup": "f4_main_nope"
+        },
+        "swa_all": {
+          "role": "baseline",
+          "label": [
+            "SWA · 512",
+            "SWA · 512"
+          ],
+          "method": [
+            "Repeat on the FP8 sliding-window cache.",
+            "FP8 슬라이딩 윈도 캐시에서 반복한다."
+          ],
+          "setup": "f4_swa_all"
+        },
+        "swa_nope": {
+          "role": "control",
+          "label": [
+            "SWA · 448",
+            "SWA · 448"
+          ],
+          "method": [
+            "Exclude the same 64 positions in the sliding-window path.",
+            "슬라이딩 윈도에서도 같은 64개 채널을 제외한다."
+          ],
+          "setup": "f4_swa_nope"
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "Local and global layers in the BF16 parent",
+        "BF16 원본의 지역 층과 전역 층"
+      ],
+      "x": [
+        "Depth block of four layers",
+        "4개 층으로 묶은 깊이 구간"
+      ],
+      "y": [
+        "Pair score, local minus global",
+        "짝 유사도 차이, 지역 − 전역"
+      ],
+      "series": {
+        "key": {
+          "role": "main",
+          "label": [
+            "K",
+            "K"
+          ],
+          "method": [
+            "Compare log row norms for key channels 64 positions apart against shifted pairings.",
+            "64칸 떨어진 K 채널 쌍의 로그 행 노름을 짝을 옮긴 경우와 비교한다."
+          ],
+          "setup": "f5_key"
+        },
+        "value": {
+          "role": "baseline",
+          "label": [
+            "V",
+            "V"
+          ],
+          "method": [
+            "Apply the same pair test to unrotated value channels.",
+            "회전하지 않는 V 채널에도 같은 검사를 한다."
+          ],
+          "setup": "f5_value"
+        }
+      }
+    },
+    "6": {
+      "title": [
+        "Does a code change locate KV training?",
+        "코드가 달라진 위치로 KV 학습 층을 찾을 수 있을까?"
+      ],
+      "x": [
+        "Depth block of four layers",
+        "4개 층으로 묶은 깊이 구간"
+      ],
+      "y": [
+        "Correct blocks so far",
+        "누적 정답 구간 수"
+      ],
+      "series": {
+        "observed_raw": {
+          "role": "main",
+          "label": [
+            "Export",
+            "배포본"
+          ],
+          "method": [
+            "Pick the layer with the fewest discrepancies from nearest rounding.",
+            "최근접 반올림과 코드가 다른 비율이 가장 작은 층을 고른다."
+          ],
+          "setup": "f6_observed_raw"
+        },
+        "noise_raw": {
+          "role": "baseline",
+          "label": [
+            "Noise",
+            "잡음"
+          ],
+          "method": [
+            "Add fixed-scale Gaussian noise to the parent before rounding on the same grid.",
+            "원본에 일정한 크기의 가우스 잡음을 더하고 같은 격자에서 반올림한다."
+          ],
+          "setup": "f6_noise_raw"
+        },
+        "observed_weighted": {
+          "role": "control",
+          "label": [
+            "Export × step",
+            "배포본 × 간격"
+          ],
+          "method": [
+            "Multiply each code gap by its own quantization step before averaging.",
+            "코드 차이에 그 그룹의 양자화 간격을 곱해 평균한다."
+          ],
+          "setup": "f6_observed_weighted"
+        },
+        "noise_weighted": {
+          "role": "control",
+          "label": [
+            "Noise × step",
+            "잡음 × 간격"
+          ],
+          "method": [
+            "Apply the same correction to the noise control.",
+            "잡음 대조군에도 같은 보정을 한다."
+          ],
+          "setup": "f6_noise_weighted"
+        }
+      }
+    },
+    "7": {
+      "title": [
+        "Does the model prefer its training precision?",
+        "학습한 비트 수에서 손실이 가장 작을까?"
+      ],
+      "x": [
+        "Bits per cache element",
+        "캐시 원소당 비트 수"
+      ],
+      "y": [
+        "Perplexity",
+        "퍼플렉시티"
+      ],
+      "series": {
+        "lfm": {
+          "role": "baseline",
+          "label": [
+            "LFM2.5",
+            "LFM2.5"
+          ],
+          "method": [
+            "Apply the same cache operations to the original instruction model.",
+            "원래의 지시 학습 모델에 같은 캐시 연산을 적용한다."
+          ],
+          "setup": "f7_lfm"
+        },
+        "kv1": {
+          "role": "main",
+          "label": [
+            "KV1",
+            "KV1"
+          ],
+          "method": [
+            "Switch only the cache policy on the KV-distilled model.",
+            "KV 증류 모델의 캐시 정책만 바꾼다."
+          ],
+          "setup": "f7_kv1"
+        }
+      }
+    },
+    "8": {
+      "title": [
+        "How many initial tokens should stay precise?",
+        "처음 몇 토큰을 고정밀로 유지할까?"
+      ],
+      "x": [
+        "Initial high-precision tokens",
+        "처음 고정밀로 남긴 토큰 수"
+      ],
+      "y": [
+        "Perplexity",
+        "퍼플렉시티"
+      ],
+      "series": {
+        "lfm": {
+          "role": "baseline",
+          "label": [
+            "LFM2.5",
+            "LFM2.5"
+          ],
+          "method": [
+            "Apply the same cache operations to the original instruction model.",
+            "원래의 지시 학습 모델에 같은 캐시 연산을 적용한다."
+          ],
+          "setup": "f7_lfm"
+        },
+        "kv1": {
+          "role": "main",
+          "label": [
+            "KV1",
+            "KV1"
+          ],
+          "method": [
+            "Switch only the cache policy on the KV-distilled model.",
+            "KV 증류 모델의 캐시 정책만 바꾼다."
+          ],
+          "setup": "f7_kv1"
+        }
+      }
+    },
+    "9": {
+      "title": [
+        "Sensitivity to group size in Glimmer INT4",
+        "Glimmer INT4의 그룹 크기 민감도"
+      ],
+      "x": [
+        "Channels per group",
+        "그룹당 채널 수"
+      ],
+      "y": [
+        "Extra NLL (nat/token)",
+        "추가 NLL (nat/토큰)"
+      ],
+      "series": {
+        "qad": {
+          "role": "main",
+          "label": [
+            "INT4 QAD",
+            "INT4 QAD"
+          ],
+          "method": [
+            "Use the published text model with dynamic INT8 activations.",
+            "공개된 텍스트 모델에서 활성값에 동적 INT8을 적용한다."
+          ],
+          "setup": "f9_qad"
+        },
+        "ptq": {
+          "role": "baseline",
+          "label": [
+            "INT4 PTQ",
+            "INT4 PTQ"
+          ],
+          "method": [
+            "Round the BF16 text weights to INT4 and match the activation policy.",
+            "BF16 텍스트 가중치를 INT4로 반올림하고 활성값 조건을 맞춘다."
+          ],
+          "setup": "f9_ptq"
+        }
+      }
+    },
+    "10": {
+      "title": [
+        "Switching between FP4 and INT4 caches",
+        "FP4와 INT4 캐시 교체"
+      ],
+      "x": [
+        "End of 32-token interval",
+        "32토큰 구간의 끝"
+      ],
+      "y": [
+        "KL difference (nat/token)",
+        "KL 차이 (nat/토큰)"
+      ],
+      "series": {
+        "qad": {
+          "role": "main",
+          "label": [
+            "INT4 QAD",
+            "INT4 QAD"
+          ],
+          "method": [
+            "Subtract INT4-cache KL from FP4-cache KL for the INT4 release.",
+            "INT4 공개본에서 FP4 캐시의 KL에서 INT4 캐시의 KL을 뺀다."
+          ],
+          "setup": "f10_qad"
+        },
+        "nvqad": {
+          "role": "baseline",
+          "label": [
+            "NVFP4 QAD",
+            "NVFP4 QAD"
+          ],
+          "method": [
+            "Switch the joint training recipe to the NVFP4 release.",
+            "NVFP4로 함께 학습한 모델에서 반복한다."
+          ],
+          "setup": "f10_nvqad"
+        },
+        "ptq": {
+          "role": "control",
+          "label": [
+            "INT4 PTQ",
+            "INT4 PTQ"
+          ],
+          "method": [
+            "Recompute on the parent rounded to INT4 with dynamic INT8 activations.",
+            "INT4 가중치와 동적 INT8 활성값으로 바꾼 원본에서 반복한다."
+          ],
+          "setup": "f10_ptq"
+        },
+        "nvptq": {
+          "role": "control",
+          "label": [
+            "NVFP4 PTQ",
+            "NVFP4 PTQ"
+          ],
+          "method": [
+            "Use NVFP4 weights and token-dynamic FP4 MLP activations on the parent.",
+            "원본에 NVFP4 가중치와 토큰별 동적 FP4 MLP 활성값을 적용한다."
+          ],
+          "setup": "f10_nvptq"
+        }
+      }
+    },
+    "11": {
+      "title": [
+        "Qwen4 sparse attention with fixed GDN state precision",
+        "Qwen4에서 GDN 정밀도를 고정한 실험"
+      ],
+      "x": [
+        "End of 16-token interval",
+        "16토큰 구간의 끝"
+      ],
+      "y": [
+        "KL from reference (nat/token)",
+        "기준 분포와의 KL (nat/토큰)"
+      ],
+      "series": {
+        "nv": {
+          "role": "main",
+          "label": [
+            "FP4 · 16",
+            "FP4 · 16"
+          ],
+          "method": [
+            "Store post-RoPE K and V in 16-channel E2M1 groups with E4M3 scales.",
+            "RoPE 뒤의 K와 V를 16채널씩 E2M1과 E4M3 스케일로 저장한다."
+          ],
+          "setup": "f11_nv"
+        },
+        "shift": {
+          "role": "baseline",
+          "label": [
+            "Offset 8",
+            "8칸 이동"
+          ],
+          "method": [
+            "Move the scale boundaries eight places and restore channel order.",
+            "스케일 경계를 여덟 칸 옮긴 뒤 채널 순서를 복구한다."
+          ],
+          "setup": "f11_shift"
+        },
+        "permute": {
+          "role": "control",
+          "label": [
+            "Permutation",
+            "순열"
+          ],
+          "method": [
+            "Shuffle within each head before rounding and undo the permutation.",
+            "헤드 안에서 섞어 반올림하고 원래 순서를 복구한다."
+          ],
+          "setup": "f11_permute"
+        },
+        "int4": {
+          "role": "control",
+          "label": [
+            "INT4 · 16",
+            "INT4 · 16"
+          ],
+          "method": [
+            "Use fractional INT4 with the same group size.",
+            "같은 그룹 크기로 소수 오프셋 INT4를 적용한다."
+          ],
+          "setup": "f11_int4"
+        }
+      }
+    },
+    "12": {
+      "title": [
+        "Cache and state errors over 1,024 tokens",
+        "1,024토큰에서 캐시와 상태 오차"
+      ],
+      "x": [
+        "End of 64-token interval",
+        "64토큰 구간의 끝"
+      ],
+      "y": [
+        "KL from reference (nat/token)",
+        "기준 분포와의 KL (nat/토큰)"
+      ],
+      "series": {
+        "nv": {
+          "role": "baseline",
+          "label": [
+            "KV only",
+            "KV만"
+          ],
+          "method": [
+            "Keep GDN in FP32 and quantize the QSA cache to FP4.",
+            "GDN은 FP32로 두고 QSA 캐시를 FP4로 바꾼다."
+          ],
+          "setup": "f12_nv"
+        },
+        "state4": {
+          "role": "main",
+          "label": [
+            "State · 1",
+            "상태 · 1"
+          ],
+          "method": [
+            "Round the GDN state to symmetric INT4 after each read.",
+            "매번 출력을 읽은 뒤 GDN 상태를 대칭 INT4로 반올림한다."
+          ],
+          "setup": "f12_state4"
+        },
+        "state64": {
+          "role": "control",
+          "label": [
+            "State · 64",
+            "상태 · 64"
+          ],
+          "method": [
+            "Round state only after every 64th read.",
+            "64회마다 한 번씩 상태를 반올림한다."
+          ],
+          "setup": "f12_state64"
+        },
+        "joint": {
+          "role": "control",
+          "label": [
+            "Both · 1",
+            "둘 다 · 1"
+          ],
+          "method": [
+            "Combine the FP4 cache with INT4 state at each step.",
+            "FP4 캐시와 매번 저장하는 INT4 상태를 결합한다."
+          ],
+          "setup": "f12_joint"
+        }
+      }
+    },
+    "13": {
+      "title": [
+        "One state write and the next read",
+        "상태를 한 번 저장한 뒤 다음 출력이 받는 영향"
+      ],
+      "x": [
+        "Channels per group",
+        "그룹당 채널 수"
+      ],
+      "y": [
+        "Error change after shift (%)",
+        "경계 이동에 따른 오차 변화 (%)"
+      ],
+      "series": {
+        "int": {
+          "role": "main",
+          "label": [
+            "INT4",
+            "INT4"
+          ],
+          "method": [
+            "Use a symmetric scale on each group of keys.",
+            "K축을 따라 그룹별 대칭 스케일을 적용한다."
+          ],
+          "setup": "f13_int"
+        },
+        "fp": {
+          "role": "baseline",
+          "label": [
+            "FP4 · E4M3",
+            "FP4 · E4M3"
+          ],
+          "method": [
+            "Use E2M1 with an E4M3 scale.",
+            "E2M1에 E4M3 스케일을 쓴다."
+          ],
+          "setup": "f13_fp"
+        },
+        "mx": {
+          "role": "control",
+          "label": [
+            "FP4 · E8M0",
+            "FP4 · E8M0"
+          ],
+          "method": [
+            "Round each E2M1 scale up to a power of two.",
+            "E2M1 스케일을 2의 거듭제곱으로 올림한다."
+          ],
+          "setup": "f13_mx"
+        }
+      }
+    },
+    "14": {
+      "title": [
+        "One BF16 tensor, different training durations",
+        "BF16 텐서 하나로 학습 길이가 다른 모델 판별"
+      ],
+      "x": [
+        "Updates in test model",
+        "판별 대상의 학습 횟수"
+      ],
+      "y": [
+        "Accuracy (%)",
+        "정확도 (%)"
+      ],
+      "series": {
+        "five_kernel": {
+          "role": "main",
+          "label": [
+            "Five recipes",
+            "다섯 조건"
+          ],
+          "method": [
+            "Fit six log-norm statistics on seven streams and test on the eighth.",
+            "일곱 데이터 묶음에서 로그 노름 통계 여섯 개로 학습하고 남은 묶음에서 평가한다."
+          ],
+          "setup": "f14_five_kernel"
+        },
+        "five_size": {
+          "role": "baseline",
+          "label": [
+            "Size only",
+            "변화량만"
+          ],
+          "method": [
+            "Keep only the size of the update from the parent.",
+            "원본에서 바뀐 크기만 사용한다."
+          ],
+          "setup": "f14_five_size"
+        },
+        "ft_i4_kernel": {
+          "role": "control",
+          "label": [
+            "High vs INT4",
+            "고정밀과 INT4"
+          ],
+          "method": [
+            "Separate high-state training from per-step INT4.",
+            "고정밀 상태 학습과 매 토큰 INT4 학습을 구별한다."
+          ],
+          "setup": "f14_ft_i4_kernel"
+        },
+        "i4_noise_kernel": {
+          "role": "control",
+          "label": [
+            "INT4 vs noise",
+            "INT4와 잡음"
+          ],
+          "method": [
+            "Replace the high-state control with additive uniform noise.",
+            "균등 잡음을 더한 경우와 INT4를 구별한다."
+          ],
+          "setup": "f14_i4_noise_kernel"
+        }
+      }
+    },
+    "15": {
+      "title": [
+        "Matching a proposed training recipe",
+        "가정한 학습 방법과 가중치 비교"
+      ],
+      "x": [
+        "Updates in test model",
+        "판별 대상의 학습 횟수"
+      ],
+      "y": [
+        "Accuracy (%)",
+        "정확도 (%)"
+      ],
+      "series": {
+        "five_cosine": {
+          "role": "baseline",
+          "label": [
+            "Cosine · 5",
+            "코사인 · 5"
+          ],
+          "method": [
+            "Compare row norm changes to five simulated training trajectories.",
+            "시뮬레이션한 다섯 후보와 행 노름의 변화 방향을 비교한다."
+          ],
+          "setup": "f15_five_cosine"
+        },
+        "large_cosine": {
+          "role": "main",
+          "label": [
+            "Cosine · 21",
+            "코사인 · 21"
+          ],
+          "method": [
+            "Add 16 alternatives for format, grouping, timing and backward pass.",
+            "형식, 그룹, 시점, 역전파를 달리한 후보 16개를 추가한다."
+          ],
+          "setup": "f15_large_cosine"
+        },
+        "large_euclidean": {
+          "role": "control",
+          "label": [
+            "Distance · 21",
+            "거리 · 21"
+          ],
+          "method": [
+            "Use Euclidean distance between 8,192 row changes.",
+            "8,192개 행 변화의 유클리드 거리를 사용한다."
+          ],
+          "setup": "f15_large_euclidean"
+        },
+        "large_moments": {
+          "role": "control",
+          "label": [
+            "Six moments · 21",
+            "통계 6개 · 21"
+          ],
+          "method": [
+            "Use the six log-norm moments directly without subtracting the parent.",
+            "원본을 빼지 않고 로그 노름 통계 여섯 개를 직접 비교한다."
+          ],
+          "setup": "f15_large_moments"
+        }
+      }
+    },
+    "16": {
+      "title": [
+        "Transfer to another Qwen4 layer",
+        "Qwen4의 다른 층으로 전이"
+      ],
+      "x": [
+        "Layer index",
+        "층 번호"
+      ],
+      "y": [
+        "Accuracy (%)",
+        "정확도 (%)"
+      ],
+      "series": {
+        "local": {
+          "role": "baseline",
+          "label": [
+            "Same layer",
+            "같은 층"
+          ],
+          "method": [
+            "Fit a separate classifier within each layer using seven streams.",
+            "각 층에서 일곱 데이터 묶음으로 판별기를 따로 학습한다."
+          ],
+          "setup": "f16_local"
+        },
+        "transfer": {
+          "role": "main",
+          "label": [
+            "From layer 0",
+            "0번 층에서 전이"
+          ],
+          "method": [
+            "Use the first layer as the sole source of labeled examples.",
+            "첫 층에서 얻은 예시만으로 다른 층을 판별한다."
+          ],
+          "setup": "f16_transfer"
+        },
+        "unit": {
+          "role": "control",
+          "label": [
+            "Unit norm",
+            "단위 노름"
+          ],
+          "method": [
+            "Remove the overall magnitude from each adapter before fitting and testing.",
+            "학습과 평가 전에 어댑터마다 전체 변화량의 크기를 제거한다."
+          ],
+          "setup": "f16_unit"
+        }
+      }
+    },
+    "17": {
+      "title": [
+        "Which input channels shared a scale?",
+        "함께 양자화한 입력 채널 찾기"
+      ],
+      "x": [
+        "Offset in a block of 32 channels",
+        "32개 입력 채널 안의 이동 칸 수"
+      ],
+      "y": [
+        "Cosine with the parent residual",
+        "원본 양자화 잔차와의 코사인 유사도"
+      ],
+      "series": {
+        "bc": {
+          "role": "baseline",
+          "label": [
+            "ThinkingCap",
+            "ThinkingCap"
+          ],
+          "method": [
+            "Compare the Qwen4 to ThinkingCap change with the Qwen4 residual.",
+            "Qwen4에서 ThinkingCap으로의 변화를 Qwen4의 잔차와 비교한다."
+          ],
+          "setup": "f17_bc"
+        },
+        "bw": {
+          "role": "main",
+          "label": [
+            "Weight QAT",
+            "가중치 QAT"
+          ],
+          "method": [
+            "Compare the Tiiny movement with the signed Q4_0 rounding residual.",
+            "Tiiny의 가중치 변화와 부호를 반영한 Q4_0 반올림 잔차를 비교한다."
+          ],
+          "setup": "f17_bw"
+        },
+        "bm": {
+          "role": "control",
+          "label": [
+            "Merge",
+            "병합"
+          ],
+          "method": [
+            "Compare the merged model with the same Qwen4 parent.",
+            "병합본을 같은 Qwen4 원본과 대조한다."
+          ],
+          "setup": "f17_bm"
+        },
+        "cm": {
+          "role": "control",
+          "label": [
+            "Merge from ThinkingCap",
+            "ThinkingCap에서 병합"
+          ],
+          "method": [
+            "Change the reference for the displacement and the residual to ThinkingCap.",
+            "변화량과 잔차를 계산하는 기준을 모두 ThinkingCap으로 바꾼다."
+          ],
+          "setup": "f17_cm"
+        }
+      }
+    },
+    "18": {
+      "title": [
+        "Thresholds in a single checkpoint",
+        "체크포인트 하나에서 본 반올림 경계"
+      ],
+      "x": [
+        "Offset in a block of 32 channels",
+        "32개 입력 채널 안의 이동 칸 수"
+      ],
+      "y": [
+        "Weights near a threshold (%)",
+        "코드 경계에 가까운 가중치 비율 (%)"
+      ],
+      "series": {
+        "b": {
+          "role": "baseline",
+          "label": [
+            "Qwen4",
+            "Qwen4"
+          ],
+          "method": [
+            "Round the parent along its input axis and exclude absolute maxima.",
+            "원본의 입력 축을 따라 양자화하고 그룹별 절댓값 최댓값을 뺀다."
+          ],
+          "setup": "f18_b"
+        },
+        "w": {
+          "role": "main",
+          "label": [
+            "Weight QAT",
+            "가중치 QAT"
+          ],
+          "method": [
+            "Count weights within 0.05 steps of a threshold in the Tiiny model.",
+            "Tiiny에서 코드 경계까지 거리가 한 칸의 0.05 이내인 원소를 센다."
+          ],
+          "setup": "f18_w"
+        },
+        "c": {
+          "role": "control",
+          "label": [
+            "ThinkingCap",
+            "ThinkingCap"
+          ],
+          "method": [
+            "Apply the same single-weight-file test to ThinkingCap.",
+            "ThinkingCap 가중치만으로 같은 비율을 구한다."
+          ],
+          "setup": "f18_c"
+        },
+        "m": {
+          "role": "control",
+          "label": [
+            "Merge",
+            "병합"
+          ],
+          "method": [
+            "Examine whether the merged BF16 weights retain the pattern.",
+            "병합한 BF16 가중치에 같은 패턴이 남는지 확인한다."
+          ],
+          "setup": "f18_m"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "state32",
+      "name": "GDN projection statistics",
+      "name_ko": "GDN 투영 가중치 통계",
+      "figures": [
+        1
+      ],
+      "params": {
+        "model": "Qwen4-35B-A3B",
+        "layers": 30,
+        "head_size": 128,
+        "bin_channels": 8
+      }
+    },
+    {
+      "id": "equivalence",
+      "name": "Projection and convolution rescaling",
+      "name_ko": "투영과 합성곱 배율 변경",
+      "figures": [
+        2
+      ],
+      "params": {
+        "shifts": [
+          0,
+          16
+        ],
+        "scale": 2,
+        "seed": 714,
+        "input": [
+          2,
+          33,
+          2048
+        ]
+      }
+    },
+    {
+      "id": "pairs",
+      "name": "Whole-tensor byte comparisons",
+      "name_ko": "텐서 전체 바이트 비교",
+      "figures": [
+        3
+      ],
+      "params": {
+        "pairs": 10,
+        "unit": "tensor",
+        "match": "exact"
+      }
+    },
+    {
+      "id": "alignment",
+      "name": "DeepSeek-V4.1-Flash group offsets",
+      "name_ko": "DeepSeek-V4.1-Flash 경계 이동",
+      "figures": [
+        4
+      ],
+      "params": {
+        "model": "DeepSeek-V4.1-Flash",
+        "main": 4,
+        "window": 40,
+        "rotary_channels": 64
+      }
+    },
+    {
+      "id": "rotary",
+      "name": "RoPE pairing control",
+      "name_ko": "RoPE 채널 짝 대조",
+      "figures": [
+        5
+      ],
+      "params": {
+        "model": "Muse Glimmer 1.5",
+        "layers": 52,
+        "head_size": 128
+      }
+    },
+    {
+      "id": "weighted_grid",
+      "name": "Code differences on the INT4 grid",
+      "name_ko": "INT4 격자의 코드 차이",
+      "figures": [
+        6
+      ],
+      "params": {
+        "groups": 13,
+        "format": "W4 g256",
+        "noise_sd": 5e-05
+      }
+    },
+    {
+      "id": "rotation",
+      "name": "LFM2.5 and KV1 full-decoder test",
+      "name_ko": "LFM2.5와 KV1 전체 디코더 실험",
+      "figures": [
+        7,
+        8
+      ],
+      "params": {
+        "windows": 16,
+        "length": 256,
+        "policies": 15,
+        "block": 64
+      }
+    },
+    {
+      "id": "score_glimmer",
+      "name": "Glimmer text scoring",
+      "name_ko": "Glimmer 텍스트 채점",
+      "figures": [
+        9
+      ],
+      "params": {
+        "windows": 16,
+        "length": 256,
+        "global_layers": 13,
+        "regimes": 4
+      }
+    },
+    {
+      "id": "glimmer_cross_score",
+      "name": "Glimmer cache crossover",
+      "name_ko": "Glimmer 캐시 형식 교차 비교",
+      "figures": [
+        10
+      ],
+      "params": {
+        "regimes": 5,
+        "windows": 16,
+        "length": 256,
+        "groups": [
+          16,
+          32,
+          64
+        ]
+      }
+    },
+    {
+      "id": "q4_main",
+      "name": "Qwen4 at 256 tokens",
+      "name_ko": "Qwen4 256토큰",
+      "figures": [
+        11
+      ],
+      "params": {
+        "windows": 16,
+        "length": 256,
+        "policies": 11
+      }
+    },
+    {
+      "id": "q4_long",
+      "name": "Qwen4 at 1,024 tokens",
+      "name_ko": "Qwen4 1,024토큰",
+      "figures": [
+        12
+      ],
+      "params": {
+        "windows": 8,
+        "length": 1024,
+        "policies": 6
+      }
+    },
+    {
+      "id": "response_stats",
+      "name": "Perturb a single stored state",
+      "name_ko": "한 번의 상태 저장 개입",
+      "figures": [
+        13
+      ],
+      "params": {
+        "layers": [
+          0,
+          5,
+          13,
+          21,
+          29,
+          37
+        ],
+        "positions": [
+          32,
+          64,
+          128,
+          192
+        ],
+        "windows": 16
+      }
+    },
+    {
+      "id": "folded_stats",
+      "name": "Leave one training stream out",
+      "name_ko": "학습 데이터 묶음 하나씩 제외",
+      "figures": [
+        14
+      ],
+      "params": {
+        "streams": 8,
+        "arms": 5,
+        "fit": 32,
+        "steps": [
+          8,
+          16,
+          32
+        ],
+        "tensor": "conv1d"
+      }
+    },
+    {
+      "id": "inverse_stats",
+      "name": "Simulated candidate matching",
+      "name_ko": "모의 학습 후보 대조",
+      "figures": [
+        15
+      ],
+      "params": {
+        "candidates": 21,
+        "fit": 32,
+        "streams": 8
+      }
+    },
+    {
+      "id": "shadow_stats",
+      "name": "Transfer between GDN layers",
+      "name_ko": "GDN 층 사이의 전이",
+      "figures": [
+        16
+      ],
+      "params": {
+        "layers": [
+          0,
+          5,
+          13,
+          21,
+          29,
+          37
+        ],
+        "streams": 8,
+        "arms": 5,
+        "features": 12
+      }
+    },
+    {
+      "id": "weight_contrast",
+      "name": "Q4_0 movements and threshold counts",
+      "name_ko": "Q4_0 변화 방향과 코드 경계 계수",
+      "figures": [
+        17,
+        18
+      ],
+      "params": {
+        "block": 32,
+        "shifts": 32,
+        "seed": 316089,
+        "rows_per_projection": 128,
+        "paths": [
+          "GDN_Q",
+          "GDN_K",
+          "GDN_V",
+          "QSA_K",
+          "QSA_V"
+        ],
+        "layers": 40
+      }
+    }
+  ]
+}
