@@ -17,7 +17,7 @@ document.querySelector('.figure-guide').addEventListener('click', async event =>
   }
 });
 
-// A checkpoint and cutoff select both the tree and the first sentence of
+// A checkpoint and cutoff select the counts and the first sentence of
 // the answer. The source of each count is the same held-out replay.
 function showSplit() {
   const step = article.querySelector("#checkpoint");
@@ -37,4 +37,5 @@ article.addEventListener("change", event => {
   if (event.target.matches("#cutoff,#checkpoint")) showSplit();
 });
 document.addEventListener("experiment-language", showSplit);
+document.addEventListener("lab-selection", showSplit);
 showSplit();

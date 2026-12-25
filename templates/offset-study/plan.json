@@ -1,0 +1,31 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 2,
+  "figures": {
+    "1": {
+      "title": ["Cross-entropy", "교차 엔트로피"],
+      "x": ["Common shift", "공통 이동량"],
+      "y": ["Loss (nat)", "손실 (nat)"],
+      "series": {
+        "base": {"role":"baseline","label":["Center first","최댓값 먼저"],"method":["Subtract the maximum before rounding both scores.","두 점수에서 최댓값을 뺀 뒤 반올림한다."],"stages":[["Input","입력"],["− max","− max"],["BF16","BF16"]]},
+        "main": {"role":"main","setup":"cast-before-centering","highlight":"first-change","label":["Cast first","저장 먼저"],"method":["Round both scores before subtracting the maximum.","두 점수를 반올림한 뒤 최댓값을 뺀다."],"stages":[["Input","입력"],["BF16","BF16"],["− max","− max"]]}
+      }
+    },
+    "2": {
+      "title": ["Gap after storage", "저장 후 남은 차이"],
+      "x": ["Common shift", "공통 이동량"],
+      "y": ["Logit gap", "로짓 차이"],
+      "series": {
+        "small": {"role":"control","label":["Δ = 1/64","Δ = 1/64"],"method":["Halve the initial gap.","처음 점수 차이를 반으로 줄인다."],"highlight":"first-zero","stages":[["Input","입력"],["BF16","BF16"],["− max","− max"]]},
+        "main": {"role":"main","setup":"cast-before-centering","label":["Δ = 1/32","Δ = 1/32"],"method":["Reuse the cast-first run.","저장 먼저 조건의 결과를 다시 쓴다."],"highlight":"first-zero","stages":[["Input","입력"],["BF16","BF16"],["− max","− max"]]},
+        "large": {"role":"control","label":["Δ = 1/16","Δ = 1/16"],"method":["Double the initial gap.","처음 점수 차이를 두 배로 키운다."],"highlight":"first-zero","stages":[["Input","입력"],["BF16","BF16"],["− max","− max"]]}
+      }
+    }
+  },
+  "runs": [
+    {"id":"base","name":"Center first · 1/32","name_ko":"최댓값 먼저 · 1/32","figures":[1],"params":{"denominator":32,"center":true}},
+    {"id":"main","name":"Cast first · 1/32","name_ko":"저장 먼저 · 1/32","figures":[1,2],"params":{"denominator":32,"center":false}},
+    {"id":"small","group":["Store first · vary the initial gap","저장 먼저 · 처음 차이만 변경"],"name":"Cast first · 1/64","name_ko":"저장 먼저 · 1/64","figures":[2],"params":{"denominator":64,"center":false}},
+    {"id":"large","group":["Store first · vary the initial gap","저장 먼저 · 처음 차이만 변경"],"name":"Cast first · 1/16","name_ko":"저장 먼저 · 1/16","figures":[2],"params":{"denominator":16,"center":false}}
+  ]
+}

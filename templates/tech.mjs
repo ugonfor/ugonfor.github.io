@@ -2,13 +2,17 @@ import { existsSync, readFileSync } from "node:fs";
 import { basename, dirname, join, resolve } from "node:path";
 import { fileURLToPath } from "node:url";
 import { createHash } from "node:crypto";
+import { articleScript, articleStyle, questionEdition } from "./experiment/article.mjs";
+import { plannedRuns } from "./experiment/record.mjs";
+import { projectZip } from "./experiment/archive.mjs";
 import { marked, Renderer } from "marked";
 import hljs from "highlight.js/lib/core";
 import python from "highlight.js/lib/languages/python";
 import matter from "gray-matter";
 import { site, articleNav } from "../scripts/site-config.mjs";
 import { paletteCSS, compareCSS, comparePaths, paletteDots, templatePath, templateTitle, buildGuide,
-  templateCSS, templateJS } from "./figure-design.mjs";
+  templateCSS, templateJS, labCSS } from "./figure-design.mjs";
+import {labHost} from "./figures/lab/build.mjs";
 
 const read = path => readFileSync(path, "utf8");
 const techCSS = read(new URL("./tech.css", import.meta.url));
@@ -27,6 +31,13 @@ function experimentFiles(post) {
   const code = optional("run.py");
   const lean = optional("GradientAngle.lean");
   const results = optional("results.json");
+  const blueprint = optional("plan.json");
+  const plan = blueprint ? JSON.parse(blueprint) : null;
+  if (!plan && post.markdownContent.includes("<!-- chart -->")) {
+    throw new Error("A question-based chart needs <slug>/plan.json beside the manuscripts.");
+  }
+  const guide = dir === fileURLToPath(new URL("./tech",import.meta.url));
+  const example = dir === fileURLToPath(new URL("./offset-study",import.meta.url));
   // A draft can carry its full research archive in a stand-alone offline preview.
   const bundle = post.listed === false && post.reproduction === true
     ? readFileSync(join(dir, "reproduction.zip")) : null;
@@ -38,11 +49,13 @@ function experimentFiles(post) {
   if (data.lean_sha256 && createHash("sha256").update(lean).digest("hex") !== data.lean_sha256) {
     throw new Error("The Lean proof has changed since it was checked. Recheck it and regenerate results.json.");
   }
+  if (plan) data.records = plannedRuns(plan,data,post.listed);
   const download = (file, content, label) => content
     ? `<a download="${file}" href="data:application/octet-stream;base64,${Buffer.from(content).toString("base64")}">${label}</a>` : "";
   return {
-    data, draw: optional("figures.js"),
+    data, plan, guide, example, code, draw: optional("figures.js"),
     links: [
+      download("plan.json", blueprint, bilingual("Plan", "실험 설계")),
       download("run.py", code, bilingual("Code", "코드")),
       download("results.json", results, bilingual("Data", "데이터")),
       download("GradientAngle.lean", lean, bilingual("Lean proof", "Lean 증명")),
@@ -151,6 +164,7 @@ function measuredFigures(post) {
 }
 
 function experimentEdition(post, files, ko) {
+  if(files.plan) return questionEdition(post,files,ko,{sectionsFor,questionMap,includeGraphics,escape,day,canonical:site.canonical});
   const { sections, questions } = sectionsFor(post.markdownContent, files.data.records, ko);
   const isGuide = !post.listed && post.markdownContent.includes('class="guide"');
   const complete = questions.length && questions.every(q => q.state === "Answered");
@@ -259,6 +273,7 @@ function guideEssay(body, variant, ko) {
   const jump = example?t("View the outline","작성 틀 보기"):t("Read the example","예시 글 읽기");
   // Keep image URLs portable in the Markdown and local on the rendered page.
   const content = body
+    .replace(/<picture>.*?lab-(paris|cohort)\.[\s\S]*?<\/picture>/g,(picture,kind)=>labHost(kind,picture))
     .replaceAll(site.canonical+templatePath,templatePath)
     .replaceAll(site.canonical+"/assets/files/precision/","/assets/files/precision/")
     .replace(/<(h[23]) id="([\w-]+)">([^<]+)<\/\1>/g, (_,heading,id,title)=>
@@ -394,8 +409,11 @@ export function buildExperiments(posts, renderLayout, write, indexPath) {
 export function buildExperimentTemplate(renderLayout, write) {
   const data = JSON.parse(read(new URL("../_posts/tech/rounding/results.json", import.meta.url)));
   const dir = templatePath.slice(1);
-  const draft = readDraft(fileURLToPath(new URL("./tech.md", import.meta.url)));
-  write(dir + "post.html", techPage({...draft, url:templatePath + "post.html"}, renderLayout));
+  for (const [name,page] of [["tech","post.html"],["offset-study","experiment.html"]]) {
+    const draft=readDraft(fileURLToPath(new URL("./"+name+".md", import.meta.url)));
+    write(dir+page, techPage({...draft,url:templatePath+page},renderLayout));
+    write(dir+(name==="tech"?"template":"offset-study")+".zip",projectZip(name==="tech"));
+  }
   for (const [variant, page] of [["precision-example","essay.html"], ["essay","essay-draft.html"]]) {
     const source = readDraft(fileURLToPath(new URL("./"+variant+".md", import.meta.url)));
     write(dir+page,techPage({...source,templateVariant:variant,url:templatePath+page},renderLayout));
@@ -412,6 +430,7 @@ export function buildExperimentTemplate(renderLayout, write) {
     title:templateTitle, isPost:true, unlisted:true, permalink:site.canonical+templatePath,
     ogDescription:"A worked example from The Illusion of Precision, bilingual essay and experiment templates, and six editable figures.",
     extraHead:`<script>document.documentElement.classList.add("post-page")</script>
+    <script src="lab.js" defer></script>
     <style>${css}${compareCSS}${templateCSS}</style>`
   }));
 }
@@ -424,7 +443,7 @@ function renderTechPage(post, renderLayout) {
   const essay = post.layout === "essay";
   const edition = essay ? essayEdition : experimentEdition;
   const files = essay ? {} : experimentFiles(post);
-  const { draw } = files;
+  const { draw, plan } = files;
   const en = edition(post, files, false);
   const translation = post.srcPath.replace(/\.md$/, ".ko.md");
   let ko, koTitle;
@@ -438,18 +457,18 @@ function renderTechPage(post, renderLayout) {
   const title = escape(post.title);
   const permalink = site.canonical + post.url;
   const figureCss = join(dirname(post.srcPath), post.slug, "figures.css");
-  const figureStyle = (post.templateVariant ? read(new URL("./essay-guide.css", import.meta.url)) : "") +
+  const figureStyle = (plan ? articleStyle : "") + (post.templateVariant ? read(new URL("./essay-guide.css", import.meta.url)) : "") +
     (en.html.includes('class="paper-figure"') ? chartCss : "") +
     (en.html.includes('class="flow-compare"') ? compareCSS : "") +
     (existsSync(figureCss) ? read(figureCss) : "");
-  const inner = `<article class="post-article ${post.layout}" id="top">
+  const inner = `<article class="post-article ${post.layout}${plan?" question-paper":""}" id="top">
     ${languageToolbar(ko)}
     ${draw ? "<noscript>Enable JavaScript to explore the interactive figures. You can also download the code and data from the experiment record.</noscript>" : ""}
     ${en.html}
     ${ko ? `<template id="translation-source">${ko.html}</template>` : ""}
-    ${essay ? "" : experimentAppendix(post, files, title, permalink)}
+    ${essay || plan ? "" : experimentAppendix(post, files, title, permalink)}
   </article>
-  <script>(()=>{\n${behavior}\n})();</script>
+  <script>(()=>{\n${behavior}${plan?"\n"+articleScript:""}\n})();</script>
   ${measuredFigures(post)}
   ${draw ? `<script>(()=>{ const src = document.querySelector('a[download="results.json"]');
     const experiment = src ? JSON.parse(new TextDecoder().decode(Uint8Array.from(atob(src.href.split(",")[1]), c=>c.charCodeAt(0)))) : {records: []};\n${draw}\n})();</script>` : ""}`;
@@ -458,7 +477,7 @@ function renderTechPage(post, renderLayout) {
     ogImage:image?.path, ogWidth:image?.width, ogHeight:image?.height, ogAlt:escape(image?.alt || ""),
     ogDescription:escape(post.takeaway || post.subtitle || post.title),
     extraHead: `<script>document.documentElement.classList.add("post-page")</script>
-    <style>${css}${figureStyle}</style>` });
+    ${post.templateVariant==="precision-example"?'<script src="lab.js" defer></script>\n    ':""}<style>${css}${figureStyle}${post.templateVariant==="precision-example"?labCSS:""}</style>` });
   return { html, questions:en.questions, koTitle };
 }
 

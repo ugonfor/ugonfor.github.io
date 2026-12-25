@@ -1,59 +1,108 @@
-// One selected prompt from The Illusion of Precision. All four rows start
-// from the same FP32 forward pass, including tokens outside the top three.
+// Each frame uses one saved FP32 forward pass. The reference and the three
+// controls use binary64 for softmax, cross-entropy and vector arithmetic.
 import { readFileSync } from "node:fs";
 
 const folder = new URL("../../assets/files/precision/evidence/", import.meta.url);
 const read = name => readFileSync(new URL(name, folder));
 const close = (a,b) => Math.abs(a-b) < 1e-8;
+const dot = (a,b) => a.reduce((sum,v,i)=>sum+v*b[i],0);
+const norm = a => Math.sqrt(dot(a,a));
+
+// The two unit axes span the FP32 and BF16 descent vectors. Changing only
+// the target logit scales the descent, so both other controls lie here too.
+// For every mesh vertex evaluate L(z+x*u+y*v) on the full vocabulary.
+// exp(a + b) = exp(a)*exp(b) keeps the inner loop free of exponentials.
+function section(z, target, u, v) {
+  const nx=49, ny=37, h=1/8, x0=-1, y0=-2.25;
+  const sums = new Float64Array(nx*ny);
+  const ex = new Float64Array(nx);
+  for (let i=0; i<z.length; i++) {
+    const dx=u[i]-u[target], dy=v[i]-v[target];
+    const start=z[i]-z[target]+x0*dx+y0*dy;
+    const ax=Math.exp(h*dx), ay=Math.exp(h*dy);
+    ex[0]=Math.exp(start);
+    for (let c=1; c<nx; c++) ex[c]=ex[c-1]*ax;
+    for (let row=0,b=1; row<ny; row++,b*=ay) {
+      const offset=row*nx;
+      for (let c=0; c<nx; c++) sums[offset+c]+=ex[c]*b;
+    }
+  }
+  const loss=Array.from(sums,x=>+Math.log(x).toFixed(8));
+  if (loss.some(x=>!Number.isFinite(x) || x<0)) throw new Error("Invalid loss surface.");
+  return {nx,ny,h,x0,y0,loss};
+}
 
 export function parisReplay(bf16) {
   const data = JSON.parse(read("paris-replay.json"));
-  const step = 120000;
-  const {top,casts} = data.checks.find(r=>r.step===step);
-  const logits = read(`paris-${step}.f32`);
+  const tokens = JSON.parse(read("pythia-tokens.json"));
   const target = data.target_id;
-  const [,rome,france] = top.map(token=>token[1]);
-  if (logits.length!==50304*4 || target!==7785 || top[0][1]!==target ||
-      top.slice(0,3).map(token=>token[0].trim()).join()!=="Paris,Rome,France" ||
-      top.slice(0,3).map(token=>token[2].toFixed(3)).join()!=="666.509,665.373,663.920" ||
-      top.slice(0,3).map(token=>token[3]).join()!=="668,664,664" ||
-      top.some(([,id,a,b])=>logits.readFloatLE(id*4)!==a || bf16(a)!==b)) {
-    throw new Error("Verify the capital-list prompt and Pythia logits.");
-  }
-  const raw = Float64Array.from({length:logits.length/4}, (_,i)=>logits.readFloatLE(i*4));
-  const rounded = raw.map(bf16);
-  let norm0, unit0;
-  const rows = ["before","target_only","non_target_only","all"].map(key=>{
-    const z = raw.map((v,i)=>{
-      const subset = i===target ? "target_only" : "non_target_only";
-      return key==="all" || key===subset ? rounded[i] : v;
-    });
-    if (z.some((v,i)=>i!==target && v>=z[target])) throw new Error("Paris must remain the sole winner.");
-    const weights = z.map(x=>Math.exp(x-z[target]));
-    const sum = weights.reduce((s,v)=>s+v,0);
-    const g = weights.map(w=>w/sum);
-    const prob = [g[target],g[rome],g[france]];
-    g[target]-=1;
-    const norm = Math.sqrt(g.reduce((s,v)=>s+v*v,0));
-    const unit = g.map(v=>v/norm);
-    norm0 ??= norm;
-    unit0 ??= unit;
-    // The half-angle formula also works for the nearly collinear pair.
-    const distance = sign => Math.sqrt(unit.reduce((s,v,i)=>s+(v+sign*unit0[i])**2,0));
-    const degrees = 360/Math.PI * Math.atan2(distance(-1),distance(1));
-    const ratio = norm/norm0;
-    if (key!=="before" && (!close(casts[key].angle_deg,degrees) || !close(casts[key].norm_ratio,ratio))) {
-      throw new Error("Mismatch with paris-replay.json at "+key);
+  const frames=data.checks.map(({step,top,casts,ties})=>{
+    const logits=read(`paris-${step}.f32`);
+    if (logits.length!==50304*4 || target!==7785 ||
+        top.some(([,id,a,b])=>logits.readFloatLE(id*4)!==a || bf16(a)!==b)) {
+      throw new Error("Verify the capital-list scores at "+step);
     }
-    return {key,prob,ratio,degrees:degrees < 1e-9 ? 0 : degrees, odds:prob[1]/prob[2]};
+    const raw=Float64Array.from({length:logits.length/4},(_,i)=>logits.readFloatLE(i*4));
+    const rounded=raw.map(bf16);
+    const ids=Array.from(raw.keys()).sort((a,b)=>raw[b]-raw[a]);
+    const rank=ids.indexOf(target)+1;
+    const head=ids.slice(0,64);
+    const label=id=>tokens[id]?.trim()||"␣"+id;
+    const leaders=head.map(id=>[id,label(id),raw[id],rounded[id]]);
+    const vectors=[];
+    const rows=["before","target_only","non_target_only","all"].map(key=>{
+      const z=raw.map((x,i)=>{
+        const subset=i===target?"target_only":"non_target_only";
+        return key==="all" || key===subset ? rounded[i] : x;
+      });
+      let peak=-Infinity;
+      for (const value of z) peak=Math.max(peak,value);
+      const winners=ids.filter(id=>z[id]===peak);
+      if (key==="all" && ties!==winners.length) throw new Error("Winner mismatch at "+step);
+      const weights=z.map(x=>Math.exp(x-peak));
+      const sum=weights.reduce((s,w)=>s+w,0);
+      const g=weights.map(w=>w/sum);
+      const prob=[g[target],g[12300],g[6181]];
+      const values=head.map(id=>+g[id].toPrecision(10));
+      const ce=peak-z[target]+Math.log(sum);
+      g[target]-=1;
+      const length=norm(g);
+      const unit=g.map(x=>-x/length);
+      const ref=vectors[0]||{unit,length};
+      const distance=sign=>norm(unit.map((x,i)=>x+sign*ref.unit[i]));
+      const angle=360/Math.PI*Math.atan2(distance(-1),distance(1));
+      const ratio=length/ref.length;
+      if (key!=="before" && (!close(casts[key].angle_deg,angle) || !close(casts[key].norm_ratio,ratio))) {
+        throw new Error("Mismatch with paris-replay.json at "+step+" "+key);
+      }
+      vectors.push({unit,length});
+      return {key,prob,values,ce,ratio,degrees:angle<1e-9?0:angle,
+        odds:prob[1]/prob[2],winners:winners.map(label)};
+    });
+    const u=vectors[0].unit, w=vectors[3].unit;
+    const cross=dot(u,w);
+    const residual=w.map((x,i)=>x-cross*u[i]);
+    const r=norm(residual), v=residual.map(x=>x/r);
+    for (const {unit} of vectors) {
+      const x=dot(unit,u), y=dot(unit,v);
+      if (norm(unit.map((a,i)=>a-x*u[i]-y*v[i]))>1e-8) throw new Error("Non-coplanar directions.");
+    }
+    const mesh=section(raw,target,u,v);
+    if (!close(mesh.loss[18*mesh.nx+8],rows[0].ce)) throw new Error("Wrong loss at the origin.");
+    return {step,rank,leaders,rows,mesh};
   });
-  const [before,only,others,all] = rows;
-  if (only.degrees!==0 || !close(others.degrees,all.degrees) || !close(others.odds,1) ||
+  const example=frames.find(f=>f.step===120000);
+  const [before,only,others,all]=example.rows;
+  if (example.leaders.slice(0,3).map(token=>token[1]).join()!=="Paris,Rome,France" ||
+      example.leaders.slice(0,3).map(token=>token[2].toFixed(3)).join()!=="666.509,665.373,663.920" ||
+      example.leaders.slice(0,3).map(token=>token[3]).join()!=="668,664,664" ||
+      example.rows.some(r=>r.winners.join()!=="Paris") ||
+      only.degrees!==0 || !close(others.degrees,all.degrees) || !close(others.odds,1) ||
       !close(only.odds,before.odds) || all.degrees.toFixed(2)!=="13.22" ||
       (only.ratio*100).toFixed(1)!=="38.6" || before.odds.toFixed(2)!=="4.28") {
     throw new Error("Review the worked essay and counterfactual examples.");
   }
-  return {step,top,rows,prompt:data.prompt};
+  return {step:example.step,rows:example.rows,prompt:data.prompt,frames};
 }
 
 // Same horizontal reference for all three interventions. Directions lie in

@@ -78,8 +78,8 @@ only_others[y] = z[y]
 ```
 
 <figure id="fig-control">
-<picture><source media="(max-width:579px)" srcset="https://ugonfor.kr/experiments/template/paris.en.small.svg" width="350" height="256"><img src="https://ugonfor.kr/experiments/template/paris.en.svg" width="650" height="346" alt="Rounding only the target gives a 0.00° turn. Rounding the other logits or all logits gives 13.22°."></picture>
-<figcaption>The original length is 1. Rounding Paris alone shortens the gradient to 38.6% of that length and preserves its direction. Rounding only the other logits gives the same 13.22° turn as rounding them all. <a href="https://ugonfor.kr/tech/2026/12/19/illusion-of-precision.html#fig-gradient">Change the rounding condition in the original figure</a></figcaption>
+<picture><source media="(max-width:759px)" srcset="https://ugonfor.kr/experiments/template/lab-paris.en.small.svg" width="360" height="798"><img src="https://ugonfor.kr/experiments/template/lab-paris.en.svg" width="900" height="504" alt="Rounding only the target gives a 0.00° turn. Rounding the other logits or all logits gives 13.22°."></picture>
+<figcaption>At step 120,000, the arrows show descent directions from the same origin. The original length is 1. Rounding Paris alone shortens the gradient to 38.6% of that length and preserves its direction. Rounding only the other logits gives the same 13.22° turn as rounding them all. <a href="https://ugonfor.kr/tech/2026/12/19/illusion-of-precision.html#fig-gradient">Change the rounding condition in the original figure</a></figcaption>
 </figure>
 
 Let <i>z</i> be the logits, <i>y</i> the target and <i>p</i> the token probabilities. Differentiating cross-entropy with respect to the logits subtracts 1 from just the target component.
@@ -99,7 +99,7 @@ Changing only the Paris logit changes the amount left for the wrong answers to s
 <details>
 <summary>Reproduce the angles and lengths in FP64</summary>
 
-Save the <a href="https://ugonfor.kr/assets/files/precision/evidence/paris-120000.f32" download>logit file</a> and <a href="https://ugonfor.kr/experiments/template/paris-check.py" download>verification script</a> in one directory. With PyTorch installed, run `python paris-check.py` from that directory. The script combines the two code blocks on this page. Each line gives the angle and relative length for one row of the figure, starting at the second row.
+Save the <a href="https://ugonfor.kr/assets/files/precision/evidence/paris-120000.f32" download>logit file</a> and <a href="https://ugonfor.kr/experiments/template/paris-check.py" download>verification script</a> in one directory. With PyTorch installed, run `python paris-check.py` from that directory. The script combines the two code blocks on this page. The lines give the angle and relative length for Paris alone, the other logits alone and all logits, in that order.
 
 ```python
 import math
@@ -134,8 +134,8 @@ The capital list was chosen to illustrate the effect. To measure frequency, cons
 The gradient turned by more than 10° at [1,342 of the 2,048 positions (65.5%)](https://ugonfor.kr/tech/2026/12/19/illusion-of-precision.html#fig-drift). That includes positions with new ties at the top. What happens at the positions a tie check would pass?
 
 <figure id="fig-population">
-<picture><source media="(max-width:579px)" srcset="https://ugonfor.kr/experiments/template/tree-143000-10.en.small.svg" width="340" height="318"><img src="https://ugonfor.kr/experiments/template/tree-143000-10.en.svg" width="650" height="326" alt="Excluding 1,749 new ties leaves 299 positions. At 184 of them the angle exceeded 10°."></picture>
-<figcaption>The angle exceeded 10° at <a href="https://ugonfor.kr/experiments/rounding/#winner-check">184 of the 299 positions (61.5%)</a> that kept the same sole winner. Both gradients were evaluated in FP64.</figcaption>
+<picture><source media="(max-width:759px)" srcset="https://ugonfor.kr/experiments/template/lab-cohort.en.small.svg" width="360" height="802"><img src="https://ugonfor.kr/experiments/template/lab-cohort.en.svg" width="900" height="483" alt="Excluding 1,749 new ties leaves 299 positions. At 184 of them the angle exceeded 10°."></picture>
+<figcaption>At step 143,000, the angle exceeded 10° at <a href="https://ugonfor.kr/experiments/rounding/#winner-check">184 of the 299 positions (61.5%)</a> that kept the same sole winner. Both gradients were evaluated in FP64.</figcaption>
 </figure>
 
 <h2 id="open-questions">Would the weight update turn too?</h2>

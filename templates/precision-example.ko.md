@@ -74,8 +74,8 @@ only_others[y] = z[y]
 ```
 
 <figure id="fig-control">
-<picture><source media="(max-width:579px)" srcset="https://ugonfor.kr/experiments/template/paris.ko.small.svg" width="350" height="256"><img src="https://ugonfor.kr/experiments/template/paris.ko.svg" width="650" height="346" alt="정답만 반올림하면 0.00°, 오답만 또는 전체를 반올림하면 13.22° 회전했다."></picture>
-<figcaption>반올림 전 길이를 1로 두었다. Paris만 반올림하면 길이는 원래의 38.6%로 줄고 방향은 그대로다. 오답만 반올림하면 전체를 반올림했을 때와 똑같이 13.22° 돌아간다. <a href="https://ugonfor.kr/tech/2026/12/19/illusion-of-precision.html?lang=ko#fig-gradient">원문에서 조건 바꿔 보기</a></figcaption>
+<picture><source media="(max-width:759px)" srcset="https://ugonfor.kr/experiments/template/lab-paris.ko.small.svg" width="360" height="798"><img src="https://ugonfor.kr/experiments/template/lab-paris.ko.svg" width="900" height="504" alt="정답만 반올림하면 0.00°, 오답만 또는 전체를 반올림하면 13.22° 회전했다."></picture>
+<figcaption>120,000스텝에서 같은 점을 출발하는 두 하강 방향을 그렸다. 반올림 전 길이를 1로 두었다. Paris만 반올림하면 길이는 원래의 38.6%로 줄고 방향은 그대로다. 오답만 반올림하면 전체를 반올림했을 때와 똑같이 13.22° 돌아간다. <a href="https://ugonfor.kr/tech/2026/12/19/illusion-of-precision.html?lang=ko#fig-gradient">원문에서 조건 바꿔 보기</a></figcaption>
 </figure>
 
 로짓을 <i>z</i>, 정답을 <i>y</i>, 각 토큰의 확률을 <i>p</i>라고 하자. 교차 엔트로피를 로짓에 대해 미분하면 정답 성분에서만 1을 뺀다.
@@ -95,7 +95,7 @@ Paris의 로짓만 바꾸면 오답들이 나눌 몫의 크기만 달라진다. 
 <details>
 <summary>FP64로 회전각과 길이 검산하기</summary>
 
-<a href="https://ugonfor.kr/assets/files/precision/evidence/paris-120000.f32" download>로짓 파일</a>과 <a href="https://ugonfor.kr/experiments/template/paris-check.py" download>검산 스크립트</a>를 같은 폴더에 저장한다. PyTorch가 설치된 환경에서 그 폴더로 이동해 `python paris-check.py`를 실행한다. 스크립트에는 이 글의 코드 두 블록이 들어 있다. 그림의 두 번째 행부터 차례로 회전각과 길이 비율이 나온다.
+<a href="https://ugonfor.kr/assets/files/precision/evidence/paris-120000.f32" download>로짓 파일</a>과 <a href="https://ugonfor.kr/experiments/template/paris-check.py" download>검산 스크립트</a>를 같은 폴더에 저장한다. PyTorch가 설치된 환경에서 그 폴더로 이동해 `python paris-check.py`를 실행한다. 스크립트에는 이 글의 코드 두 블록이 들어 있다. Paris만, 오답만, 전체 순서로 회전각과 길이 비율이 나온다.
 
 ```python
 import math
@@ -130,8 +130,8 @@ for scores in cases:
 반올림으로 그래디언트가 10° 넘게 돌아간 곳은 [전체 2,048곳 중 1,342곳(65.5%)](https://ugonfor.kr/tech/2026/12/19/illusion-of-precision.html?lang=ko#fig-drift)이었다. 이 중에는 공동 1위가 생긴 곳도 있다. 동점 검사에서 아무 문제도 드러나지 않은 위치만 남기면 어떨까?
 
 <figure id="fig-population">
-<picture><source media="(max-width:579px)" srcset="https://ugonfor.kr/experiments/template/tree-143000-10.ko.small.svg" width="340" height="318"><img src="https://ugonfor.kr/experiments/template/tree-143000-10.ko.svg" width="650" height="326" alt="새 동점 1,749곳을 제외하면 299곳이 남는다. 그중 184곳에서 회전각이 10°를 넘었다."></picture>
-<figcaption>같은 토큰이 단독 1위를 유지한 <a href="https://ugonfor.kr/experiments/rounding/?lang=ko#winner-check">299곳 중 184곳(61.5%)</a>에서 회전각이 10°를 넘었다. 두 그래디언트는 모두 FP64로 계산했다.</figcaption>
+<picture><source media="(max-width:759px)" srcset="https://ugonfor.kr/experiments/template/lab-cohort.ko.small.svg" width="360" height="802"><img src="https://ugonfor.kr/experiments/template/lab-cohort.ko.svg" width="900" height="483" alt="새 동점 1,749곳을 제외하면 299곳이 남는다. 그중 184곳에서 회전각이 10°를 넘었다."></picture>
+<figcaption>143,000스텝에서 같은 토큰이 단독 1위를 유지한 <a href="https://ugonfor.kr/experiments/rounding/?lang=ko#winner-check">299곳 중 184곳(61.5%)</a>에서 회전각이 10°를 넘었다. 두 그래디언트는 모두 FP64로 계산했다.</figcaption>
 </figure>
 
 <h2 id="open-questions">실제 업데이트도 돌아갈까?</h2>

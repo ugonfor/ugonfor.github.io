@@ -91,27 +91,34 @@ function chartData() {
 // Recount all positions as well as the unique-winner subset. The headline
 // changes when we change the population, even at the same reporting cutoff.
 function allPositions({rows:summary, cutoffs}) {
-  const byStep = new Map(summary.map(([step])=>[step,{all:[],kept:[],ids:new Set()}]));
-  for (const {step,block,position,unique_before,unique_after,new_tie,turn_deg} of rows("winner-positions")) {
-    const group = byStep.get(step), id = block+"."+position;
-    if (!group || group.ids.has(id) || unique_before!==1 ||
+  const vocabulary=JSON.parse(read("../../"+evidence+"pythia-tokens.json"));
+  const labels=[];
+  const byStep=new Map(summary.map(([step])=>[step,{all:[],kept:[],ties:[],ids:new Set()}]));
+  for (const {step,block,position,label,unique_before,unique_after,new_tie,turn_deg} of rows("winner-positions")) {
+    const group = byStep.get(step), id = block*128+position;
+    if (!group || group.ids.has(id) || unique_before!==1 || block<0 || block>=16 || position<0 || position>=128 ||
         ![0,1].includes(unique_after) || unique_after+new_tie!==1 || turn_deg<0 || turn_deg>180) {
       throw new Error("Check the positions at step "+step);
     }
     group.ids.add(id);
-    group.all.push(turn_deg);
+    const name=vocabulary[label].replaceAll("\n","↵").replaceAll(" ","␣").replaceAll("\t","⇥");
+    if(labels[id] && labels[id]!==name)throw new Error("Target changed across checkpoints at "+id);
+    labels[id]=name;
+    group.all[id]=turn_deg;
+    group.ties[id]=new_tie;
     if (unique_after) group.kept.push(turn_deg);
   }
   const totals = new Map();
   for (const [step,n,k,...hits] of summary) {
     const {all,kept} = byStep.get(step);
     const count = values => cutoffs.map(cut=>values.filter(deg=>deg>cut).length);
-    if (all.length!==n || kept.length!==k || count(kept).some((v,i)=>v!==hits[i])) {
+    if (byStep.get(step).ids.size!==n || all.length!==n || n!==2048 || kept.length!==k || count(kept).some((v,i)=>v!==hits[i])) {
       throw new Error("Winner counts disagree with the raw rows at "+step);
     }
     totals.set(step,count(all));
   }
-  return totals;
+  const population=[...byStep].map(([step,{all,ties}])=>({step,angles:all,ties:ties.join("")}));
+  return {totals, population, labels};
 }
 
 const metadata = `<meta charset="utf-8">
@@ -154,8 +161,19 @@ export function buildTools(colors, palette) {
   const space = createSpace(spatial, colors);
   const initial = kit.initial(data);
   const paris = parisReplay(space.bf16);
-  const totals = allPositions(data.cohort);
-  const steps = [90000,120000,143000];
+  const {totals,population,labels}=allPositions(data.cohort);
+  const steps = population.map(r=>r.step);
+  const pairs=data.pairs.rows.map(([key,x,y])=>{
+    const [block,j]=key.split(".").map(Number), id=128*block+j;
+    for(const [i,a] of [[4,x],[5,y]]){
+      if(population[i].ties[id]!=="0" || Math.abs(population[i].angles[id]-a)>1e-6)throw new Error("Unmatched rotation at "+key);
+    }
+    return [id,x,y];
+  });
+  if(steps.join()!==paris.frames.map(f=>f.step).join() || pairs.length!==1046 ||
+    pairs.some(([,x,y])=>Math.min(x,y)<.004 || Math.max(x,y)>16) ||
+    population.some(r=>r.angles.some(v=>v>45)))throw new Error("Review checkpoint and plot domains.");
+  const labData={population,labels,pairs,frames:paris.frames,spatial};
   const {cutoffs} = data.cohort;
   // The worked Markdown uses this selection for its second figure.
   const sample = data.cohort.rows.find(row=>row[0]===143000);
@@ -198,7 +216,11 @@ export function buildTools(colors, palette) {
       return cutoffs.map((cutoff, cut) => {
         const tree = width => kit.layout(data, "tree", {...initial,step,cut}, lang, width, colors);
         const all = totals.get(checkpoint)[cut];
-        return {checkpoint, cutoff, all, key:checkpoint+"-"+cutoff, ...picture(name+cutoff, tree(650), tree(340))};
+        const large=tree(650);
+        // Preserve the existing downloadable SVG URLs. The linked view
+        // recomputes all eight checkpoints at the selected threshold.
+        const view=[90000,120000,143000].includes(checkpoint)?picture(name+cutoff,large,tree(340)):{large};
+        return {checkpoint, cutoff, all, key:checkpoint+"-"+cutoff, ...view};
       });
     });
     const scatter = width => kit.layout(data, "pairs", initial, lang, width, colors);
@@ -206,5 +228,5 @@ export function buildTools(colors, palette) {
     const surface = compact => space.figure({...space.initial(), scene:"surface", lang, article:true}, compact);
     example.surface = picture("surface", surface(false), surface(true));
   }
-  return {files, examples, steps, cutoffs, paris, focus, exception:exceptions[0], num:kit.num, pct:kit.pct};
+  return {files, labData, examples, steps, cutoffs, paris, focus, exception:exceptions[0], num:kit.num, pct:kit.pct};
 }

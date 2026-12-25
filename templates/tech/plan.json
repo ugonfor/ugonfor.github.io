@@ -1,0 +1,29 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": ["[Raw measurement]", "[측정값]"],
+      "x": ["[Input · unit]", "[입력 · 단위]"],
+      "y": ["[Metric · unit]", "[측정값 · 단위]"],
+      "series": {
+        "base": {"role": "baseline", "label": ["[Reference method]", "[기준 방법]"], "method": ["[How does it work?]", "[기준 방법은 어떻게 동작할까?]"]},
+        "main": {"role": "main", "label": ["[Intervention]", "[비교 방법]"], "method": ["[Which operation changes?]", "[어느 연산을 바꿀까?]"]}
+      }
+    },
+    "2": {
+      "title": ["[Follow-up measurement]", "[후속 측정값]"],
+      "x": ["[Input · unit]", "[입력 · 단위]"],
+      "y": ["[Metric · unit]", "[측정값 · 단위]"],
+      "series": {
+        "main": {"role": "main", "label": ["[Intervention]", "[비교 방법]"], "method": ["[Keep the first input fixed.]", "[처음 쓴 입력을 고정한다.]"]},
+        "control": {"role": "control", "label": ["[Control]", "[대조 조건]"], "method": ["[Isolate an alternative cause.]", "[다른 원인을 분리한다.]"]}
+      }
+    }
+  },
+  "runs": [
+    {"id": "base", "name": "[Reference method]", "name_ko": "[기준 방법]", "figures": [1], "params": {}},
+    {"id": "main", "name": "[Intervention]", "name_ko": "[비교 방법]", "figures": [1, 2], "params": {}},
+    {"id": "control", "name": "[Control]", "name_ko": "[대조 조건]", "figures": [2], "params": {}}
+  ]
+}
