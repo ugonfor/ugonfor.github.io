@@ -602,6 +602,8 @@ This score identifies a candidate rule for rounding **weights** along the input 
 - [PACE](https://arxiv.org/abs/2610.29545) studies write frequency and scale direction. Both can change the result at one bit width and appear separately among the candidate histories.
 - [DAMP](https://arxiv.org/abs/2608.27513) assigns higher precision based on error retention. Our head-level test asks how much of a mixed assignment is visible in small trained arrays.
 
+A [follow-up on the Qwen4 release alone](/experiments/qwen4-state/) tests state training history without a parent–derivative comparison.
+
 ## Acknowledgements
 
 Thanks to the model teams, Transformers, vLLM and WikiText contributors for the public weights, implementations and text. OpenAI Codex assisted with experiment design, computation and drafting. The earlier state-adapter study contributed only completed runs. Built with Muse Spark Open.

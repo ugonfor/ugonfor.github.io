@@ -597,6 +597,8 @@ GDN은 Q·K·V, QSA는 K·V에서 각각 128개 출력 행을 무작위로 골�
 - [PACE](https://arxiv.org/abs/2610.29545)는 저장 주기와 스케일을 공유하는 축을 다룬다. 같은 비트 수로도 결과가 달라질 수 있는 두 변수를 후보 학습에 따로 넣었다.
 - [DAMP](https://arxiv.org/abs/2608.27513)는 오차가 남는 정도에 따라 정밀도를 다르게 배정한다. 여기서는 학습한 작은 배열로 헤드별 비트 배정을 얼마나 알아낼 수 있는지 물었다.
 
+이후 [Qwen4 공개본 하나로 상태 학습 이력을 추정한 실험](/experiments/qwen4-state/?lang=ko)에서는 원본과 파생본의 차이를 쓰지 않았다.
+
 ## 감사의 글
 
 공개 가중치와 구현을 제공한 각 모델 팀, Transformers, vLLM, WikiText 제작자에게 감사한다. 실험 설계와 계산, 초안 작성에 OpenAI Codex를 사용했다. 기존 상태 어댑터 연구에서는 완료된 측정만 읽었다. Built with Muse Spark Open.

@@ -1,0 +1,1207 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 4,
+  "figures": {
+    "1": {
+      "title": [
+        "How fast the state decays",
+        "상태가 줄어드는 속도"
+      ],
+      "x": [
+        "Elapsed tokens",
+        "지난 토큰 수"
+      ],
+      "y": [
+        "Heads past one half-life (%)",
+        "반감기를 넘긴 헤드 비율 (%)"
+      ],
+      "series": {
+        "zero": {
+          "role": "main",
+          "label": [
+            "Zero drive",
+            "입력 0"
+          ],
+          "method": [
+            "Use the decay rate from A_log and dt_bias with zero input.",
+            "입력을 0으로 두고 A_log와 dt_bias에서 감쇠율을 구한다."
+          ],
+          "setup": "f1_zero"
+        },
+        "sphere": {
+          "role": "baseline",
+          "label": [
+            "Gaussian",
+            "가우스 입력"
+          ],
+          "method": [
+            "Average the log decay over 512 independent Gaussian inputs.",
+            "독립 가우스 입력 512개에서 로그 감쇠율을 평균한다."
+          ],
+          "setup": "f1_sphere"
+        },
+        "rows": {
+          "role": "control",
+          "label": [
+            "Embedding rows",
+            "임베딩 행"
+          ],
+          "method": [
+            "Repeat with uniform draws from the token embedding table.",
+            "토큰 임베딩에서 행을 균등하게 뽑아 같은 값을 구한다."
+          ],
+          "setup": "f1_rows"
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Where 32-channel groups line up",
+        "32채널 그룹의 경계"
+      ],
+      "x": [
+        "Block start · channel offset",
+        "그룹 시작점 · 채널 이동량"
+      ],
+      "y": [
+        "Within-group variance reduction (%)",
+        "그룹 내 분산 감소율 (%)"
+      ],
+      "series": {
+        "raw": {
+          "role": "main",
+          "label": [
+            "K projection",
+            "K 투영"
+          ],
+          "method": [
+            "Compare within-group variance to the mean over all 32 offsets.",
+            "그룹 안의 행 노름 분산을 32개 위치의 평균과 비교한다."
+          ],
+          "setup": "f2_raw"
+        },
+        "omit": {
+          "role": "baseline",
+          "label": [
+            "First 15 heads",
+            "첫 15개 헤드"
+          ],
+          "method": [
+            "Repeat after excluding the last K head.",
+            "마지막 K 헤드를 뺀 뒤 같은 계산을 한다."
+          ],
+          "setup": "f2_omit"
+        },
+        "filter": {
+          "role": "control",
+          "label": [
+            "With convolution",
+            "합성곱 포함"
+          ],
+          "method": [
+            "Use the norm of the four-tap filter times the projection row norm.",
+            "합성곱 계수 네 개의 노름과 투영 행 노름의 곱을 쓴다."
+          ],
+          "setup": "f2_filter"
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Moving a boundary without changing the filter",
+        "필터를 유지한 채 경계 옮기기"
+      ],
+      "x": [
+        "Block start · channel offset",
+        "그룹 시작점 · 채널 이동량"
+      ],
+      "y": [
+        "Variance / mean over offsets",
+        "분산 / 위치별 분산의 평균"
+      ],
+      "series": {
+        "raw": {
+          "role": "baseline",
+          "label": [
+            "Released K",
+            "공개 K"
+          ],
+          "method": [
+            "Divide the original within-group variance by its mean over all offsets.",
+            "원래 그룹 안의 분산을 32개 위치의 평균으로 나눈다."
+          ],
+          "setup": "f3_raw"
+        },
+        "moved": {
+          "role": "main",
+          "label": [
+            "Boundary at 7",
+            "경계를 7로 이동"
+          ],
+          "method": [
+            "Scale alternate 32-channel blocks by 2 and ½ starting at channel 7, with reciprocal changes to the taps.",
+            "7번 채널부터 32개마다 2와 ½을 번갈아 곱하고 합성곱 계수에는 역수를 곱한다."
+          ],
+          "setup": "f3_moved"
+        },
+        "filter": {
+          "role": "control",
+          "label": [
+            "Combined filter",
+            "결합 필터"
+          ],
+          "method": [
+            "Measure the total filter, whose coefficients are unchanged.",
+            "두 연산을 합친 필터의 노름을 쓴다. 필터 계수는 그대로다."
+          ],
+          "setup": "f3_filter"
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "Two schedules with nearly equal final error",
+        "마지막 오차가 비슷한 두 저장 규칙"
+      ],
+      "x": [
+        "Tokens read",
+        "읽은 토큰 수"
+      ],
+      "y": [
+        "Cumulative error / full signal (%)",
+        "누적 오차 / 전체 신호 (%)"
+      ],
+      "series": {
+        "b6": {
+          "role": "main",
+          "label": [
+            "INT6 every 64",
+            "INT6 · 64토큰마다"
+          ],
+          "method": [
+            "Quantize every 64 reads. Accumulate squared errors relative to total FP32 energy over 512 tokens.",
+            "64번 읽을 때마다 반올림한다. 누적 제곱오차를 512개 토큰의 FP32 신호 제곱합으로 나눈다."
+          ],
+          "setup": "f4_b6"
+        },
+        "b8": {
+          "role": "baseline",
+          "label": [
+            "INT8 every 4",
+            "INT8 · 4토큰마다"
+          ],
+          "method": [
+            "Quantize every 4 reads. Accumulate squared errors relative to total FP32 energy over 512 tokens.",
+            "4번 읽을 때마다 반올림한다. 누적 제곱오차를 512개 토큰의 FP32 신호 제곱합으로 나눈다."
+          ],
+          "setup": "f4_b8"
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "Testing the INT8 winner on fresh layers",
+        "INT8 후보를 다른 층에서 검사한 결과"
+      ],
+      "x": [
+        "Period exponent n · every 2ⁿ tokens",
+        "저장 주기 2ⁿ토큰의 지수 n"
+      ],
+      "y": [
+        "Change in error (%)",
+        "오차 변화율 (%)"
+      ],
+      "series": {
+        "discovery": {
+          "role": "main",
+          "label": [
+            "Discovery",
+            "탐색"
+          ],
+          "method": [
+            "Shift 64-key groups by 32 and compare errors on 15 layers with Gaussian probes.",
+            "가우스 입력을 쓴 15개 층에서 K 64개 그룹을 32칸 옮긴 뒤 오차를 비교한다."
+          ],
+          "setup": "f5_discovery"
+        },
+        "transfer": {
+          "role": "baseline",
+          "label": [
+            "Held out",
+            "검증"
+          ],
+          "method": [
+            "Freeze the rule and test the other 15 layers with random embedding rows.",
+            "규칙을 고정하고 나머지 15개 층을 임베딩 행으로 검사한다."
+          ],
+          "setup": "f5_transfer"
+        }
+      }
+    },
+    "6": {
+      "title": [
+        "Effect of shifting 64-key blocks",
+        "K 64개 그룹을 옮긴 효과"
+      ],
+      "x": [
+        "Period exponent n · every 2ⁿ tokens",
+        "저장 주기 2ⁿ토큰의 지수 n"
+      ],
+      "y": [
+        "Change in error (%)",
+        "오차 변화율 (%)"
+      ],
+      "series": {
+        "b6": {
+          "role": "main",
+          "label": [
+            "INT6",
+            "INT6"
+          ],
+          "method": [
+            "Average the log error ratio for INT6 over all layers and both input families, then convert to percent.",
+            "INT6에서 모든 층과 두 입력의 로그 오차비를 평균한 뒤 백분율로 바꾼다."
+          ],
+          "setup": "f6_b6"
+        },
+        "b8": {
+          "role": "baseline",
+          "label": [
+            "INT8",
+            "INT8"
+          ],
+          "method": [
+            "Average the log error ratio for INT8 over all layers and both input families, then convert to percent.",
+            "INT8에서 모든 층과 두 입력의 로그 오차비를 평균한 뒤 백분율로 바꾼다."
+          ],
+          "setup": "f6_b8"
+        },
+        "b4": {
+          "role": "control",
+          "label": [
+            "INT4",
+            "INT4"
+          ],
+          "method": [
+            "Average the log error ratio for INT4 over all layers and both input families, then convert to percent.",
+            "INT4에서 모든 층과 두 입력의 로그 오차비를 평균한 뒤 백분율로 바꾼다."
+          ],
+          "setup": "f6_b4"
+        }
+      }
+    },
+    "7": {
+      "title": [
+        "Changing the scale group for INT6",
+        "INT6의 스케일 공유 범위 바꾸기"
+      ],
+      "x": [
+        "Period exponent n · every 2ⁿ tokens",
+        "저장 주기 2ⁿ토큰의 지수 n"
+      ],
+      "y": [
+        "Change in error (%)",
+        "오차 변화율 (%)"
+      ],
+      "series": {
+        "k64": {
+          "role": "main",
+          "label": [
+            "K × 64",
+            "K 64개"
+          ],
+          "method": [
+            "Move each group boundary by 32 key coordinates.",
+            "K축에서 그룹 경계를 32칸 옮긴다."
+          ],
+          "setup": "f7_k64"
+        },
+        "k32": {
+          "role": "baseline",
+          "label": [
+            "K × 32",
+            "K 32개"
+          ],
+          "method": [
+            "Move each group boundary by 16 key coordinates.",
+            "K축에서 그룹 경계를 16칸 옮긴다."
+          ],
+          "setup": "f7_k32"
+        },
+        "k16": {
+          "role": "control",
+          "label": [
+            "K × 16",
+            "K 16개"
+          ],
+          "method": [
+            "Move each group boundary by 8 key coordinates.",
+            "K축에서 그룹 경계를 8칸 옮긴다."
+          ],
+          "setup": "f7_k16"
+        }
+      }
+    },
+    "8": {
+      "title": [
+        "Rounding along the value axis",
+        "V축으로 반올림한 결과"
+      ],
+      "x": [
+        "Period exponent n · every 2ⁿ tokens",
+        "저장 주기 2ⁿ토큰의 지수 n"
+      ],
+      "y": [
+        "Change in error (%)",
+        "오차 변화율 (%)"
+      ],
+      "series": {
+        "v32": {
+          "role": "main",
+          "label": [
+            "INT4 · V × 32",
+            "INT4 · V 32개"
+          ],
+          "method": [
+            "Share an FP16 scale over 32 value coordinates and shift by 16.",
+            "V 좌표 32개가 FP16 스케일 하나를 공유하게 하고 16칸 옮긴다."
+          ],
+          "setup": "f8_v32"
+        },
+        "v64": {
+          "role": "baseline",
+          "label": [
+            "INT4 · V × 64",
+            "INT4 · V 64개"
+          ],
+          "method": [
+            "Share an FP16 scale over 64 value coordinates and shift by 32.",
+            "V 좌표 64개가 FP16 스케일 하나를 공유하게 하고 32칸 옮긴다."
+          ],
+          "setup": "f8_v64"
+        },
+        "fp": {
+          "role": "control",
+          "label": [
+            "FP4 · V × 32",
+            "FP4 · V 32개"
+          ],
+          "method": [
+            "Round to E2M1 with an E4M3 scale for every 32 values.",
+            "V 좌표 32개마다 E4M3 스케일을 두고 E2M1으로 반올림한다."
+          ],
+          "setup": "f8_fp"
+        }
+      }
+    },
+    "9": {
+      "title": [
+        "Where the published layout sits among random layouts",
+        "무작위 순서와 비교한 공개 순서"
+      ],
+      "x": [
+        "Random layouts sorted by error",
+        "오차가 작은 순서대로 정렬한 번호"
+      ],
+      "y": [
+        "Change in error (%)",
+        "오차 변화율 (%)"
+      ],
+      "series": {
+        "b6": {
+          "role": "main",
+          "label": [
+            "INT6 · 32",
+            "INT6 · 32토큰"
+          ],
+          "method": [
+            "Compare 32 random layouts with the public order for INT6 every 32 tokens.",
+            "INT6로 32토큰마다 저장할 때 무작위 순서 32개의 오차를 공개 순서와 비교한다."
+          ],
+          "setup": "f9_b6"
+        },
+        "b8": {
+          "role": "baseline",
+          "label": [
+            "INT8 · 64",
+            "INT8 · 64토큰"
+          ],
+          "method": [
+            "Compare 32 random layouts with the public order for INT8 every 64 tokens.",
+            "INT8로 64토큰마다 저장할 때 무작위 순서 32개의 오차를 공개 순서와 비교한다."
+          ],
+          "setup": "f9_b8"
+        }
+      }
+    },
+    "10": {
+      "title": [
+        "Moving the first write within a period",
+        "첫 저장 시점 옮기기"
+      ],
+      "x": [
+        "Advance (% of period)",
+        "앞당긴 시간 / 주기 (%)"
+      ],
+      "y": [
+        "Change in error (%)",
+        "오차 변화율 (%)"
+      ],
+      "series": {
+        "b6": {
+          "role": "main",
+          "label": [
+            "INT6 · 32",
+            "INT6 · 32토큰"
+          ],
+          "method": [
+            "Keep 16 effective writes in 513 reads and vary the phase.",
+            "513번 읽는 동안 다음 출력에 영향을 주는 저장을 16번으로 고정한다."
+          ],
+          "setup": "f10_b6"
+        },
+        "b8": {
+          "role": "baseline",
+          "label": [
+            "INT8 · 64",
+            "INT8 · 64토큰"
+          ],
+          "method": [
+            "Keep 8 effective writes in 513 reads and vary the phase.",
+            "513번 읽는 동안 다음 출력에 영향을 주는 저장을 8번으로 고정한다."
+          ],
+          "setup": "f10_b8"
+        }
+      }
+    },
+    "11": {
+      "title": [
+        "INT4 error over longer sequences",
+        "긴 입력에서 INT4로 저장한 오차"
+      ],
+      "x": [
+        "Period exponent n · every 2ⁿ tokens",
+        "저장 주기 2ⁿ토큰의 지수 n"
+      ],
+      "y": [
+        "Relative squared error (%)",
+        "상대 제곱오차 (%)"
+      ],
+      "series": {
+        "slow": {
+          "role": "main",
+          "label": [
+            "Correlated",
+            "시간 상관"
+          ],
+          "method": [
+            "Use Gaussian inputs with lag-one correlation 0.8.",
+            "한 토큰 간격의 상관계수가 0.8인 가우스 입력을 쓴다."
+          ],
+          "setup": "f11_slow"
+        },
+        "repeat": {
+          "role": "baseline",
+          "label": [
+            "Repeated rows",
+            "임베딩 행 반복"
+          ],
+          "method": [
+            "Repeat the same sequence of 32 embedding rows.",
+            "임베딩 행 32개를 같은 순서로 반복한다."
+          ],
+          "setup": "f11_repeat"
+        },
+        "mixture": {
+          "role": "control",
+          "label": [
+            "Four streams",
+            "독립 입력 네 묶음"
+          ],
+          "method": [
+            "Give each input stream independent Gaussian vectors.",
+            "입력 네 묶음에 독립적인 가우스 벡터를 넣는다."
+          ],
+          "setup": "f11_mixture"
+        }
+      }
+    },
+    "12": {
+      "title": [
+        "Training on the same target",
+        "같은 목표를 두고 진행한 학습"
+      ],
+      "x": [
+        "Pass over eight chunks",
+        "8개 구간을 모두 읽은 횟수"
+      ],
+      "y": [
+        "Training loss (%)",
+        "학습 손실 (%)"
+      ],
+      "series": {
+        "high": {
+          "role": "baseline",
+          "label": [
+            "FP32",
+            "FP32"
+          ],
+          "method": [
+            "Use FP32 for the state. Average the head-normalized loss over eight updates in each pass.",
+            "상태 저장 조건은 FP32다. 8회 갱신마다 헤드별 상대 제곱오차를 평균한다."
+          ],
+          "setup": "f12_high"
+        },
+        "b4p1": {
+          "role": "main",
+          "label": [
+            "INT4 every token",
+            "매 토큰 INT4"
+          ],
+          "method": [
+            "Use INT4 every token for the state. Average the head-normalized loss over eight updates in each pass.",
+            "상태 저장 조건은 매 토큰 INT4다. 8회 갱신마다 헤드별 상대 제곱오차를 평균한다."
+          ],
+          "setup": "f12_b4p1"
+        },
+        "b4p64": {
+          "role": "control",
+          "label": [
+            "INT4 every 64",
+            "64토큰마다 INT4"
+          ],
+          "method": [
+            "Use INT4 every 64 for the state. Average the head-normalized loss over eight updates in each pass.",
+            "상태 저장 조건은 64토큰마다 INT4다. 8회 갱신마다 헤드별 상대 제곱오차를 평균한다."
+          ],
+          "setup": "f12_b4p64"
+        }
+      }
+    },
+    "13": {
+      "title": [
+        "Held-out error against the same teacher",
+        "새 입력에서 같은 교사와 비교한 오차"
+      ],
+      "x": [
+        "Integer code width (bits)",
+        "정수 코드 비트 수"
+      ],
+      "y": [
+        "Teacher error (%)",
+        "교사와의 상대 제곱오차 (%)"
+      ],
+      "series": {
+        "high": {
+          "role": "baseline",
+          "label": [
+            "Round at test time",
+            "평가 때부터 반올림"
+          ],
+          "method": [
+            "Train with FP32 state, then use the indicated integer width every token.",
+            "FP32 상태로 학습한 뒤 표시한 비트 수로 매 토큰 저장한다."
+          ],
+          "setup": "f13_high"
+        },
+        "matched": {
+          "role": "main",
+          "label": [
+            "Round in training too",
+            "학습 때부터 반올림"
+          ],
+          "method": [
+            "Round at the same width every token during training and testing.",
+            "학습과 평가 모두 같은 비트 수로 매 토큰 저장한다."
+          ],
+          "setup": "f13_matched"
+        }
+      }
+    },
+    "14": {
+      "title": [
+        "Identifying training from output errors",
+        "출력 오차로 학습 조건 알아내기"
+      ],
+      "x": [
+        "Layers tested together",
+        "함께 판별한 층 수"
+      ],
+      "y": [
+        "Balanced accuracy (%)",
+        "균형 정확도 (%)"
+      ],
+      "series": {
+        "integer": {
+          "role": "main",
+          "label": [
+            "High or QAT",
+            "고정밀 또는 QAT"
+          ],
+          "method": [
+            "Separate high-state training from all nine integer recipes.",
+            "고정밀로 학습한 조건과 정수 QAT 아홉 조건을 구별한다."
+          ],
+          "setup": "f14_integer"
+        },
+        "bits": {
+          "role": "baseline",
+          "label": [
+            "Bits",
+            "비트 수"
+          ],
+          "method": [
+            "Among integer runs choose 3, 4 or 6 bits.",
+            "정수 학습에서 3, 4, 6비트 중 하나를 고른다."
+          ],
+          "setup": "f14_bits"
+        },
+        "period": {
+          "role": "control",
+          "label": [
+            "Period",
+            "주기"
+          ],
+          "method": [
+            "Among integer runs choose 1, 8 or 64 tokens.",
+            "정수 학습에서 1, 8, 64토큰 중 하나를 고른다."
+          ],
+          "setup": "f14_period"
+        }
+      }
+    },
+    "15": {
+      "title": [
+        "Identifying training from hypothetical gradients",
+        "가상 기울기로 학습 조건 알아내기"
+      ],
+      "x": [
+        "Layers tested together",
+        "함께 판별한 층 수"
+      ],
+      "y": [
+        "Balanced accuracy (%)",
+        "균형 정확도 (%)"
+      ],
+      "series": {
+        "integer": {
+          "role": "main",
+          "label": [
+            "High or QAT",
+            "고정밀 또는 QAT"
+          ],
+          "method": [
+            "Separate high-state training from all nine integer recipes.",
+            "고정밀로 학습한 조건과 정수 QAT 아홉 조건을 구별한다."
+          ],
+          "setup": "f15_integer"
+        },
+        "bits": {
+          "role": "baseline",
+          "label": [
+            "Bits",
+            "비트 수"
+          ],
+          "method": [
+            "Among integer runs choose 3, 4 or 6 bits.",
+            "정수 학습에서 3, 4, 6비트 중 하나를 고른다."
+          ],
+          "setup": "f15_bits"
+        },
+        "period": {
+          "role": "control",
+          "label": [
+            "Period",
+            "주기"
+          ],
+          "method": [
+            "Among integer runs choose 1, 8 or 64 tokens.",
+            "정수 학습에서 1, 8, 64토큰 중 하나를 고른다."
+          ],
+          "setup": "f15_period"
+        }
+      }
+    },
+    "16": {
+      "title": [
+        "Different gradients with the same sign",
+        "값이 달라도 부호가 같은 기울기"
+      ],
+      "x": [
+        "Update number",
+        "업데이트 회차"
+      ],
+      "y": [
+        "Gradient of the shared gain",
+        "공유 로그 배율의 기울기"
+      ],
+      "series": {
+        "fp": {
+          "role": "baseline",
+          "label": [
+            "FP32",
+            "FP32"
+          ],
+          "method": [
+            "Use FP32 and average the derivative of the shared log gain over 30 layers.",
+            "상태 저장 조건은 FP32다. 공유 로그 배율에 대한 미분값을 30개 층에서 평균한다."
+          ],
+          "setup": "f16_fp"
+        },
+        "b4": {
+          "role": "main",
+          "label": [
+            "INT4 every token",
+            "매 토큰 INT4"
+          ],
+          "method": [
+            "Use INT4 every token and average the derivative of the shared log gain over 30 layers.",
+            "상태 저장 조건은 매 토큰 INT4다. 공유 로그 배율에 대한 미분값을 30개 층에서 평균한다."
+          ],
+          "setup": "f16_b4"
+        },
+        "b2": {
+          "role": "control",
+          "label": [
+            "INT2 every token",
+            "매 토큰 INT2"
+          ],
+          "method": [
+            "Use INT2 every token and average the derivative of the shared log gain over 30 layers.",
+            "상태 저장 조건은 매 토큰 INT2다. 공유 로그 배율에 대한 미분값을 30개 층에서 평균한다."
+          ],
+          "setup": "f16_b2"
+        }
+      }
+    },
+    "17": {
+      "title": [
+        "Exact returns to the released BF16 values",
+        "공개 BF16 값으로 정확히 돌아온 비율"
+      ],
+      "x": [
+        "Integer code width (bits)",
+        "정수 코드 비트 수"
+      ],
+      "y": [
+        "Exact matches (%)",
+        "완전 일치율 (%)"
+      ],
+      "series": {
+        "tied": {
+          "role": "main",
+          "label": [
+            "Shared gain",
+            "배율 하나"
+          ],
+          "method": [
+            "Run Adam four times on one gain shared by 64 rows. Count exact matches of all 256 coefficients.",
+            "64개 행의 배율 하나를 Adam으로 네 번 갱신한 뒤 계수 256개가 모두 같은 경우를 센다."
+          ],
+          "setup": "f17_tied"
+        },
+        "untied": {
+          "role": "baseline",
+          "label": [
+            "64 gains",
+            "배율 64개"
+          ],
+          "method": [
+            "Use an independent gain for each row, keeping the initial filters and teacher fixed.",
+            "초기 필터와 교사를 고정하고 행마다 독립적인 배율을 쓴다."
+          ],
+          "setup": "f17_untied"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "static",
+      "name": "Decay of 960 value heads",
+      "name_ko": "V 헤드 960개의 감쇠",
+      "figures": [
+        1
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "1": [
+            "zero",
+            "sphere",
+            "rows"
+          ]
+        }
+      }
+    },
+    {
+      "id": "geometry",
+      "name": "Within-block variance at 32 offsets",
+      "name_ko": "32개 위치의 그룹 내 분산",
+      "figures": [
+        2
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "2": [
+            "raw",
+            "omit",
+            "filter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gauge",
+      "name": "Rescale the K projection and convolution",
+      "name_ko": "K 투영과 합성곱의 배율 조정",
+      "figures": [
+        3
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "3": [
+            "raw",
+            "moved",
+            "filter"
+          ]
+        }
+      }
+    },
+    {
+      "id": "trace",
+      "name": "Read out simulated state traces",
+      "name_ko": "모의 실행 상태 기록 판독",
+      "figures": [
+        4
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "4": [
+            "b6",
+            "b8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "scan_main",
+      "name": "Signed integers in groups of 64 keys",
+      "name_ko": "K 64개씩 묶은 정수 상태",
+      "figures": [
+        5,
+        6,
+        7
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "5": [
+            "discovery",
+            "transfer"
+          ],
+          "6": [
+            "b6",
+            "b8",
+            "b4"
+          ],
+          "7": [
+            "k64"
+          ]
+        }
+      },
+      "group": [
+        "512 reads · two inputs · three layouts",
+        "512회 읽기 · 입력 2종 · 순서 3개"
+      ]
+    },
+    {
+      "id": "scan_k16",
+      "name": "16 keys per scale",
+      "name_ko": "스케일당 K 16개",
+      "figures": [
+        7
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "7": [
+            "k16"
+          ]
+        }
+      },
+      "group": [
+        "512 reads · two inputs · three layouts",
+        "512회 읽기 · 입력 2종 · 순서 3개"
+      ]
+    },
+    {
+      "id": "scan_k32",
+      "name": "32 keys per scale",
+      "name_ko": "스케일당 K 32개",
+      "figures": [
+        7
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "7": [
+            "k32"
+          ]
+        }
+      },
+      "group": [
+        "512 reads · two inputs · three layouts",
+        "512회 읽기 · 입력 2종 · 순서 3개"
+      ]
+    },
+    {
+      "id": "scan_v32",
+      "name": "32 values per scale",
+      "name_ko": "스케일당 V 32개",
+      "figures": [
+        8
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "8": [
+            "v32"
+          ]
+        }
+      },
+      "group": [
+        "512 reads · two inputs · three layouts",
+        "512회 읽기 · 입력 2종 · 순서 3개"
+      ]
+    },
+    {
+      "id": "scan_v64",
+      "name": "64 values per scale",
+      "name_ko": "스케일당 V 64개",
+      "figures": [
+        8
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "8": [
+            "v64"
+          ]
+        }
+      },
+      "group": [
+        "512 reads · two inputs · three layouts",
+        "512회 읽기 · 입력 2종 · 순서 3개"
+      ]
+    },
+    {
+      "id": "scan_float",
+      "name": "E2M1 with E4M3 scales",
+      "name_ko": "E4M3 스케일을 쓴 E2M1",
+      "figures": [
+        8
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "8": [
+            "fp"
+          ]
+        }
+      },
+      "group": [
+        "512 reads · two inputs · three layouts",
+        "512회 읽기 · 입력 2종 · 순서 3개"
+      ]
+    },
+    {
+      "id": "replicate_layout",
+      "name": "35 channel layouts",
+      "name_ko": "채널 순서 35개",
+      "figures": [
+        9
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "9": [
+            "b6",
+            "b8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "replicate_clock",
+      "name": "Storage phase offsets",
+      "name_ko": "저장 시점 이동",
+      "figures": [
+        10
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "10": [
+            "b6",
+            "b8"
+          ]
+        }
+      }
+    },
+    {
+      "id": "replicate_length",
+      "name": "2,049 reads under three input laws",
+      "name_ko": "세 입력 조건에서 2,049회 읽기",
+      "figures": [
+        11
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "11": [
+            "slow",
+            "repeat",
+            "mixture"
+          ]
+        }
+      }
+    },
+    {
+      "id": "training",
+      "name": "330 local training runs",
+      "name_ko": "국소 학습 330회",
+      "figures": [
+        12
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "12": [
+            "high",
+            "b4p1",
+            "b4p64"
+          ]
+        }
+      }
+    },
+    {
+      "id": "calibration",
+      "name": "Evaluate 420 final snapshots",
+      "name_ko": "최종 가중치 420개 평가",
+      "figures": [
+        13
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "13": [
+            "high",
+            "matched"
+          ]
+        }
+      }
+    },
+    {
+      "id": "classification",
+      "name": "Held-out layers and centroids",
+      "name_ko": "층을 분리한 최근접 중심 판별",
+      "figures": [
+        14
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "14": [
+            "integer",
+            "bits",
+            "period"
+          ]
+        }
+      }
+    },
+    {
+      "id": "gradients",
+      "name": "Independent gradient probes",
+      "name_ko": "독립 입력의 기울기 검사",
+      "figures": [
+        15
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "15": [
+            "integer",
+            "bits",
+            "period"
+          ]
+        }
+      }
+    },
+    {
+      "id": "collision",
+      "name": "Four signed updates on 30 heads",
+      "name_ko": "헤드 30개에서 부호를 따라 네 번 갱신",
+      "figures": [
+        16
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "16": [
+            "fp",
+            "b4",
+            "b2"
+          ]
+        }
+      },
+      "group": [
+        "Same starting gain and teacher",
+        "같은 초기 배율과 교사"
+      ]
+    },
+    {
+      "id": "adam",
+      "name": "Four Adam updates with two parameterizations",
+      "name_ko": "두 배율 조건에서 Adam으로 네 번 갱신",
+      "figures": [
+        17
+      ],
+      "params": {
+        "revision": "c93e56b88723044caa5fb44d752795e41f7a0cc8",
+        "layers": 30,
+        "series": {
+          "17": [
+            "tied",
+            "untied"
+          ]
+        }
+      },
+      "group": [
+        "Same starting gain and teacher",
+        "같은 초기 배율과 교사"
+      ]
+    }
+  ]
+}
