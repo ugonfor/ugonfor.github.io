@@ -9,6 +9,9 @@ export function mountFigures(kit,input,colors,exportSVG) {
   if(kit.kinds(d).includes(location.hash.slice(1)))selected=location.hash.slice(1);
   const cut=d.cohort?.cutoffs.indexOf(Number(query.get('cut')));
   if(cut>=0)s.cut=cut;
+  const at=query.get('step');
+  const row=at===null?-1:d.cohort?.rows.findIndex(r=>r[0]===Number(at));
+  if(row>=0)s.step=row;
   const active=()=>$$('.uf-figure');
   const plots=new WeakMap();
   const currentPalette=()=>$('#uf-gray')?.checked ? {ink:'#131313',gray:'#CBCBCB',accent:'#505050'} : colors;
@@ -19,7 +22,13 @@ export function mountFigures(kit,input,colors,exportSVG) {
       url.searchParams.set('lang',lang);
       if(d.cohort&&['tree','trend'].includes(selected)&&input.cohort?.cutoffs.includes(d.cohort.cutoffs[s.cut])){
         url.searchParams.set('cut',d.cohort.cutoffs[s.cut]);
-      }else url.searchParams.delete('cut');
+        const step=d.cohort.rows[s.step][0];
+        if(input.cohort.rows.some(r=>r[0]===step))url.searchParams.set('step',step);
+        else url.searchParams.delete('step');
+      }else{
+        url.searchParams.delete('cut');
+        url.searchParams.delete('step');
+      }
     }
     url.hash=selected;
     try{history.replaceState(null,'',url)}catch(ex){if(ex.name!=='SecurityError')throw ex}
@@ -113,7 +122,7 @@ export function mountFigures(kit,input,colors,exportSVG) {
   }
   function change(key,index){
     resetTimer();s[key]=index;
-    if(key==='cut')selectChartUrl();
+    if(key==='cut'||key==='step')selectChartUrl();
     repaint();
   }
   document.addEventListener('input',ev=>{
@@ -138,11 +147,11 @@ export function mountFigures(kit,input,colors,exportSVG) {
           if(d.cohort.rows.length>1)playing=setInterval(()=>{
             if(document.hidden || !active().length){resetTimer();repaint();return;}
             s.step++;
-            if(s.step===d.cohort.rows.length-1)resetTimer();
+            if(s.step===d.cohort.rows.length-1){resetTimer();selectChartUrl();}
             repaint();
           },1400);
         }else resetTimer();
-        repaint();
+        selectChartUrl();repaint();
       }else change(action,+node.dataset.value);
       return;
     }

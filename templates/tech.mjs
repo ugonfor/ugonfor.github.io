@@ -248,6 +248,35 @@ class EssayRenderer extends Renderer {
   }
 }
 
+// Link corresponding sections of the filled example and the blank outline.
+// Keep these editing controls outside both downloadable Markdown sources.
+function guideEssay(body, variant, ko) {
+  const t = (en,kr) => ko ? kr : en;
+  const query = t("", "?lang=ko");
+  const example = variant==="precision-example";
+  const other = (example?"essay-draft.html":"essay.html")+query;
+  const label = example?t("Writing prompt","작성 틀"):t("Worked example","예시 글");
+  const jump = example?t("View the outline","작성 틀 보기"):t("Read the example","예시 글 읽기");
+  // Keep image URLs portable in the Markdown and local on the rendered page.
+  const content = body
+    .replaceAll(site.canonical+templatePath,templatePath)
+    .replaceAll(site.canonical+"/assets/files/precision/","/assets/files/precision/")
+    .replace(/<(h[23]) id="([\w-]+)">([^<]+)<\/\1>/g, (_,heading,id,title)=>
+      `<${heading} class="guide-section" id="${id}"><span>${title}</span><a href="${other}#${id}" aria-label="${label} · ${title}">${label} →</a></${heading}>`);
+  return `<nav class="essay-files" aria-label="${t("Essay templates","기술 글 템플릿")}">
+      <a href="/experiments/template/${query}">← ${t("Templates","템플릿")}</a>
+      <a href="${other}">${jump}</a>
+      <span>${t("Markdown","원고")} <a href="${variant}.md" download>English ↓</a> <a href="${variant}.ko.md" download>한국어 ↓</a></span>
+    </nav>
+    <p class="essay-source">${example
+      ? t(`A worked example based on <a href="/tech/2026/12/19/illusion-of-precision.html#gradients">The Illusion of Precision</a>. Each heading links to the corresponding writing prompt.`,
+        `<a href="/tech/2026/12/19/illusion-of-precision.html?lang=ko#gradients">정밀도라는 착각</a>의 한 대목으로 쓴 예시다. 각 절의 ‘작성 틀’을 누르면 그 자리에 무엇을 쓸지 볼 수 있다.`)
+      : t("Start with the decision your reader faces. Each section links to the same passage in the example. Omit sections that do not serve your question.",
+          "독자가 내려야 할 판단에서 시작한다. 각 절에서 같은 자리의 예시를 볼 수 있다. 질문에 필요 없는 절은 덜어낸다.")}</p>
+    ${content}
+    <p class="companion"><a href="${other}">${jump}</a> <a href="post.html${query}">${t("Experiment record","실험 기록 템플릿")}</a> <a href="#top">${t("Back to top","맨 위로")} ↑</a></p>`;
+}
+
 // Essays use continuous prose. All languages share the same plotted data.
 function essayEdition(post, _files, ko) {
   const date = post.date.toISOString().slice(0, 10);
@@ -256,9 +285,9 @@ function essayEdition(post, _files, ko) {
   const html = `<div class="exp-edition" lang="${ko ? "ko" : "en"}">
     <h1 class="post-title">${escape(post.title)}</h1>
     ${post.subtitle ? `<p class="exp-subtitle">${escape(post.subtitle)}</p>` : ""}
-    <div class="post-meta">${ko ? "Hyogon Ryu" : "By Hyogon Ryu"} · <time datetime="${date}">${day(date, ko)}</time>${post.listed ? "" : ko ? " · 초안" : " · Draft"}</div>
+    ${post.templateVariant ? "" : `<div class="post-meta">${ko ? "Hyogon Ryu" : "By Hyogon Ryu"} · <time datetime="${date}">${day(date, ko)}</time>${post.listed ? "" : ko ? " · 초안" : " · Draft"}</div>`}
     ${existsSync(titleGraphic) ? read(titleGraphic) : ""}
-    <div class="post-content">${body}</div>
+    <div class="post-content">${post.templateVariant ? guideEssay(body,post.templateVariant,ko) : body}</div>
   </div>`;
   // The language switch preserves the current paragraph or figure by index.
   const shape = JSON.stringify([...html.matchAll(/<(?:h[123]|p|figure|pre|ul|details)\b|\b(?:id|value|href)="[^"]+"/g)]
@@ -367,6 +396,10 @@ export function buildExperimentTemplate(renderLayout, write) {
   const dir = templatePath.slice(1);
   const draft = readDraft(fileURLToPath(new URL("./tech.md", import.meta.url)));
   write(dir + "post.html", techPage({...draft, url:templatePath + "post.html"}, renderLayout));
+  for (const [variant, page] of [["precision-example","essay.html"], ["essay","essay-draft.html"]]) {
+    const source = readDraft(fileURLToPath(new URL("./"+variant+".md", import.meta.url)));
+    write(dir+page,techPage({...source,templateVariant:variant,url:templatePath+page},renderLayout));
+  }
   const guide = buildGuide(data);
   for (const [name, content] of Object.entries(guide.files)) write(dir + name, content);
   const body = `<article class="post-article experiment figure-guide" id="top">
@@ -377,7 +410,7 @@ export function buildExperimentTemplate(renderLayout, write) {
   <script>(()=>{\n${behavior}\n${templateJS}\n})();</script>`;
   write(dir+"index.html",renderLayout(body,{
     title:templateTitle, isPost:true, unlisted:true, permalink:site.canonical+templatePath,
-    ogDescription:"Five worked comparisons, a chart editor, a 2D and 3D viewer, and bilingual experiment drafts.",
+    ogDescription:"A worked example from The Illusion of Precision, bilingual essay and experiment templates, and six editable figures.",
     extraHead:`<script>document.documentElement.classList.add("post-page")</script>
     <style>${css}${compareCSS}${templateCSS}</style>`
   }));
@@ -405,7 +438,8 @@ function renderTechPage(post, renderLayout) {
   const title = escape(post.title);
   const permalink = site.canonical + post.url;
   const figureCss = join(dirname(post.srcPath), post.slug, "figures.css");
-  const figureStyle = (en.html.includes('class="paper-figure"') ? chartCss : "") +
+  const figureStyle = (post.templateVariant ? read(new URL("./essay-guide.css", import.meta.url)) : "") +
+    (en.html.includes('class="paper-figure"') ? chartCss : "") +
     (en.html.includes('class="flow-compare"') ? compareCSS : "") +
     (existsSync(figureCss) ? read(figureCss) : "");
   const inner = `<article class="post-article ${post.layout}" id="top">

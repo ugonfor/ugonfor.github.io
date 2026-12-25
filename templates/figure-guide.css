@@ -1,5 +1,6 @@
 /* Use the article column and the homepage palette in every worked example. */
 .figure-guide .post-content [id] { scroll-margin-top:64px; }
+.figure-guide .exp-subtitle a { text-decoration:underline; text-underline-offset:.15em; }
 .figure-guide .exp-subtitle { line-height:1.45; margin:8px 0 24px; text-wrap:pretty; }
 .figure-guide :is(button,select,input,a,summary):focus-visible { outline:2px solid var(--fig-accent); outline-offset:3px; }
 .figure-guide .palette-strip { display:grid; grid-template-columns:repeat(3,minmax(0,1fr)); }
@@ -89,4 +90,51 @@
   html.post-page .wrapper:has(.figure-guide) { padding-inline:4px; }
   .figure-guide .design-tools nav a { white-space:nowrap; }
   .figure-guide .design-tools label { font-size:14px; }
+}
+
+/* The opening example and the replay have different inputs. */
+.figure-guide .probe-prompt {
+  display:flex; justify-content:space-between; align-items:baseline; flex-wrap:wrap;
+  margin:1.1em 0 .6em; gap:6px 16px;
+}
+.probe-prompt span { font:22px/1.3 Georgia,serif; }
+.probe-prompt strong { color:var(--fig-accent); }
+.probe-prompt small { color:var(--fig-muted); font-size:14px; }
+.figure-guide .probe-details[open] { flex-basis:100%; min-width:0; }
+.figure-guide .probe-details table {
+  width:100%; margin:1em 0; table-layout:auto;
+  font:14px/1.5 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo",sans-serif;
+  color:var(--fig-ink); font-variant-numeric:tabular-nums; border-collapse:collapse;
+}
+.figure-guide .probe-details caption { text-align:left; font-size:14px; padding-bottom:6px; }
+.figure-guide .probe-details :is(td,th) {
+  text-align:right; padding:6px 4px; color:inherit; background:none; white-space:nowrap;
+  border-width:0 0 1px; border-bottom:1px solid var(--fig-rule);
+}
+.figure-guide .probe-details th:first-child { text-align:left; padding-left:0; }
+.figure-guide .probe-details td:last-child { font-weight:600; color:var(--fig-accent); }
+.figure-guide .probe-details pre { margin:.75em 0; font-size:14px; }
+.figure-guide .cohort-controls:not([hidden]) { display:flex; flex-wrap:wrap; gap:10px 20px; margin:0 0 15px; }
+.cohort-controls label { font-size:14px; }
+.cohort-controls select { font:inherit; min-height:32px; padding:3px 6px; color:var(--fig-ink); background:white; border:1px solid var(--fig-rule); }
+.figure-guide .sample-result .population { font-size:16px; margin:0 0 .9em; line-height:1.55; }
+.figure-guide .writing-example > b:first-child {
+  display:block; margin-bottom:4px; color:var(--fig-accent); font-size:14px;
+}
+.figure-guide .writing-example > a { display:inline-block; margin-right:12px; }
+.figure-guide #comparisons + p { margin-bottom:1.4em; }
+@media(max-width:510px) {
+  .figure-guide .probe-details :is(th,td) { padding:6px 2px; }
+  .figure-guide .probe-details table { font-size:clamp(11px,3.25vw,14px); }
+  .figure-guide .cohort-controls:not([hidden]) { gap:6px 12px; }
+  .figure-guide .cohort-controls label { gap:4px; }
+  .figure-guide .cohort-controls select { padding:3px 2px; }
+  .figure-guide .design-tools { margin-top:1em; }
+}
+@media(max-width:359px) {
+  .figure-guide .probe-details table { font-size:10.5px; }
+  .figure-guide .design-tools nav { column-gap:5px; }
+}
+@media print {
+  .figure-guide .cohort-controls, .figure-guide .cohort-controls:not([hidden]) { display:none; }
 }

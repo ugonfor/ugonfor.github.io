@@ -6,6 +6,7 @@ import { createFigures, exportFigure } from "./figures.mjs";
 import { mountFigures } from "./reader.mjs";
 import { createSpace } from "./space.mjs";
 import { mountSpace } from "./spatial-reader.mjs";
+import { parisReplay, gradientPlot } from "./precision.mjs";
 
 const read = path => readFileSync(new URL(path, import.meta.url), "utf8");
 const json = value => JSON.stringify(value).replaceAll("<", "\\u003c");
@@ -87,6 +88,32 @@ function chartData() {
   };
 }
 
+// Recount all positions as well as the unique-winner subset. The headline
+// changes when we change the population, even at the same reporting cutoff.
+function allPositions({rows:summary, cutoffs}) {
+  const byStep = new Map(summary.map(([step])=>[step,{all:[],kept:[],ids:new Set()}]));
+  for (const {step,block,position,unique_before,unique_after,new_tie,turn_deg} of rows("winner-positions")) {
+    const group = byStep.get(step), id = block+"."+position;
+    if (!group || group.ids.has(id) || unique_before!==1 ||
+        ![0,1].includes(unique_after) || unique_after+new_tie!==1 || turn_deg<0 || turn_deg>180) {
+      throw new Error("Check the positions at step "+step);
+    }
+    group.ids.add(id);
+    group.all.push(turn_deg);
+    if (unique_after) group.kept.push(turn_deg);
+  }
+  const totals = new Map();
+  for (const [step,n,k,...hits] of summary) {
+    const {all,kept} = byStep.get(step);
+    const count = values => cutoffs.map(cut=>values.filter(deg=>deg>cut).length);
+    if (all.length!==n || kept.length!==k || count(kept).some((v,i)=>v!==hits[i])) {
+      throw new Error("Winner counts disagree with the raw rows at "+step);
+    }
+    totals.set(step,count(all));
+  }
+  return totals;
+}
+
 const metadata = `<meta charset="utf-8">
 <meta name="robots" content="noindex">
 <meta name="referrer" content="no-referrer">
@@ -126,6 +153,17 @@ export function buildTools(colors, palette) {
   const spatial = JSON.parse(read("spatial.json"));
   const space = createSpace(spatial, colors);
   const initial = kit.initial(data);
+  const paris = parisReplay(space.bf16);
+  const totals = allPositions(data.cohort);
+  const steps = [90000,120000,143000];
+  const {cutoffs} = data.cohort;
+  // The worked Markdown uses this selection for its second figure.
+  const sample = data.cohort.rows.find(row=>row[0]===143000);
+  const ten = cutoffs.indexOf(10);
+  if (!sample || ten<0 || sample[1]!==2048 || sample[2]!==299 ||
+      sample[3+ten]!==184 || totals.get(143000)[ten]!==1342) {
+    throw new Error("Review the population and counts in both essay examples.");
+  }
   const replay = data.cohort.rows[initial.step];
   const focus = data.pairs.rows[initial.point];
   const exceptions = data.pairs.rows.filter(row => row[2] < row[1]);
@@ -152,14 +190,21 @@ export function buildTools(colors, palette) {
       files[file+".small.svg"] = small.svg+"\n";
       return { file, large, small, alt:kit.safe(large.desc || large.intro+" "+large.caption) };
     }
-    example.cutoffs = data.cohort.cutoffs.map((cutoff, cut) => {
-      const tree = width => kit.layout(data, "tree", {...initial,cut}, lang, width, colors);
-      return {cutoff, ...picture("tree-"+cutoff, tree(650), tree(340))};
+    const plot = compact => gradientPlot(paris, lang, compact, colors);
+    example.paris = picture("paris", plot(false), plot(true));
+    example.cutoffs = steps.flatMap(checkpoint => {
+      const step = data.cohort.rows.findIndex(r=>r[0]===checkpoint);
+      const name = checkpoint===90000 ? "tree-" : "tree-"+checkpoint+"-";
+      return cutoffs.map((cutoff, cut) => {
+        const tree = width => kit.layout(data, "tree", {...initial,step,cut}, lang, width, colors);
+        const all = totals.get(checkpoint)[cut];
+        return {checkpoint, cutoff, all, key:checkpoint+"-"+cutoff, ...picture(name+cutoff, tree(650), tree(340))};
+      });
     });
     const scatter = width => kit.layout(data, "pairs", initial, lang, width, colors);
     example.pairs = picture("pairs", scatter(650), scatter(340));
     const surface = compact => space.figure({...space.initial(), scene:"surface", lang, article:true}, compact);
     example.surface = picture("surface", surface(false), surface(true));
   }
-  return {files, examples, replay, focus, exception:exceptions[0], num:kit.num};
+  return {files, examples, steps, cutoffs, paris, focus, exception:exceptions[0], num:kit.num, pct:kit.pct};
 }

@@ -1,0 +1,46 @@
+/* Only the template pages add navigation between the outline and example. */
+.essay .essay-files, .essay .guide-section {
+  display:flex; align-items:baseline; flex-wrap:wrap; gap:8px 16px;
+}
+.essay .essay-files {
+  margin:1.35em 0 .85em; padding:10px 0;
+  border-block:1px solid var(--fig-rule); color:var(--fig-muted); font-size:15px;
+}
+.essay .essay-files span { margin-left:auto; }
+.essay .essay-files span a { margin-left:10px; }
+.essay .post-content .essay-source { font-size:15px; color:var(--fig-muted); margin:0 0 1.8em; }
+.essay .guide-section a {
+  margin-left:auto; white-space:nowrap; font-size:14px; font-weight:400;
+}
+.essay .guide-section span { flex:1 1 180px; }
+.essay :is(picture,figure img) { display:block; width:100%; height:auto; margin:auto; }
+.essay .post-content table { font-variant-numeric:lining-nums tabular-nums; width:100%; border-collapse:collapse; }
+.essay .post-content :is(td,th) { border:none; border-bottom:1px solid var(--fig-rule); padding:7px 10px; }
+.essay .post-content :is(th,td):first-child { padding-left:0; }
+.essay .post-content tr:first-child td:first-child { font-weight:600; color:var(--fig-accent); }
+.essay .post-content th { background:none; }
+.essay .post-content figure > p {
+  border:1px dashed var(--fig-rule); padding:1.1em; margin-bottom:0; color:var(--fig-muted); font-size:16px;
+}
+.essay .post-content figure { margin:1.8em 0 1.5em; break-inside:avoid; }
+.essay :is(a,button):focus-visible { outline:2px solid var(--fig-accent); outline-offset:3px; }
+.essay .post-content details { margin:1.4em 0; }
+.essay .post-content summary { cursor:pointer; color:var(--fig-accent); }
+.essay .post-content details[open] summary { margin-bottom:.8em; }
+.essay .post-content li { margin-bottom:.3em; }
+.essay .post-content ol ol { margin-top:.2em; }
+@media(max-width:579px) {
+  .essay picture { max-width:410px; }
+  .essay .essay-files { font-size:14px; }
+  .essay .essay-files span { margin-left:0; flex-basis:100%; }
+  .essay .guide-section { gap:5px 12px; }
+  .essay .post-content h2 { font-size:21px; }
+  .essay .post-content h3 { font-size:18px; }
+  .essay .post-content pre { font-size:clamp(11px,3.15vw,14px); }
+  .essay .post-content :is(th,td) { font-size:15px; padding:6px 4px; }
+  .essay .post-content .companion a { margin:.4em 0; }
+  html.post-page .wrapper:has(.essay-files) { padding-inline:4px; }
+}
+@media print {
+  .essay .essay-files, .essay .guide-section a, .essay .exp-toolbar { display:none; }
+}

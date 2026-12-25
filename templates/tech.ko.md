@@ -85,6 +85,15 @@ title: "실험 글 템플릿"
 
 </details>
 
+<details class="guide">
+<summary>예시 · 한 질문을 기술 글과 실험 기록에 담기</summary>
+
+**동점 검사는 무엇을 놓쳤나?** Pythia-70M의 143,000스텝에서 BF16 반올림 전후로 같은 토큰이 단독 1위를 유지한 299곳 중 184곳(61.5%)에서 로짓 그래디언트가 10° 넘게 돌아갔다. [Tiny Shakespeare 재실행](/experiments/rounding/?lang=ko#winner-check)
+
+[정밀도라는 착각](/tech/2026/12/19/illusion-of-precision.html?lang=ko#gradients)은 이 현상이 어떻게 생기는지 수도 목록으로 설명한다. [기술 글 예시](/experiments/template/essay.html?lang=ko#control)에서는 Paris만 반올림하면 무엇이 달라질지 묻는다. 수도 목록은 원인을 보여 주려고 고른 입력이다. 위의 빈도는 별도 표본에서 쟀다.
+
+</details>
+
 ### [진행 중] [어떤 관찰이 나오면 첫 결론이 달라질까?]
 
 [아직 확인하지 않은 대조 조건, 고정할 입력과 두 설명을 구분할 관찰을 적는다. 답은 열어 둔다.]

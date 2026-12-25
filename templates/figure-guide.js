@@ -17,22 +17,24 @@ document.querySelector('.figure-guide').addEventListener('click', async event =>
   }
 });
 
-// The guide varies only the reporting cutoff. All three stills use the same
-// positions at step 90,000. The editor can replay the other checkpoints.
+// A checkpoint and cutoff select both the tree and the first sentence of
+// the answer. The source of each count is the same held-out replay.
 function showSplit() {
+  const step = article.querySelector("#checkpoint");
   const field = article.querySelector("#cutoff");
-  field.closest("label").hidden = false;
-  const panel = field.closest("figure");
+  step.closest(".cohort-controls").hidden = false;
+  const selected = step.value + "-" + field.value;
   for (const split of article.querySelectorAll("[data-split]")) {
-    split.hidden = split.dataset.split !== field.value;
+    split.hidden = split.dataset.split !== selected;
   }
-  const trend = panel.querySelector("[data-trend]");
+  const trend = article.querySelector("[data-trend]");
   const url = new URL(trend.href);
+  url.searchParams.set("step", step.value);
   url.searchParams.set("cut", field.value);
   trend.href = url.href;
 }
 article.addEventListener("change", event => {
-  if (event.target.id === "cutoff") showSplit();
+  if (event.target.matches("#cutoff,#checkpoint")) showSplit();
 });
 document.addEventListener("experiment-language", showSplit);
 showSplit();

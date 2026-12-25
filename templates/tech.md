@@ -89,6 +89,15 @@ The question index takes the first sentence of the answer. Make that sentence st
 
 </details>
 
+<details class="guide">
+<summary>Example · one question in an essay and a record</summary>
+
+**What did a tie check miss?** At step 143,000 of Pythia-70M, the logit gradient turned by more than 10° after BF16 rounding at 184 of the 299 positions (61.5%) that kept the same sole winner. [Tiny Shakespeare replay](/experiments/rounding/#winner-check)
+
+[The Illusion of Precision](/tech/2026/12/19/illusion-of-precision.html#gradients) uses a capital list to explain how this can happen. The [worked essay](/experiments/template/essay.html#control) asks what changes if only Paris is rounded. The capital list illustrates the mechanism. The count above comes from a separate sample.
+
+</details>
+
 ### [Testing] [What observation would change the first conclusion?]
 
 [Name the missing control, the fixed inputs and the observation that would distinguish the explanations. Leave the answer open.]
