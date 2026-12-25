@@ -1,0 +1,46 @@
+# ugonfor.kr on white. Use ink for the baseline and site blue for the primary comparison.
+# Only if needed, set one extra color explicitly on a second comparison with a distinct marker.
+figure.figsize: 6.50, 4.50
+figure.facecolor: white
+figure.dpi: 110
+savefig.facecolor: white
+savefig.dpi: 240
+font.family: DejaVu Sans, sans-serif
+# For Korean, install one of the first three fonts. Matplotlib chooses the first available family.
+font.sans-serif: Apple SD Gothic Neo, Noto Sans CJK KR, Malgun Gothic, Arial, DejaVu Sans
+font.size: 10
+axes.facecolor: white
+axes.edgecolor: CBCBCC
+axes.linewidth: 0.65
+axes.labelcolor: 131215
+axes.labelpad: 7
+axes.labelsize: 10
+axes.spines.top: False
+axes.spines.right: False
+axes.titlelocation: left
+axes.titlepad: 14
+axes.titleweight: bold
+axes.titlesize: 12
+axes.axisbelow: True
+axes.grid: True
+axes.grid.axis: y
+axes.prop_cycle: cycler('color', ['131215','29549B','CBCBCC'])
+grid.color: CBCBCC
+grid.linewidth: 0.55
+grid.alpha: 0.75
+lines.linewidth: 1.6
+lines.markersize: 4.5
+legend.frameon: False
+legend.fontsize: 9
+text.color: 131215
+xtick.color: 131215
+ytick.color: 131215
+xtick.labelsize: 9
+ytick.labelsize: 9
+xtick.major.size: 0
+ytick.major.size: 0
+xtick.major.pad: 5
+ytick.major.pad: 5
+svg.fonttype: none
+svg.hashsalt: ugonfor-figures
+pdf.fonttype: 42

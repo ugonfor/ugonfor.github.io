@@ -1,0 +1,33 @@
+/* Scoped to the insert. The SVG embeds its own inks for standalone export. */
+.uf-figure {
+  --u-ink:var(--fig-ink,#131215); --u-rule:var(--fig-gray,#CBCBCC); --u-accent:var(--fig-accent,#29549B);
+  display:block; max-width:650px; min-width:0; margin:0 auto; color:var(--u-ink); text-align:left;
+  font:15px/1.48 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;
+  font-variant-numeric:tabular-nums; word-break:keep-all; overflow-wrap:anywhere;
+}
+.mono .uf-figure {--u-accent:#505050}
+.uf-figure *, .uf-figure *::before, .uf-figure *::after {box-sizing:border-box}
+.uf-figure .uf-head {font-weight:650; font-size:clamp(17px,2vw,21px); line-height:1.43; margin:0 0 16px; text-wrap:pretty}
+.uf-figure svg {display:block; max-width:100%; height:auto; margin:0 auto; touch-action:pan-y}
+.uf-figure svg text {font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif}
+.uf-figure svg text[font-family] {font-family:Georgia,serif}
+.uf-figure:is([data-uf-kind=trend],[data-uf-kind=pairs]) .uf-plot {cursor:crosshair}
+.uf-figure .uf-reading {margin:8px 0 10px; font-weight:600; color:var(--u-accent); text-align:center; text-wrap:balance; min-height:1.6em}
+.uf-figure .uf-tools {border-block:1px solid var(--u-rule);padding:6px 0 8px; font-size:14px}
+.uf-figure .uf-key,.uf-figure .uf-slider {display:flex; align-items:center; flex-wrap:wrap; gap:0 15px}
+.uf-figure .uf-slider {flex-wrap:nowrap}
+.uf-figure .uf-slider output {font-variant-numeric:tabular-nums; white-space:nowrap; font-size:13px}
+.uf-figure .uf-slider input[type=range] {min-width:40px;max-width:none;width:0;flex:1;accent-color:var(--u-accent);cursor:pointer; height:28px; margin:0; padding:0}
+.uf-figure .uf-tools button {background:none; font:inherit; color:inherit; padding:8px 2px; border:none; cursor:pointer; border-radius:0}
+.uf-figure .uf-tools button[aria-pressed=true] {color:var(--u-accent); box-shadow:inset 0 -2px; font-weight:650}
+.uf-figure .uf-tools button:hover,.uf-figure summary:hover {color:var(--u-accent); text-decoration:underline; text-underline-offset:4px}
+.uf-figure :focus-visible {outline:2px solid var(--u-accent);outline-offset:2px}
+.uf-figure details {margin:10px 0 0; font-size:14px}
+.uf-figure details summary {font-size:14px; font-weight:500; cursor:pointer; padding-block:4px; color:var(--u-ink)}
+.uf-figure .uf-table {overflow:auto}
+.uf-figure .uf-table table {border-collapse:collapse; width:100%; font-size:13px}
+.uf-figure .uf-table :is(td,th){text-align:right; white-space:nowrap; padding:5px 4px; border-width:0 0 1px; border-bottom:1px solid var(--u-rule)}
+.uf-figure .uf-table :is(td,th):first-child {text-align:left}
+.uf-figure .uf-here {color:var(--u-accent);font-weight:650}
+@media(max-width:480px){.uf-figure .uf-reading,.uf-figure .uf-tools {font-size:13px}.uf-figure .uf-key,.uf-figure .uf-slider {gap:0 10px}}
+@media print{.uf-figure .uf-tools,.uf-figure details {display:none}.uf-figure{break-inside:avoid; print-color-adjust:exact}}

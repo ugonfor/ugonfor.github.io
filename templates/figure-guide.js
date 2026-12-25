@@ -16,3 +16,23 @@ document.querySelector('.figure-guide').addEventListener('click', async event =>
     status.textContent = ko ? '선택한 코드를 복사하세요.' : 'Copy the selected code.';
   }
 });
+
+// The guide varies only the reporting cutoff. All three stills use the same
+// positions at step 90,000. The editor can replay the other checkpoints.
+function showSplit() {
+  const field = article.querySelector("#cutoff");
+  field.closest("label").hidden = false;
+  const panel = field.closest("figure");
+  for (const split of article.querySelectorAll("[data-split]")) {
+    split.hidden = split.dataset.split !== field.value;
+  }
+  const trend = panel.querySelector("[data-trend]");
+  const url = new URL(trend.href);
+  url.searchParams.set("cut", field.value);
+  trend.href = url.href;
+}
+article.addEventListener("change", event => {
+  if (event.target.id === "cutoff") showSplit();
+});
+document.addEventListener("experiment-language", showSplit);
+showSplit();

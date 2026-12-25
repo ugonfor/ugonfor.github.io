@@ -1,139 +1,130 @@
 ---
 layout: experiment
-title: "Experiment Template"
-# subtitle: "Optional. Add a short subtitle to both editions, or omit it in both."
+title: "Experiment template"
+# subtitle: "Optional. Name the comparison in both languages."
 date: 2026-12-19
 categories: [tech]
 listed: false
 author: human
-# Add a one-sentence takeaway once every question has an answer.
-# takeaway: "State the finding, including the limit that affects how it can be used."
+# Set takeaway in both editions only when every question has an answer.
+# takeaway: "State the decision, the evidence and the condition that limits it."
 ---
 
-<!-- Copy to _posts/tech/YYYY-MM-DD-slug.md. Change the date and title.
-     Remove the author notes and replace all bracketed prompts.
-     Preview with node scripts/build-html.mjs --preview PATH > /tmp/preview.html
-     The optional sibling folder slug/ holds results.json, run.py and figures.js.
-     For a Korean edition, copy tech.ko.md to YYYY-MM-DD-slug.ko.md.
-     Both languages share this page, its publication status and its data.
-     See _posts/tech/rounding/ for a working example. -->
+<!-- Copy this file and tech.ko.md to _posts/tech/YYYY-MM-DD-slug.md and
+     _posts/tech/YYYY-MM-DD-slug.ko.md. Update the title and date.
+     Preview from the site root with the English file as the entry point:
+     node templates/preview.mjs _posts/tech/YYYY-MM-DD-slug.md > preview.html
+     Before sharing, remove author notes, example text and placeholder elements. -->
 
 <details class="guide" open>
-<summary>Author notes · page</summary>
+<summary>Using this draft</summary>
 
-- Name the question or quantity you want to measure. Start with one <code>[Testing]</code> question.
-- Keep <code>listed: false</code> for a local draft. With <code>listed: true</code> the experiment has a shareable link and stays out of Writing. Anyone with the link can read it.
-- Write in English for a reader who has never seen the project. Describe each method in plain words. Keep job identifiers, flags, confidence intervals and checks in Details. Put a limitation in the answer when it changes the interpretation.
-- Open with a 10–15 second loop of the most informative figure. Use the same data and scale as the figure below. Keep the cover out of the contents. Give readers a pause button and a static view.
-- While work is in progress, mark unfinished figures Planned, Queued or Running. Keep their axes and legend visible. Drop abandoned figures.
-- When the work is complete, set the front matter field <code>takeaway</code>. One sentence supplies the opening summary, Takeaways and the page description. Keep it empty during experiments.
+- Start with a decision and the observation that would change it. Name the operation or measurement in the title. A single open question is enough for a new record.
+- Keep `listed: false` in the English file for a local draft. With `listed: true` the page stays out of Writing, but anyone with the link can read it.
+- Write both editions from the same evidence. Keep the sample, units, uncertainty, figure IDs and links aligned. For a Korean link, put `?lang=ko` before the fragment.
 
 </details>
 
-<details class="guide" open>
-<summary>Author notes · palette and figures</summary>
+[Which decision depends on this result? Give one input for which the expected outcome is easy to predict. What happened instead?]
 
-Download editable HTML and CSS from the [experiment figure template](/experiments/template/).
+<div class="sample-cover" style="aspect-ratio:auto">[Optional opening figure · show the baseline and the changed result at rest.]</div>
 
-- Use ink `#131215` for type and the reference, gray `#CBCBCC` for context and the homepage link blue (currently `#29549b`) for the change to follow. Use a white background.
-- Reuse `var(--fig-ink)`, `var(--fig-gray)` and `var(--fig-accent)`. Keep labels dark enough to read.
-- Align shared inputs and highlight the operation that moves. Compare values on one scale with circles and diamonds or solid and dashed lines. Check the figure in grayscale and on narrow screens.
+<details class="guide">
+<summary>Choosing a figure</summary>
+
+[Editable examples and palette](/experiments/template/)
+
+- Give each figure one question. Align the same input across methods. Label the operation where the two paths diverge. Use one scale for comparable quantities.
+- On white, use ink `#131215` for text and the reference, gray `#CBCBCC` for context and site blue `#29549B` for the change. Use `var(--fig-ink)`, `var(--fig-gray)` and `var(--fig-accent)`. Add a fourth color only for a second distinction that needs it. Pair color with a marker or line style.
+- Use 3D when depth carries information. Show a 2D slice for precise readings. Keep the opening figure still unless a reader needs to track a quantity through time. For playback, fix the camera and scale, retain a reference and offer pause and replay.
+- Keep the finding visible before interaction. Put input changes and raw rows behind the figure. Verify the phone layout, grayscale, the downloaded file and a language switch on the same selection.
 
 </details>
-
-<div class="sample-cover">[Cover · animate the central measurement here]</div>
 
 ## Setup
 
-[What observation prompted the experiment? Name and link the baseline. Say what changes and what stays fixed. Give the data, scale and metric. Link the exact code.]
+[Link the baseline and the exact code. Name the one change, the fixed inputs and the metric with its units. Identify the population and selection rule. State whether this is a measurement, replay or simulation.]
 
 <details>
-<summary>Details</summary>
+<summary>Reproduction details</summary>
 
-[Reproduction environment, data split, model dimensions, precision and units. For numerical work, state the rounding mode, evaluation order, accumulator and casts. Distinguish the original data from the inputs an operator receives as training progresses.]
-
-</details>
-
-<details class="guide">
-<summary>Author notes · setup and questions</summary>
-
-Keep Setup to five sentences. Put a fixed revision or a downloadable source snapshot beside it. The question list below comes from the experiment headings, opening answers and run dates. Edit each question once in Experiments.
+[Give the data split, seeds, environment, device, dimensions and budget. For numerical work, record the evaluation order, accumulator, rounding mode and casts. Link the raw data or a versioned snapshot.]
 
 </details>
 
 ## Experiments
 
-### [Answered] [What did the first comparison test?]
+### [Answered] [Which change did the comparison isolate?]
 
-[Give the finding in one sentence.] [Add a second sentence only if it changes how a reader should use the answer.]
+[State the result with its condition, quantity and denominator.]
 
-<div class="paths"><div><b>Baseline</b>[What the original method does.]</div><div><b>Main</b>[The single change being tested.]</div></div>
+[Keep any limitation that changes the decision here.]
+
+<div class="paths"><div><b>Baseline</b>[What does the existing method do?]</div><div><b>Intervention</b>[Which single operation or assumption changes?]</div></div>
+
+[Point to the input, row or mark that distinguishes the two explanations.]
 
 <figure id="fig-1">
-<div class="sample-chart">[Figure 1 · the raw measurement for each method]</div>
-<figcaption>[One short sentence explaining the pattern and, if needed, a reading cue.]</figcaption>
+<div class="sample-chart" style="aspect-ratio:auto">[Figure 1 · show both measurements with units and a visible reference.]</div>
+<figcaption>[State the finding or explain how to read the exception.]</figcaption>
 </figure>
 
-<details>
-<summary>Details</summary>
+[What does this establish? Which alternative explanation survives and what comparison would separate it?]
 
-[Name the checks behind the answer. For a proof, state the domain, claim and counterexample query. For a measurement, give the denominator, replicates, variation and sensitivity to assumptions.]
+<details>
+<summary>Checks and underlying rows</summary>
+
+[Link the supporting run. Give counts before and after filtering, matched IDs, repetitions, variation and sensitivity to assumptions. For a proof, state the premises and the claim. Report measured exceptions separately.]
 
 </details>
 
-### [Testing] [What new question did the first result raise?]
+<details class="guide">
+<summary>Example · from one input to the next question</summary>
+
+**Where did the gap disappear?** With a shift of 16, storing the two logits in BF16 first erased the gap of 1/32. Subtracting the maximum first preserved it. Both paths computed cross-entropy in FP32. [Recorded comparison](/experiments/rounding/#q1)
+
+This pair shows how a tie can occur. How often does it occur on the same text at different checkpoints? [Checkpoint replay](/experiments/rounding/#q3)
+
+The question index takes the first sentence of the answer. Make that sentence stand on its own. Each heading creates a link such as `#q1`. Check incoming links before reordering questions.
+
+</details>
+
+### [Testing] [What observation would change the first conclusion?]
+
+[Name the missing control, the fixed inputs and the observation that would distinguish the explanations. Leave the answer open.]
 
 <figure id="fig-2">
-<div class="sample-chart">[Planned · add axes, units and a legend]</div>
-<figcaption>[What observation would distinguish the possible explanations?]</figcaption>
+<div class="sample-chart" style="aspect-ratio:auto">[Planned · name the axes, units and reference. Leave unmeasured values blank.]</div>
+<figcaption>[What will the comparison test?]</figcaption>
 </figure>
 
-<details class="guide" open>
-<summary>Author notes · experiments</summary>
+<details class="guide">
+<summary>Finishing the record</summary>
 
-- Follow the order in which the questions arose. Start each answered question with the result. Leave testing questions open.
-- Draw each new setup once. Show the original metric first, then give each subsequent figure one purpose. Generate plots from recorded data. Use a short descriptive title and keep units on the axes.
-- Keep captions to two lines. Use the text between figures to explain why the next comparison matters.
-- Give each figure a unique, sequential ID such as <code>fig-1</code>. Link each run to its figure numbers in <code>results.json</code>. Reused measurements stay under the first question that used them in the final record.
-- Once every question is answered, remove placeholders and add the takeaway. Include negative results that affect the conclusion.
+Keep negative results that affect the decision. Distinguish a single example from a frequency estimate, a reporting cutoff from a proof bound and a proxy from a measured training effect. Return to the original decision and name what remains unknown. Set `takeaway` once per language after all questions are answered. It supplies the summary and Takeaways.
 
 </details>
 
 ## Related work
 
-- [Paper, authors and year] — [What did they find? How does this experiment extend or test it?]
-- [Closest alternative] — [Which assumption or measurement differs?]
-- [Prior evidence] — [Where do the results agree or diverge?]
-
-<details class="guide">
-<summary>Author notes · references and credits</summary>
-
-Choose three to five directly relevant sources and check each link. Credit collaborators, tools, datasets and computing resources that contributed to the work.
-
-</details>
+- [Link the closest prior result. Which question did it answer and under what conditions?]
+- [Which assumption or cost still motivates this comparison? Cite the source beside the claim.]
 
 ## Acknowledgements
 
-[Name the people and resources that contributed. Credit the sources that inspired the format below.]
+[Credit contributors, data, tools and computing resources.]
 
-<p class="credit">The format of this post was inspired by <a href="https://wenhaochai.com/exps/pretrain-practice-template.html">Wenhao Chai’s Experiment Template</a> and the <a href="https://openai.com/news/">OpenAI blog</a>.</p>
+<p class="credit">The format draws on <a href="https://wenhaochai.com/exps/pretrain-practice-template.html">Wenhao Chai’s Experiment Template</a> and the <a href="https://openai.com/news/">OpenAI blog</a>.</p>
 
-<details class="guide" open>
-<summary>Author notes · record and citation</summary>
+<details class="guide">
+<summary>Files, run records and citation</summary>
 
-The record groups runs by the first question they support. Save each setup, start time, elapsed time, figure numbers and source revision. Keep raw logs available when they can be shared. Account for exploratory work separately if measured. Use the actual device and units. Preview the generated BibTeX and check the permalink before publication.
+Put optional files in the sibling folder `slug/`. The page offers `run.py` and `results.json` as downloads. Keep `code_sha256` tied to the source that ran. A plotting script named `figures.js` receives the parsed data as `experiment`. A stylesheet named `figures.css` applies to both editions.
 
-For a post named <code>YYYY-MM-DD-slug.md</code>, keep the optional files beside it in a folder named <code>slug</code>. A plotting script named <code>figures.js</code> receives the parsed data as <code>experiment</code>. The page embeds <code>run.py</code> and <code>results.json</code> as downloads. Check both files before sharing. Here is a sample record with an illustrative elapsed time.
+Keep the numbered figure in Markdown. To insert localized HTML, replace the placeholder inside the figure with `<!-- graphic: comparison-en -->` or `<!-- graphic: comparison-ko -->` on its own line. Save the fragments as `comparison-en.html` and `comparison-ko.html`.
 
-```json
-{
-  "records": [{
-    "name": "Baseline",
-    "figures": [1, 2],
-    "start": "2026-12-19T00:00:00Z",
-    "seconds": 12.3
-  }]
-}
-```
+Each entry in `records` needs a setup `name`, a UTC timestamp `start`, elapsed `seconds` and a list of `figures`. For example, `[1]` links to `fig-1`. Use `name_ko` for a translated label. Reused runs count once under the first question they support. [Example files](/experiments/rounding/#files)
+
+Verify every link, download, source revision and the generated BibTeX. Remove all author notes, sample blocks and bracketed prompts before sharing.
 
 </details>

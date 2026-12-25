@@ -1,0 +1,35 @@
+{
+  "hidden": [
+    [1, 0.5, 0, 2, 0.5, 2],
+    [2, 1, 0.5, 1, 2, 0.5],
+    [1, 2, 1, 0.5, 2, 1],
+    [0.5, 1, 2, 1.5, 1, 0.5],
+    [1, 0.5, 1, 1.5, 2, 1.5]
+  ],
+  "weights": [
+    [2, 3, 1, 4, 2, 1.25],
+    [2, 2, 3, 4, 2, 1.0625019073486328],
+    [2, 2, 3, 4, 2, 1.0625]
+  ],
+  "row": 2,
+  "column": 1,
+  "target": 0,
+  "example": true,
+  "window": [16, 17],
+  "model": {
+    "en": "Where the residual joins back in",
+    "ko": "잔차 연결은 어디에서 합쳐질까?",
+    "tokens": 5,
+    "features": 8,
+    "selected": 3,
+    "steps": [
+      {"en":"Block input",       "ko":"블록 입력",    "var":"X", "expr":"X"},
+      {"en":"RMSNorm",           "ko":"RMSNorm",      "var":"N", "expr":"N = RMSNorm(X)"},
+      {"en":"Causal attention",  "ko":"인과 어텐션",  "var":"A", "expr":"A = Attention(N)"},
+      {"en":"Residual add",      "ko":"잔차 합산",    "var":"U", "expr":"U = X + A", "skip":0},
+      {"en":"RMSNorm",           "ko":"RMSNorm",      "var":"M", "expr":"M = RMSNorm(U)"},
+      {"en":"Feed-forward",      "ko":"피드포워드",   "var":"F", "expr":"F = FFN(M)"},
+      {"en":"Residual add",      "ko":"잔차 합산",    "var":"Y", "expr":"Y = U + F", "skip":3}
+    ]
+  }
+}

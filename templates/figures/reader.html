@@ -1,0 +1,110 @@
+<!doctype html>
+<html lang="{{lang}}">
+<!-- META -->
+<title>Figures · ugonfor.kr</title>
+<style>
+/*PALETTE*/
+*{box-sizing:border-box}
+body{background:white;color:var(--fig-ink);font:15px/1.57 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",Arial,sans-serif;margin:0;word-break:keep-all;overflow-wrap:anywhere}
+main{width:min(100% - 64px,1010px);margin:34px auto 54px}
+.mast,nav,.duo,.tools,.end,.editbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap}
+.mast,.end,.editbar{justify-content:space-between}
+.mast{padding-bottom:17px;border-bottom:1.3px solid var(--fig-ink)}
+h1{font:600 23px/1.25 Georgia,"Times New Roman",serif;letter-spacing:-.55px;margin:0}
+h1 em{font-weight:400}
+button,a{color:inherit;cursor:pointer}
+a{text-underline-offset:4px}
+button{padding:6px 0;background:none;border:none;font:inherit;white-space:nowrap}
+button[aria-pressed=true]{font-weight:600;box-shadow:inset 0 -2px var(--fig-accent)}
+button:hover,a:hover{color:var(--fig-accent)}
+:focus-visible{outline:2px solid var(--fig-accent);outline-offset:3px}
+.duo{gap:11px;font-size:14px}
+.duo span{color:var(--fig-gray)}
+nav{gap:32px;border-bottom:1px solid var(--fig-gray);margin:0 0 36px}
+nav button{font-size:16px;padding-block:15px}
+nav button span{font-family:Georgia,serif;font-style:italic;font-size:14px;margin-right:7px;color:var(--fig-accent)}
+.spread{display:grid;grid-template-columns:minmax(0,650px) minmax(230px,1fr);gap:clamp(38px,6vw,84px)}
+article,aside{min-width:0}
+.eyebrow{display:block;color:var(--fig-accent);font-size:13px;letter-spacing:.03em;font-weight:600;margin-bottom:12px}
+.fig-index{color:var(--fig-accent)}
+aside h2,dialog h2{font-size:16px;font-weight:650;line-height:1.4;margin:0 0 8px}
+aside section{padding-top:17px;border-top:1px solid var(--fig-gray);margin-top:23px}
+aside p{font-size:14px;margin:0 0 9px;line-height:1.66;text-wrap:pretty}
+aside a,.tools,.end,dialog button{font-size:14px}
+.tools{gap:6px 17px}
+.tools button, .end button{border-bottom:1px solid var(--fig-gray); padding:2px 0}
+.tools label,.end label{display:flex;align-items:center;gap:6px;cursor:pointer}
+.tools input{accent-color:var(--fig-accent);width:15px;height:15px;margin:0}
+.end{border-top:1px solid var(--fig-gray);padding-top:16px;margin-top:34px}
+.end .tools>a{text-decoration:none}
+.pal{display:inline-flex;gap:3px;margin-right:6px}
+.pal i{width:9px;height:9px;border-radius:50%}
+.pal i:first-child{background:var(--fig-ink)}.pal i:nth-child(2){background:var(--fig-gray)}.pal i:last-child{background:var(--fig-accent)}
+
+dialog{max-width:min(94vw,785px);width:100%; max-height:90vh;padding:24px;border:1px solid var(--fig-ink);color:inherit}
+dialog::backdrop{background:rgba(19,18,21,.28)}
+textarea{width:100%;min-height:150px;height:45vh;padding:12px;font:14px/1.5 ui-monospace,monospace;tab-size:2;display:block;margin:15px auto;resize:vertical}
+dialog p{margin:8px 0;font-size:14px}
+#uf-save{background:var(--fig-accent);color:white;padding:7px 16px}
+[role=alert],#uf-message{color:var(--fig-accent)}
+@media(max-width:890px){main{max-width:650px}.spread{display:block}aside{margin-top:30px;border-top:1px solid var(--fig-gray);padding-top:18px}nav{margin-bottom:24px}}
+@media(max-width:540px){main{width:calc(100% - 36px);margin-top:20px}.mast{gap:6px;padding-bottom:10px}h1{font-size:19px}.duo{font-size:13px;gap:5px}nav{justify-content:space-between;gap:5px}nav button{font-size:14px;padding-block:11px}nav button span{font-size:12px;margin-right:4px}.end{margin-top:25px}.eyebrow{margin-bottom:8px}}
+@media(max-width:365px){.mast{flex-direction:column;align-items:flex-start}nav button{font-size:13px}nav button span{display:none}}
+@media print{nav,.tools,.end,.mast,.export,.uf-figure details{display:none}.spread{display:block}main{width:650px;max-width:100%;margin:0 auto}aside{margin-top:1em}}
+[data-uf-reader] [data-node] {cursor:grab;touch-action:none;user-select:none}
+[data-uf-reader] [data-node]:hover rect:first-child {stroke-width:2.5}
+.uf-node-edit {display:flex;align-items:center;gap:4px 12px;flex-wrap:wrap}
+.uf-node-edit :is(input,select){min-width:0;max-width:100%;border:1px solid var(--fig-gray);font:inherit;background:white;color:inherit;padding:6px;flex:1 1 138px}
+@media(max-width:540px){.uf-node-edit{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr)}.uf-node-edit button{justify-self:center}nav{display:grid;grid-template-columns:auto auto;gap:0 8px}nav button{text-align:left}nav button span{display:inline}}
+dialog p{overflow-wrap:anywhere}
+#uf-import{color:var(--fig-accent);text-decoration:underline;text-underline-offset:3px}
+button, a, input, select {touch-action:manipulation}
+@media(max-width:540px){.uf-node-edit button{white-space:normal} textarea{height:35vh}dialog{padding:15px}}
+/*FIGURE*/
+</style>
+<noscript><style>aside,nav,.tools,.duo{display:none}.spread{display:block}</style></noscript>
+<main data-uf-reader lang="{{lang}}">
+  <header class="mast">
+    <h1>ugonfor.kr <em>/ Figures</em></h1>
+    <div class="duo" role="group" aria-label="Language"><button data-uf-lang="en">English</button><span>/</span><button data-uf-lang="ko">한국어</button></div>
+  </header>
+  <nav id="uf-nav" aria-label="Figures"></nav>
+  <div class="spread">
+    <article><span id="uf-name" class="eyebrow"></span><div class="uf-figure"><!-- STILL --></div></article>
+    <aside>
+      <h2 data-en="Reading the figure" data-ko="그림 읽기"></h2>
+      <p id="uf-how"></p>
+      <section>
+        <h2 data-en="What was measured" data-ko="측정 대상"></h2>
+        <p id="uf-method"></p>
+        <a id="uf-source" target="_blank" rel="noopener" data-en="Source data ↗" data-ko="원자료 ↗"></a>
+      </section>
+      <section class="export">
+        <h2 data-en="Save this view" data-ko="현재 그림 저장"></h2>
+        <div class="tools"><button id="uf-svg">SVG ↓</button><button id="uf-png">PNG ×3 ↓</button><button id="uf-restore" data-ko="처음으로" data-en="Reset"></button></div>
+        <div class="tools" style="padding-top:12px"><label><input type="checkbox" id="uf-gray"><span data-ko="흑백" data-en="Grayscale"></span></label></div>
+        <div role="status" id="uf-message" aria-live="polite"></div>
+      </section>
+      <section class="export">
+        <h2 id="uf-exact"></h2>
+        <div class="tools"><button id="uf-open" data-en="Edit data" data-ko="데이터 편집"></button><button id="uf-json" data-en="All data · JSON ↓" data-ko="데이터 전체 · JSON ↓"></button></div>
+      </section>
+    </aside>
+  </div>
+  <footer class="end">
+    <div class="tools"><a id="guide-link" href="https://ugonfor.kr/experiments/template/"><span class="pal" aria-hidden="true"><i></i><i></i><i></i></span><span data-ko="그림 템플릿과 색상표 ↗" data-en="Template &amp; palette ↗"></span></a></div>
+    <div class="tools"><span data-en="References" data-ko="참고한 글"></span><a href="https://lilianweng.github.io/posts/2023-06-23-agent/" target="_blank" rel="noopener">Lilian Weng ↗</a><a href="https://wenhaochai.com/exps/pretrain-practice-template.html" target="_blank" rel="noopener">Wenhao Chai ↗</a></div>
+  </footer>
+  <dialog id="uf-edit" aria-labelledby="uf-edittitle">
+    <div class="editbar"><h2 id="uf-edittitle" data-en="Edit the figure data" data-ko="그림 데이터 편집"></h2><button id="uf-cancel" data-en="Close" data-ko="닫기"></button></div>
+    <p data-en="Edit nodes and edges for a diagram. Use [step, total, retained, count above each cutoff…] for cohort rows and [id, x, y, label] for pairs. Keep only the sections you need." data-ko="구조도는 nodes와 edges에서 바꾼다. cohort 행은 [스텝, 전체 수, 남은 수, 각 기준을 넘은 수…], pairs 행은 [고유 번호, x, y, 설명] 순서다. 필요한 항목만 남겨도 된다."></p>
+    <p data-en="Changes stay in this tab. Download JSON to keep them. This does not publish your data." data-ko="변경 사항은 이 탭에만 남는다. JSON을 내려받아 보관할 수 있다. 데이터는 외부로 전송되지 않는다."></p>
+    <button id="uf-import" data-en="Open JSON file…" data-ko="JSON 파일 열기…"></button>
+    <input id="uf-file" type="file" hidden accept=".json,application/json" aria-label="JSON">
+    <textarea spellcheck="false" aria-label="JSON"></textarea>
+    <p role="alert"></p>
+    <div class="editbar"><button id="uf-default" data-en="Reload original data" data-ko="원본 데이터 불러오기"></button><button id="uf-save" data-en="Apply" data-ko="적용"></button></div>
+  </dialog>
+</main>
+<script>/*INIT*/</script>
+</html>

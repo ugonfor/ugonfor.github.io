@@ -1,0 +1,122 @@
+/* .ugs is the boundary for both the local notebook and inline article inserts. */
+.ugs{--paper:#fff;--wash:color-mix(in srgb,var(--ink) 4%,white);--muted:color-mix(in srgb,var(--ink) 72%,white);--hair:color-mix(in srgb,var(--ink) 13%,white);
+  background:var(--paper);color:var(--ink);max-width:1100px;width:100%;margin:0 auto;text-align:left;font:16px/1.55 -apple-system,BlinkMacSystemFont,Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;word-break:keep-all;overflow-wrap:anywhere;font-variant-numeric:tabular-nums}
+.ugs,.ugs *{box-sizing:border-box}
+.ugs button,.ugs a{display:inline-flex;align-items:center;gap:.42em;font:inherit;color:inherit;line-height:1.3;padding:0;border:0;border-radius:0;background:none;text-decoration:none;cursor:pointer;white-space:nowrap;min-height:34px}
+.ugs button:hover,.ugs a:hover,.ugs button[aria-pressed=true]{color:var(--accent)}
+.ugs button:focus-visible,.ugs a:focus-visible,.ugs input:focus-visible,.ugs summary:focus-visible,.ugs .drawing:focus-visible{outline:2px solid var(--accent);outline-offset:4px}
+.ugs svg{display:block;max-width:100%;height:auto;overflow:visible}
+.ugs .icon{width:17px;flex:none;stroke:currentColor;fill:none;stroke-width:1.6;stroke-linecap:round;stroke-linejoin:round}
+.ugs .row,.ugs .tools,.ugs .items,.ugs .menu,.ugs .readout,.ugs .sceneTabs,.ugs .toolbar,.ugs .settings,.ugs .download{display:flex;align-items:center}
+.ugs .row,.ugs .menu,.ugs .toolbar,.ugs .readout{justify-content:space-between;gap:10px;flex-wrap:wrap}
+.ugs .tools,.ugs .items,.ugs .download,.ugs .settings{gap:18px;flex-wrap:wrap}
+.ugs .row{padding:0 0 16px;border-bottom:1px solid var(--ink);font-size:14px}
+.ugs .home{font:600 21px Georgia,serif;letter-spacing:-.7px}
+.ugs .collection{color:var(--muted);font:italic 16px Georgia,serif}
+.ugs .collection:before{content:"/";margin-right:18px;color:var(--gray)}
+.ugs .languages,.ugs .switch{display:inline-flex;align-items:center;gap:12px}
+.ugs .languages button[aria-pressed=true]{color:var(--ink);font-weight:650}
+.ugs .languages button[aria-pressed=false]{color:var(--muted)}
+.ugs .languages i{font-style:normal;color:var(--gray)}
+.ugs .palette{border-left:1px solid var(--gray);padding-left:18px;min-height:20px}
+.ugs .menu{border-bottom:1px solid var(--hair);flex-wrap:nowrap;gap:16px}
+.ugs .sceneTabs{gap:clamp(20px,4vw,55px);width:100%}
+.ugs .sceneTabs button{padding:17px 0 15px;gap:10px;color:var(--muted);font-size:15px;border-bottom:2px solid transparent}
+.ugs .sceneTabs button[aria-pressed=true],.ugs .sceneTabs button:hover{color:var(--ink);border-bottom-color:var(--accent)}
+.ugs .sceneTabs button[aria-pressed=true]{font-weight:600}
+.ugs .sceneTabs button[aria-pressed=true] .icon{color:var(--accent)}
+.ugs .sceneTabs .icon{width:24px;stroke-width:1.4}
+.ugs .menu .counter{font:italic 16px Georgia,serif;white-space:nowrap;color:var(--muted)}
+.ugs .heading{padding:34px 0 6px}
+.ugs h1,.ugs h2{margin:0;padding:0;border:0;color:var(--ink);font:400 clamp(29px,3.4vw,43px)/1.2 Georgia,serif;letter-spacing:-.028em;text-wrap:balance}
+.ugs:lang(ko) :is(h1,h2){font:650 clamp(26px,3.05vw,36px)/1.32 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:-.04em}
+.ugs p{margin:0}
+.ugs .lead{margin:9px 0 12px;color:var(--muted);font-size:17px;text-wrap:pretty}
+.ugs .drawing{touch-action:pan-y;user-select:none;-webkit-user-select:none;-webkit-tap-highlight-color:transparent;cursor:grab;min-width:0}
+.ugs .drawing[data-dragging=true]{cursor:grabbing}
+.ugs .drawing[data-view="2D"]{cursor:default}
+.ugs .drawing svg{width:100%;overflow:hidden}
+.ugs .drawing :is([data-col],[data-layer]){cursor:pointer}
+.ugs .toolbar,.ugs .readout{font-size:14px;padding:12px 0;border-block:1px solid var(--gray)}
+.ugs .readout{border:0;align-items:flex-start;padding:18px 0}
+.ugs .readout p{max-width:calc(100% - 190px);font-size:16px}
+.ugs .settings{gap:12px}
+.ugs .switch{gap:0;min-height:32px;background:var(--wash);padding:2px;border-radius:6px}
+.ugs .switch button{min-height:30px;padding:4px 12px;justify-content:center;border-radius:4px;font-size:14px;min-width:40px;font-weight:500;color:var(--muted)}
+.ugs .switch button[aria-pressed=true]{box-shadow:0 1px 3px #0002,inset 0 0 0 1px var(--hair);background:#fff;color:var(--accent);font-weight:650}
+.ugs .spacer{width:1px;height:18px;background:var(--gray);margin:0 4px}
+.ugs .inputLabel{font-weight:600}
+.ugs .spec{font-size:13px;color:var(--muted)}
+.ugs .range{display:flex;align-items:center;gap:12px;min-height:36px}
+.ugs .range input{min-width:95px;max-width:200px;width:16vw;accent-color:var(--accent);height:26px;margin:0;cursor:ew-resize}
+.ugs .range output{min-width:70px;text-align:right}
+.ugs .footnote{font-size:14px;line-height:1.65;color:var(--muted);margin-top:4px}
+.ugs details{padding:12px 0 18px;font-size:15px;border-top:1px solid var(--hair)}
+.ugs summary{cursor:pointer;font-weight:550;min-height:30px}
+.ugs details p{margin:10px 0}
+.ugs details a,.ugs .footnote a{text-decoration:underline;text-decoration-color:var(--gray);text-underline-offset:3px;min-height:24px}
+.ugs .formula{display:block;font:22px/1.8 Georgia,"Times New Roman",serif;padding:6px 0;text-align:center}
+.ugs .scroll{width:100%;overflow-x:auto}
+.ugs table{width:100%;min-width:max-content;margin:8px auto;border-collapse:collapse;font:14px/1.6 -apple-system,BlinkMacSystemFont,Arial,sans-serif;font-variant-numeric:tabular-nums}
+.ugs th,.ugs td{padding:8px 16px;border-bottom:1px solid var(--hair);text-align:right;white-space:nowrap}
+.ugs :is(th,td):first-child{text-align:left;padding-left:0}
+.ugs :is(th,td):last-child{padding-right:0}
+.ugs .attention{color:var(--accent);font-weight:600}
+.ugs .sr{position:absolute;width:1px;height:1px;padding:0;overflow:hidden;clip:rect(0,0,0,0);white-space:nowrap}
+.ugs[data-inline] .heading{padding:8px 0}
+.ugs[data-inline] h2,.ugs[data-inline]:lang(ko) h2{font:600 21px/1.4 -apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;letter-spacing:normal}
+.ugs[data-inline] .lead{font-size:15px}
+.ugs[data-inline] .readout p{max-width:none}
+.ugs[data-width=middle] .toolbar{gap:8px}
+.ugs[data-width=middle] .items,.ugs[data-width=middle] .settings{gap:10px}
+.ugs[data-width=middle] .spec,.ugs[data-width=small] .spec{display:none}
+.ugs[data-width=small] .collection,.ugs[data-width=small] .menu .counter{display:none}
+.ugs[data-width=small] .home{font-size:19px}
+.ugs[data-width=small] .row{padding-bottom:10px;font-size:13px}
+.ugs[data-width=small] .palette{padding-left:10px}
+.ugs[data-width=small] .tools,.ugs[data-width=small] .languages{gap:9px}
+.ugs[data-width=small] .sceneTabs{justify-content:space-between;gap:4px}
+.ugs[data-width=small] .sceneTabs button{font-size:14px;padding:13px 0;gap:5px}
+.ugs[data-width=small] .sceneTabs .icon{width:19px}
+.ugs[data-width=small] .heading{padding:20px 0 10px}
+.ugs[data-width=small] .lead{font-size:15px;margin-bottom:8px}
+.ugs[data-width=small] .toolbar{gap:8px;padding:10px 0;justify-content:space-between}
+.ugs[data-width=small] .settings{gap:9px}
+.ugs[data-width=small] .toolbar .items{gap:10px}
+.ugs[data-width=small] .toolbar .items+.items{justify-content:space-between;width:100%;padding-top:6px;border-top:1px solid var(--hair)}
+.ugs[data-width=small] .toolbar .items:only-child{width:100%;justify-content:space-between}
+.ugs[data-width=small] .switch button{padding:4px 10px}
+.ugs[data-width=small] .readout p{max-width:100%;font-size:15px}
+.ugs[data-width=small] .range{flex:1}
+.ugs[data-width=small] .range input{flex:1;max-width:none}
+.ugs[data-width=small] .drawing svg{max-width:455px;margin:auto}
+.ugs[data-width=small] .readout{padding:13px 0;gap:4px}
+.ugs[data-width=small] .footnote{font-size:13px}
+.ugs[data-width=small] th,.ugs[data-width=small] td{padding-inline:8px;font-size:13px}
+@media(max-width:630px){.ugs[data-width=small] .sceneTabs .icon{display:none}.ugs[data-width=small] .palette span{display:none} .ugs[data-width=small] .sceneTabs button{font-size:13px;min-width:0;white-space:normal;word-break:keep-all}}
+@media print{.ugs .tools,.ugs .menu,.ugs .toolbar,.ugs .download,.ugs details,.ugs .range{display:none}.ugs{break-inside:avoid;print-color-adjust:exact}.ugs .readout p{max-width:none}}
+
+.ugs .toolbar{padding:8px 0;border-block:1px solid var(--hair);margin-bottom:14px}
+.ugs .readout{border-top:1px solid var(--hair);margin-top:12px}
+.ugs[data-width=small] .toolbar{margin-bottom:12px}
+.ugs[data-width=small] .toolbar .items:first-child{width:100%}
+.ugs[data-width=small] .settings{width:100%;gap:13px}
+.ugs[data-width=small] .settings .switch{margin-left:auto}
+.ugs[data-width=small] .settings .spacer{display:none}
+@media(min-width:850px) and (max-height:820px){
+  .ugs:not([data-inline]) .row{padding:0 0 8px}
+  .ugs .sceneTabs button{padding:11px 0 10px}
+  .ugs .heading{padding:17px 0 4px}
+  .ugs .lead{margin:5px 0 8px}
+  .ugs .toolbar{padding:6px 0;margin-bottom:8px}
+  .ugs:not([data-inline]) .drawing svg{max-height:clamp(380px,calc(100svh - 300px),544px)}
+}
+/* A printed page and the initial reading view show the same comparison. */
+.ugs .drawing[data-view=article]{cursor:default;user-select:text;-webkit-user-select:text;touch-action:auto}
+.ugs .drawing[data-view=article] :is([data-col],[data-layer]){cursor:default;pointer-events:none}
+.ugs .readout p{max-width:100%;text-wrap:pretty}
+.ugs .row.actions{margin:0;padding:0 0 10px;border-bottom:0;font-size:14px}
+.ugs .changeView{color:var(--accent);font-weight:550;text-decoration:underline;text-underline-offset:4px;text-decoration-color:var(--gray)}
+.ugs .changeView:hover{text-decoration-color:currentColor}
+.ugs[data-width=small] .row.actions{padding:0 0 7px}
+@media print{.ugs .row.actions{display:none}}

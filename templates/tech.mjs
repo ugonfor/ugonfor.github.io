@@ -7,8 +7,8 @@ import hljs from "highlight.js/lib/core";
 import python from "highlight.js/lib/languages/python";
 import matter from "gray-matter";
 import { site, articleNav } from "../scripts/site-config.mjs";
-import { paletteCSS, compareCSS, comparePaths, paletteDots, templatePath, templateTitle, templateEdition,
-  templateFiles, templateCSS, templateJS } from "./figure-design.mjs";
+import { paletteCSS, compareCSS, comparePaths, paletteDots, templatePath, templateTitle, buildGuide,
+  templateCSS, templateJS } from "./figure-design.mjs";
 
 const read = path => readFileSync(path, "utf8");
 const techCSS = read(new URL("./tech.css", import.meta.url));
@@ -367,16 +367,17 @@ export function buildExperimentTemplate(renderLayout, write) {
   const dir = templatePath.slice(1);
   const draft = readDraft(fileURLToPath(new URL("./tech.md", import.meta.url)));
   write(dir + "post.html", techPage({...draft, url:templatePath + "post.html"}, renderLayout));
-  for (const [name, content] of Object.entries(templateFiles(data))) write(dir + name, content);
+  const guide = buildGuide(data);
+  for (const [name, content] of Object.entries(guide.files)) write(dir + name, content);
   const body = `<article class="post-article experiment figure-guide" id="top">
     ${languageToolbar(true)}
-    ${templateEdition(data,false)}
-    <template id="translation-source">${templateEdition(data,true)}</template>
+    ${guide.en}
+    <template id="translation-source">${guide.ko}</template>
   </article>
   <script>(()=>{\n${behavior}\n${templateJS}\n})();</script>`;
   write(dir+"index.html",renderLayout(body,{
     title:templateTitle, isPost:true, unlisted:true, permalink:site.canonical+templatePath,
-    ogDescription:"The homepage link blue, two editable figures and bilingual Markdown templates for experiment notes.",
+    ogDescription:"Five worked comparisons, a chart editor, a 2D and 3D viewer, and bilingual experiment drafts.",
     extraHead:`<script>document.documentElement.classList.add("post-page")</script>
     <style>${css}${compareCSS}${templateCSS}</style>`
   }));
