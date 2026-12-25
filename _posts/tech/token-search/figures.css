@@ -1,0 +1,122 @@
+/* Domain-specific notation sits in the site's normal article column. */
+.experiment .ts {
+  --k:var(--fig-ink,#131215); --b:var(--fig-accent,#29549b); --g:var(--fig-gray,#cbcbcc);
+  font: 15px/1.5 var(--font-serif,Georgia,serif); color:var(--k); text-align:left;
+  font-variant-numeric:tabular-nums lining-nums; letter-spacing:0;
+  border-top:1px solid var(--k); border-bottom:1px solid var(--g); padding:12px 0;
+}
+.experiment .ts * {box-sizing:border-box}
+.ts .ts-head,.ts .ts-spread,.ts .ts-actions {display:flex; gap:6px 14px; flex-wrap:wrap; align-items:baseline; justify-content:space-between}
+.ts .ts-head {font-weight:600; margin:0 0 12px;}
+.ts .ts-label {font:inherit; color:var(--fig-muted); font-size:14px;}
+.ts .ts-accent {color:var(--b);font-weight:600;}
+.ts .ts-unit {font-variant-numeric:tabular-nums; white-space:nowrap}
+.ts .ts-sub {font-size:14px;margin:8px 0 0;color:var(--fig-muted)}
+.ts .ts-numbers {font-family:var(--font-mono,monospace);font-size:13px;font-variant-numeric:tabular-nums}
+.ts .ts-rule {margin:10px 0;border-top:1px solid var(--g)}
+.ts .ts-ratio {display:flex; height:12px;margin:10px 0;}
+.ts .ts-ratio span:first-child {flex:1;background:var(--g);}
+.ts .ts-ratio span:last-child {width:var(--share);background:var(--b);}
+.ts .ts-track {display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:5px;text-align:center;}
+.ts .ts-slot {border-top:2px solid var(--g);padding:4px 0;min-width:0}
+.ts .ts-slot b {display:block;font-size:16px}
+.ts .ts-score {font-size:14px}
+.ts .ts-picked {border-top-color:var(--b);color:var(--b)}
+.ts .ts-picked b:before {content:'◆ ';font-size:10px;}
+.ts .ts-trace {margin:12px 0 5px}
+.ts .ts-track .ts-portion {grid-column:span var(--n);text-align:center;border:solid var(--k);border-width:0 1px 1px;line-height:1.2;padding:0 0 3px;font-size:13px}
+.ts .ts-route {margin:14px 0 0;border-top:1px solid var(--g);padding-top:10px}
+.ts .ts-actions {justify-content:flex-start; align-items:center; gap:8px;margin:12px 0 2px}
+.ts .ts-actions select {max-width:100%;padding:4px 6px;cursor:pointer;}
+.ts .ts-actions button {padding:3px 10px;min-width:2.15em}
+.ts .ts-actions button:disabled {opacity:.45;cursor:auto}
+.ts .ts-actions select:focus-visible,.ts .ts-actions button:focus-visible,.ts .ts-actions input:focus-visible {outline:2px solid var(--b);outline-offset:2px}
+.ts .ts-actions label {display:inline-flex;align-items:center;gap:7px;line-height:1.6}
+.ts input[type=checkbox] {accent-color:var(--b)}
+.ts .ts-meterrow {display:grid;grid-template-columns:minmax(86px,1.1fr) 2.15fr minmax(4em,.7fr);align-items:center;gap:12px;margin:9px 0}
+.ts .ts-meterrow .ts-measure {font-variant-numeric:tabular-nums;text-align:right}
+.ts .ts-bar {position:relative;background:var(--g);height:1px;display:flex;align-items:center}
+.ts .ts-bar span {position:relative;width:var(--share);height:4px;background:var(--k)}
+.ts .ts-bar span::after {content:"";position:absolute;width:8px;height:8px;background:inherit;right:-4px;top:-2px;border-radius:50%}
+.ts .ts-focus .ts-bar span {background:var(--b);}
+.ts .ts-focus .ts-bar span::after {border-radius:0;transform:rotate(45deg)}
+.ts .ts-focus {color:var(--b);font-weight:600}
+.ts .ts-grid {display:grid;grid-template-columns:1fr 1fr;gap:16px;margin:10px 0;}
+.ts .ts-grid > div {border-left:2px solid var(--g);padding:1px 0 1px 12px}
+.ts .ts-grid > div:last-child {border-left-color:var(--b)}
+.ts .ts-big {font-size:22px;display:block;font-weight:600;line-height:1.38}
+.ts .ts-brow {display:grid;grid-template-columns:minmax(0,1.7fr) minmax(0,1fr) minmax(0,1fr);gap:6px;}
+.ts .ts-brow > span:nth-child(n+2) {text-align:right;white-space:nowrap}
+.ts .ts-brow {padding:5px 0;border-bottom:1px solid var(--g)}
+.ts .ts-brow:last-child {border-bottom:none;}
+.ts .ts-brow.ts-cols {font-size:13px;color:var(--fig-muted)}
+.ts .ts-scale {position:relative;margin:24px 0 8px;height:1px;background:var(--g)}
+.ts .ts-axis span {position:absolute;top:-21px;white-space:nowrap;margin-left:-1px;color:var(--fig-muted);font-size:13px;}
+.ts .ts-axis span:nth-child(1){left:0}
+.ts .ts-axis span:nth-child(2){left:50%;transform:translateX(-50%)}
+.ts .ts-axis span:nth-child(3){right:0}
+.ts .ts-dline {height:21px;position:relative;}
+.ts .ts-dline::before {content:"";position:absolute;top:-3px;bottom:-4px;left:50%;width:1px;background:var(--g)}
+.ts .ts-dline .ts-ci {position:absolute;top:10px;height:1.5px;background:var(--k);left:var(--lo);width:var(--length)}
+.ts .ts-dline .ts-est {position:absolute;top:7px;left:var(--est);margin-left:-4px;width:8px;height:8px;background:var(--k);border-radius:50%}
+.ts .ts-dline .ts-ci::before,.ts .ts-dline .ts-ci::after {content:"";position:absolute;top:-3px;width:1px;height:7px;background:inherit;}
+.ts .ts-dline .ts-ci::after {right:0}
+.ts .ts-dline.ts-focus :is(.ts-ci,.ts-est) {background:var(--b)}
+.ts .ts-dline.ts-focus .ts-est {border-radius:0;transform:rotate(45deg)}
+.ts .ts-pair {display:grid;grid-template-columns:minmax(8.2em,1.12fr) minmax(12em,1.5fr) 6em;gap:8px;align-items:center;padding:2px 0}
+.ts .ts-pair .ts-unit {text-align:right}
+.ts .ts-pair.ts-scale-row {padding-top:4px;font-size:13px}
+.ts .ts-pair.ts-scale-row .ts-scale {margin-bottom:3px}
+.ts .ts-pair.ts-scale-row>span {color:var(--fig-muted);align-self:end}
+.ts .ts-foot {padding-top:9px;margin-top:10px;border-top:1px solid var(--g)}
+.ts .ts-ref {border-bottom:1px dotted var(--g);font-size:14px;padding-bottom:5px;margin-bottom:8px}
+.ts [hidden] {display:none!important}
+.ts .ts-poster {font-size:14px;}
+.ts .ts-center {text-align:center}
+@media(max-width:640px){
+  .experiment .ts {font-size:14px}
+  .ts .ts-grid {gap:9px}
+  .ts .ts-grid >div {padding-left:8px}
+  .ts .ts-big {font-size:20px}
+  .ts .ts-pair {grid-template-columns:1fr 6em;gap:0 8px;margin:5px 0 10px;padding:0}
+  .ts .ts-pair>div {grid-column:1/-1;grid-row:2;margin:0 6px}
+  .ts .ts-pair.ts-scale-row>div {margin:26px 6px 0}
+  .ts .ts-dline::before {top:-1px;bottom:-1px}
+  .ts .ts-pair.ts-scale-row {margin:0 0 10px}
+  .ts .ts-meterrow {gap:8px}
+  .ts .ts-actions {gap:7px}
+  .ts .ts-track {gap:4px}
+}
+@media(max-width:390px){
+  .ts .ts-score,.ts .ts-track .ts-portion,.ts .ts-label {font-size:13px}
+  .ts .ts-brow {grid-template-columns:minmax(0,1.3fr) minmax(0,1.14fr) minmax(0,.96fr)}
+  .ts .ts-action {font-size:13px}
+  .ts .ts-grid {display:block}
+  .ts .ts-grid>div+div {margin-top:10px}
+}
+@media print {
+  .ts .ts-actions,.ts .ts-poster {display:none}
+  .experiment .ts {break-inside:avoid}
+}
+.ts .ts-actions input[type=number] {max-width:7.5em;line-height:1.6;border:1px solid var(--g);border-radius:3px;background:#fff;color:var(--b);font:inherit;padding:4px 6px;}
+.ts .ts-history {display:grid;align-items:center;grid-template-columns:minmax(0,1.45fr) 1fr 1fr 1.02fr;gap:6px;border-top:1px solid var(--g);padding:5px 0}
+.ts .ts-history span:not(:first-child){text-align:right;}
+.ts .ts-marks {display:grid;grid-template-columns:repeat(20,minmax(0,1fr));row-gap:10px;padding:17px 0 20px}
+.ts .ts-marks span {display:block;width:10px;height:10px;justify-self:center;align-self:center}
+.ts .ts-marks .ts-plus {background:var(--b);transform:rotate(45deg);width:9px;height:9px}
+.ts .ts-marks .ts-minus {border-radius:50%;border:1.6px solid var(--k)}
+.ts .ts-marks .ts-equal {height:2px;background:var(--g)}
+@media(max-width:460px) {
+  .ts .ts-history {font-size:13px;grid-template-columns:1.04fr 1fr 1fr 1.06fr;gap:2px}
+  .ts .ts-marks .ts-plus {width:7px;height:7px}
+  .ts .ts-marks span {width:8px;height:8px}
+}
+.ts .ts-history >span:not(:first-child){white-space:nowrap}
+@media(max-width:416px){
+  .ts .ts-history {grid-template-columns:repeat(3,minmax(0,1fr));gap:3px 6px;font-size:14px;padding:7px 0}
+  .ts .ts-history span:first-child {grid-column:1/-1;font-weight:600}
+  .ts .ts-history.ts-label span:first-child {display:none}
+  .ts .ts-history span:nth-child(2) {text-align:left}
+  .ts .ts-history span:nth-child(3) {text-align:center}
+  .ts .ts-history.ts-label {font-size:13px}
+}
