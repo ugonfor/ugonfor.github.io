@@ -35,12 +35,21 @@
 .sq-handoff .sq-lane b::after { content:" →"; }
 .sq-handoff .sq-lane .sq-cut { border-left:2px solid var(--fig-ink); margin:0; color:var(--fig-ink); }
 .sq-handoff .sq-lane .sq-cut::after { content:""; }
+.sq-window { display:grid; grid-template-columns:repeat(32,1fr); gap:2px; margin:9px 0; }
+.sq-window span { display:flex; justify-content:center; align-items:center; font-weight:650; font-size:14px; line-height:1; aspect-ratio:1; min-width:0; border:1px solid var(--fig-gray); }
+.sq-window .sq-both { background:var(--fig-gray); }
+.sq-window .sq-loss { color:var(--fig-ink); border-color:var(--fig-ink); }
+.sq-window .sq-win { color:white; background:var(--fig-accent); border-color:var(--fig-accent); }
+.sq-view .sq-limits { display:block; font-weight:400; font-size:13px; }
+.sq-units { font-size:14px; }
+.sq-view .sq-foot { margin-top:6px; }
 @media (max-width:580px) {
   .sq-view .sq-desktop { display:none; }
   .sq-view .sq-phone { display:block; }
   .sq-view, .sq-digits, .sq-head { font-size:14px; }
   .sq-view .sq-summary { column-gap:10px; }
   .sq-controls select { font-size:16px; }
+  .sq-window { grid-template-columns:repeat(16,1fr); }
   .sq-handoff { font-size:13px; column-gap:8px; }
   .sq-handoff .sq-lane i { white-space:normal; padding:6px 2px; }
   .sq-view .sq-key { column-gap:12px; }
@@ -49,4 +58,25 @@
 }
 @media print {
   .sq-view[data-ready] .sq-controls { display:none; }
+  .sq-window { -webkit-print-color-adjust:exact; print-color-adjust:exact; }
+}
+.sq-narrow-results {display:none}
+@media (max-width:580px) {
+  .sq-narrow-results {display:block}
+  .sq-wide-results {display:none}
+  .experiment .sq-digits th, .experiment .sq-digits tr>:first-child {
+    white-space:normal;word-break:keep-all;text-wrap:balance;
+  }
+  .experiment .sq-digits :is(td,th) {padding-inline:3px;font-size:13.5px}
+  .experiment .sq-view[data-panel="6"] .sq-phone .sq-digits :is(th,td) {
+    font-size:13px;padding-inline:2px;white-space:nowrap;
+  }
+  .experiment .sq-view .sq-phone .sq-digits tr>:first-child {padding-left:0}
+  .experiment .sq-view .sq-phone .sq-digits tr>:last-child {padding-right:0}
+}
+@media (max-width:375px) {
+  .experiment .sq-view[data-panel="6"] .sq-phone .sq-digits :is(th,td) {font-size:12.5px}
+}
+@media (max-width:390px) {
+  .experiment .sq-tight .sq-digits :is(td,th) {font-size:13px;padding-inline:2px}
 }

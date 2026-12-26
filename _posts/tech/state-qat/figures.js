@@ -1,8 +1,9 @@
 // The static fragments and the interactive figures use the same measured rows.
 const ink="#131215", blue="#29549B", gray="#CBCBCC";
-const q="Qwen3.5-0.8B-Base",r="Raon-1-nano";
-const shortName = name => name===q ? "Qwen Base" : "Raon-1-nano";
+const q="Qwen3.5-0.8B-Base",r="Raon-1-nano",chat="Qwen3.5-0.8B";
+const shortName = name => name===q ? "Qwen Base" : name===chat ? "Qwen Chat" : "Raon-1-nano";
 const labels={fp32:"FP32",ptq:"4-bit PTQ",short:"512 QAT",c4:"4K QAT",c16:"16K QAT",refresh:"16K refresh",ptq5:"5-bit PTQ"};
+const arms=["fp32","ptq","short","c4","c16","refresh","ptq5"];
 const num=(v,d=2,sign=false)=>(sign && v>=0?"+":"")+v.toFixed(d).replace("-","−");
 const avg=a=>a.reduce((t,x)=>t+x,0)/a.length;
 const gain=(a,b)=>-Math.expm1(a-b)*100;
@@ -124,6 +125,98 @@ function display(n,lang,state) {
     }
     html+=`<div class="sq-caption">${L("PPL · Change = PPL after the earlier switch ÷ PPL after the later switch − 1.","PPL · 변화율은 일찍 시작한 PPL을 늦게 시작한 PPL로 나눈 뒤 1을 뺀 값이다.")}</div>`;
     controls=select("tail",L("Checkpoint","체크포인트"),[["both",L("Both","두 모델")],[q,shortName(q)],[r,shortName(r)]]);
+  }
+  if(n===4){
+    const period=state.period||"full",dirs=["forward","reverse"];
+    const range={full:[0,32],first:[0,8],tail:[24,32]}[period];
+    const periods=[["full",L("All 16K","전체 16K")],["first",L("First 4K","첫 4K")],["tail",L("Last 4K","끝 4K")]];
+    const units=periods.find(([k])=>period===k)[1];
+    const keys=["reset","detach","full"];
+    const names=[L("Reset at 512","512마다 초기화"),L("Carry · 512 gradient","상태 유지 · 역전파 512"),L("Carry · 16K gradient","상태 유지 · 역전파 16K")];
+    for(const [model,key] of [[q,"bptt"],[r,"raon_bptt"]]){
+      const x=experiment[key];
+      if(!x)continue;
+      const cost=(dir,k)=>avg(x[dir][k].flatMap(row=>row.slice(...range)));
+      const rows=keys.map((k,i)=>[names[i],...dirs.map(d=>num(Math.exp(cost(d,k)),3))]);
+      for(const [a,b,label] of [["detach","reset",L("Carry gain","상태 유지 효과")],["full","detach",L("Gradient gain","역전파 연장 효과")]]){
+        const pair=a+"_vs_"+b;
+        rows.push([label,...dirs.map(d=>{
+          const [lo,hi]=experiment.temporal_intervals[key][period][d][pair];
+          return num(gain(cost(d,a),cost(d,b)),2,true)+'%<small class="sq-limits">['+num(lo)+', '+num(hi)+']</small>';
+        })]);
+      }
+      html+='<div class="sq-model"><div class="sq-summary"><b>'+shortName(model)+' · PPL</b><span>'+units+' · '+L("One update per 16K","16K당 한 번 갱신")+'</span></div>';
+      html+=table([L("State and gradient","상태와 역전파"),"A → E","E → A"],rows,[4])+'</div>';
+    }
+    html+='<div class="sq-caption">'+L("PPL reduction [95% interval]. Carry gain uses reset as its reference. Gradient gain compares the two runs that carry state.","효과는 PPL 감소율과 95% 구간이다. 상태 유지 효과는 512 초기화와 비교하고, 역전파 연장 효과는 상태를 유지한 두 조건을 비교한다.")+'</div>';
+    controls=select("period",L("Evaluation span","채점 구간"),periods);
+  }
+  if(n===5){
+    const direct=state.reason==="direct";
+    const tests=direct ? experiment.direct : experiment.generation;
+    const ranges=direct ? experiment.direct_intervals : experiment.item_intervals;
+    const modes=[["generation",L("Thinking on","생각하기 켬")],["direct",L("Thinking off","생각하기 끔")]];
+    const key=state.gsm||"B_c16/B_short",field=state.outcome||"correct";
+    const [target,ref]=key.split("/");
+    const titleFor=pair=>pair.split("/").map(k=>tag(k.replace(/^B_/,""))).join(" / ");
+    const outcomes={
+      correct:L("Correct","정답"),
+      submitted:L("Answer submitted","정답 형식 제출"),
+      aux_correct:L("Correct · relaxed","보조 채점 정답"),
+      eos:L("EOS reached","자연 종료")
+    };
+    const baseName=tag(ref.replace(/^B_/,"")),trialName=tag(target.replace(/^B_/,""));
+    html+=`<div class="sq-summary"><b>${trialName} · ${L("vs ","")}${baseName}${L(""," 대비")}</b><span>GSM8K · ${modes[direct?1:0][1]} · ${outcomes[field]}</span></div>`;
+    html+=`<div class="sq-key"><span class="sq-color">＋ ${L("Only ","")}${trialName}${L("","만")}</span><span>− ${L("Only ","")}${baseName}${L("","만")}</span><span>${L("Gray · both","회색 · 양쪽 모두")}</span><span>${L("White · neither","흰색 · 양쪽 모두 실패")}</span></div>`;
+    for(const model of [chat,r]){
+      const data=tests[model],i=data.columns.indexOf(field==="eos"?"cap":field);
+      const base=data.items[ref],trial=data.items[target];
+      const [lo,hi]=ranges[model][key][field];
+      const hit=row=>field==="eos"?1-row[i]:row[i];
+      let wins=0,losses=0;
+      const symbols=trial.map((row,j)=>{
+        const change=hit(row)-hit(base[j]);
+        if(change>0)wins++;
+        if(change<0)losses++;
+        const [css,s]=change>0?["win","+"]:change<0?["loss","−"]:hit(row)?["both",""]:["miss",""];
+        return `<span class="sq-${css}" title="GSM8K #${data.question_ids[j]} · ${baseName} ${hit(base[j])} → ${trialName} ${hit(row)}">${s}</span>`;
+      }).join("");
+      const a=base.reduce((a,b)=>a+hit(b),0),b=a+wins-losses;
+      const title=`${shortName(model)} · ${a} → ${b} / 128`;
+      const uncertainty=wins+losses ? `95%　[${num(lo,1)}, ${num(hi,1)}]${L(" pp","%p")}` : L("All 128 outcomes match","128문항 모두 같은 결과");
+      html+=`<div class="sq-model"><div class="sq-summary"><b>${title}</b><span><b class="sq-color">+${wins}</b>　−${losses}</span></div><div role="img" aria-label="${title} · ${outcomes[field]}" class="sq-window">${symbols}</div>
+        <div class="sq-summary sq-units"><span>${L("Rate change","비율 변화")} ${num((b-a)*100/128,1,true)}${L(" pp","%p")}</span><span>${uncertainty}</span></div></div>`;
+    }
+    controls=select("reason",L("Mode","생성"),modes)+select("gsm",L("Trial / baseline","방법 / 기준"),Object.keys(experiment.item_intervals[chat]).map(k=>[k,titleFor(k)]))+select("outcome",L("Outcome","지표"),Object.entries(outcomes));
+  }
+  if(n===6){
+    const raw=state.very==="ppl", track=state.sweep||"qwen", isQwen=track.startsWith("qwen"), matched=track.endsWith("-pair"), rm=track==="raon-pair";
+    const sets=track==="pooled"?["test","validation"]:[track];
+    const isValidation=track==="qwen-val";
+    const src=rm ? Object.fromEntries(Object.keys(experiment.raon_suffix.test).map(k=>[k,["test","validation"].flatMap(p=>[avg(experiment.raon_suffix[p][k].slice(-8)),avg(experiment.raon_streams[p][k].slice(-8))])])):isQwen?Object.fromEntries(Object.keys(experiment.extended).map(k=>{
+      const {test,validation}=experiment.qwen_context;
+      if(matched)return [k,[avg(test[k].suffix),avg(test[k].long),avg(validation[k].suffix),avg(validation[k].long)]];
+      return [k,isValidation?validation[k].means:test[k].means];
+    })):Object.fromEntries(Object.keys(experiment.raon_streams.test).map(k=>[
+      k,[32,64,96,128].map(end=>avg(sets.flatMap(s=>experiment.raon_streams[s][k].slice(end-8,end))))
+    ]));
+    const sizes=rm?["T·16K","T·64K","V·16K","V·64K"]:matched?["T·16K","T·256K","V·16K","V·255K"]:isQwen?["16K","32K","64K","128K",isValidation?"255K":"256K"]:["16K","32K","48K","64K"];
+    const suffix=rm?L("same targets","같은 정답 토큰"):track==="pooled"?L("both","두 원문"):track;
+    const model=isQwen?"Qwen Base · "+(matched?L("same targets","같은 정답 토큰"):isValidation?"validation":"test"):"Raon · "+suffix;
+    const keys=raw?["fp32","ptq","short","c4","c16","ptq5"]:["ptq","short","c4","c16","ptq5"];
+    const data=keys.map(k=>{
+      const vals=src[itemKeys(k,"A")[0]];
+      const name=tag(k);
+      return [name,...vals.map((x,i)=>raw?num(Math.exp(x)):num(Math.expm1(x-src.fp32[i])*100,1,true)+"%")];
+    });
+    html+=`<div class="sq-summary"><b>${model} · ${raw?"PPL":L("PPL increase over FP32 (%)","FP32 대비 PPL 증가율 (%)")}</b><span>${L("Last 4K at each position","각 지점의 마지막 4K")}</span></div>`;
+    html+=`<div class="sq-desktop">${table([matched?L("Read","입력"):L("End","위치"),...sizes],data,[keys.indexOf("c16")])}</div>`;
+    const alt=raw?["fp32","ptq","short","c4","c16","ptq5"]:["ptq","short","c4","c16","ptq5"];
+    const flip=sizes.map((s,i)=>[s,...alt.map(k=>data[keys.indexOf(k)][i+1].replace(/[+%]/g,""))]);
+    html+=`<div class="sq-phone">${table([matched?L("Read","입력"):L("End","위치"),...alt.map(k=>({fp32:"FP32",ptq:"PTQ",short:"512",c4:"4K",c16:"16K",ptq5:"5b"}[k]))],flip,[sizes.length-1])}<div class="sq-caption">${L("PTQ at 4 bits, QAT by training length, and 5-bit PTQ (5b).","4비트 PTQ와 학습 길이별 QAT, 5비트 PTQ(5b).")}</div></div>`;
+    if(matched)html+='<div class="sq-caption">'+L("T = test, V = validation. Each pair predicts the same final 4K after a fresh 16K read or the full stream. The fresh read resets the recurrent state, convolution, position and KV.","T는 시험 자료, V는 검증 자료다. 각 쌍의 16K는 위치와 모든 캐시를 초기화하고 마지막 16K만 읽은 결과다. 긴 조건과 같은 마지막 4K를 채점했다.")+'</div>';
+    if(rm)html+='<div class="sq-caption">'+L("Raon reads 256 warmup inputs before both lengths.","Raon은 각 길이에 앞서 입력 256개를 더 읽는다.")+'</div>';
+    controls=select("sweep",L("Stream","원문"),[["qwen","Qwen Base · test"],["qwen-val","Qwen Base · validation"],["qwen-pair",L("Qwen Base · same targets","Qwen Base · 같은 정답 토큰")],["pooled",L("Raon · both","Raon · 두 원문")],["test","Raon · test"],["validation","Raon · validation"],...(experiment.raon_suffix?[["raon-pair",L("Raon · same targets","Raon · 같은 정답 토큰")]]:[])])+select("very",L("Measure","표시"),[["excess",L("Relative to FP32","FP32 대비")],["ppl","PPL"]]);
   }
   return {html,controls};
 }
