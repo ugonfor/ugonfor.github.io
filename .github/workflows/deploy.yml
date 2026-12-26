@@ -33,7 +33,7 @@ jobs:
       - name: Build site
         env:
           NOTEBOOK_INDEX_PATH: ${{ secrets.NOTEBOOK_INDEX_PATH }}
-          NOTEBOOK_TOOLS_KEY: ${{ secrets.NOTEBOOK_TOOLS_KEY }}
+          NOTEBOOK_TOOLS_KEY: ${{ secrets.NOTEBOOK_TOOLS_KEY_V2 }}
         run: npm run build
 
       - name: Upload artifact
