@@ -308,6 +308,600 @@ def gradient_diagnostics(orders):
     return out
 
 
+def matched_reads(data, model, cohorts, section):
+    """Count the inputs reading rounded state, with the same evaluation prefix for every method."""
+    primary = data["quality"][model]["bins"]
+    extra = data["warmup"][model]
+    bins = {**primary, **data["refresh4"][model], **extra}
+    resets = {
+        "short": 128,
+        "warm16": 128,
+        "warm4": 128,
+        "refresh4": 16,
+        "c4": 16,
+        "refresh": 4,
+        "c16": 4,
+    }
+    prefix = {"warm16": 16, "warm4": 4}
+    readings = {k: 65536 - n * prefix.get(k, 128) for k, n in resets.items()}
+    losses = {}
+    out = dict(reads=readings, ppl={}, pairs={})
+    for name in resets:
+        x = np.array([bins[c + "_" + name] for c in cohorts])
+        assert x.shape == (len(cohorts), 8, 32)
+        losses[name] = x[:, :, SLICES[section]].mean(2)
+        out["ppl"][name] = float(np.exp(losses[name].mean()))
+    pairs = [("warm4", "warm16")]
+    for short, refresh, carry in (("warm16", "refresh4", "c4"), ("warm4", "refresh", "c16")):
+        assert readings[short] == readings[refresh] == readings[carry]
+        pairs.extend(
+            ((short, "short"), (carry, short), (refresh, short), (carry, refresh), (carry, "short"))
+        )
+    for trial, ref in pairs:
+        v = losses[trial] - losses[ref]
+        out["pairs"][trial + "/" + ref] = dict(
+            **contrast(v),
+            by_cohort={c: float(-100 * np.expm1(v[i].mean())) for i, c in enumerate(cohorts)},
+        )
+    return out
+
+
+def read_switch(results):
+    data = {}
+    for label in ("Qwen", "Raon"):
+        methods = data[label] = {}
+        ids = set()
+        for name in ("ptq", "B_short", "B_c4", "B_c16", "switch"):
+            with np.load(results / "switch" / label / (name + ".npz")) as z:
+                ids.add(str(z["text_hash"]))
+                assert int(z["start"]) == 4 * 16641 and int(z["boundary"]) == (
+                    4352 if name == "switch" else -1
+                )
+                assert z["nll"].shape == z["top"].shape == (8, 16384)
+                assert z["states"].shape == (8, 33) and len(set(z["states"].ravel())) == 264
+                methods[name] = z["nll"].astype("d").reshape(8, 32, 512).mean(2).tolist()
+                if name == "B_short":
+                    reference = {k: z[k] for k in ("states", "top", "nll")}
+                if name == "switch":
+                    for k, end in (("nll", 4096), ("top", 4096), ("states", 9)):
+                        assert np.array_equal(reference[k][:, :end], z[k][:, :end])
+        assert len(ids) == 1
+    return data
+
+
+def switch_summary(data):
+    out = {}
+    sections = {
+        "full": slice(None),
+        "first4k": slice(0, 8),
+        "after512": slice(8, 9),
+        "remaining": slice(8, None),
+        "last4k": slice(-8, None),
+    }
+    for label, methods in data.items():
+        model = out[label] = {}
+        for segment, span in sections.items():
+            nll = {name: np.array(vals)[:, span].mean(1)[None, :] for name, vals in methods.items()}
+            pairs = {}
+            for a, b in (
+                ("switch", "B_c16"),
+                ("switch", "B_c4"),
+                ("switch", "B_short"),
+                ("switch", "ptq"),
+                ("B_c16", "B_short"),
+            ):
+                pairs[a + "/" + b] = contrast(nll[a] - nll[b])
+            model[segment] = dict(
+                ppl={name: float(np.exp(x.mean())) for name, x in nll.items()}, comparisons=pairs
+            )
+    return out
+
+
+def read_lookup(results, raon=False):
+    """Greedy retrieval at two input lengths, with 16 queries per document."""
+    out = {}
+    query_order = None
+    sizes = [16384, 32768]
+    trained = results / "chat"
+    if raon:
+        sizes = read(results.parent / "reference/raon-lookup.json")["lengths"]
+        assert sizes in ([16384], [16384, 32768])
+        results = trained = results / "raon"
+    for length in sizes:
+        front = None
+        summary = out[str(length)] = {}
+        for tag in CHAT:
+            doc = read(results / "recall" / str(length) / (tag + ".json"))
+            cfg = doc["config"]
+            assert cfg["key"] == read(trained / "generation" / (tag + ".json"))["config"]["key"]
+            assert cfg == dict(
+                name=tag,
+                length=length,
+                seed=435701,
+                key=cfg["key"],
+                cap=64,
+                warmup=256,
+                batch=1 if raon else 4,
+            )
+            banks = doc["banks"]
+            assert [b["document"] for b in banks] == list(range(8))
+            ids = [b["front_sha"] for b in banks]
+            queries = [[x["query_sha"] for x in b["items"]] for b in banks]
+            if front is None:
+                front = ids
+            if query_order is None:
+                query_order = queries
+            assert front == ids and len(set(ids)) == 8 and queries == query_order
+            assert len(set(b["matrix_sha"] for b in banks)) == (1 if tag == "fp32" and not raon else 8)
+            if raon:
+                assert all(
+                    b["matrix_bytes"] == (18874368 if tag == "fp32" else 2359296)
+                    and b["kv_bytes"] == length * 122880
+                    for b in banks
+                )
+            records = summary[tag] = []
+            for b in banks:
+                assert [v["position"] for v in b["items"]] == [
+                    (2 * i + 1) * length // 32 for i in range(16)
+                ]
+                assert all(
+                    0 <= v["tokens"] <= 64
+                    and (not v["strict"] or v["correct"])
+                    and (not v["cap"] or v["tokens"] == 64)
+                    for v in b["items"]
+                )
+                records.append([[int(v[k]) for k in ("correct", "strict", "cap")] for v in b["items"]])
+    return out
+
+
+def lookup_summary(items):
+    out = {}
+    for length, methods in items.items():
+        row = out[length] = dict(methods={}, paired={})
+        outcomes = {}
+        extra = {}
+        for k, records in methods.items():
+            x = np.asarray(records, dtype="d")
+            assert x.shape == (8, 16, 3) and np.all((x == 0) | (x == 1))
+            hit = outcomes[k] = x[:, :, 0]
+            extra[k] = {
+                "strict": x[:, :, 1],
+                "cap": x[:, :, 2],
+                "ended_correct": x[:, :, 0] * (1 - x[:, :, 2]),
+            }
+            row["methods"][k] = dict(
+                correct=int(hit.sum()),
+                strict=int(x[:, :, 1].sum()),
+                ended_correct=int(extra[k]["ended_correct"].sum()),
+                cap=int(x[:, :, 2].sum()),
+                first_half=int(hit[:, :8].sum()),
+                second_half=int(hit[:, 8:].sum()),
+            )
+        for a, b in [
+            ("B_c16", "B_short"),
+            ("B_c16", "ptq"),
+            ("B_c4", "B_short"),
+            ("B_c4", "ptq"),
+            ("B_short", "ptq"),
+            ("B_c16", "B_c4"),
+            ("B_c16", "fp32"),
+        ]:
+            delta = outcomes[a] - outcomes[b]
+            row["paired"][a + "/" + b] = dict(
+                accuracy_pp=float(100 * delta.mean()),
+                interval=ci(100 * boot(delta.mean(1)[None, :])),
+                win=int((delta > 0).sum()),
+                loss=int((delta < 0).sum()),
+            )
+            for key in ("strict", "cap", "ended_correct"):
+                x = extra[a][key] - extra[b][key]
+                row["paired"][a + "/" + b][key] = dict(
+                    difference_pp=float(100 * x.mean()), interval=ci(100 * boot(x.mean(1)[None, :]))
+                )
+    return out
+
+
+def exchange_summary(data, cohorts, section):
+    """Exchange parameters within each set, then average over both exchange orders."""
+    arrays = {}
+    for k in ("short", "c16", "long_channels", "long_gates"):
+        base = data["exchange_bins"] if k.startswith("long_") else data["quality"][MODELS[0]]["bins"]
+        arrays[k] = np.asarray([base[c + "_" + k] for c in cohorts])[:, :, SLICES[section]].mean(2)
+    s, both, c, g = arrays.values()
+    out = dict(
+        ppl={k: float(np.exp(x.mean())) for k, x in arrays.items()}, comparisons={}, contributions={}
+    )
+    for a, b in (
+        ("long_gates", "short"),
+        ("long_channels", "short"),
+        ("c16", "short"),
+        ("long_channels", "long_gates"),
+        ("long_channels", "c16"),
+        ("long_gates", "c16"),
+    ):
+        out["comparisons"][a + "/" + b] = contrast(arrays[a] - arrays[b])
+    for key, x in {
+        "gate": (s - g + c - both) / 2,
+        "channel": (s - c + g - both) / 2,
+        "total": s - both,
+        "interaction": both - g - c + s,
+    }.items():
+        out["contributions"][key] = dict(nll=float(x.mean()), interval=ci(boot(x)))
+    return out
+
+
+BASE_ARMS = ("fp32", "ptq", "short", "c4", "c16", "refresh")
+BASE_CASES = {
+    "short": (64, 512, 512, 8, 384),
+    "early": (192, 256, 16896, 16, 1024),
+    "late": (192, 16384, 16896, 16, 1024),
+}
+
+
+def read_base_gsm(results, chat_ids):
+    """Keep only question IDs and numeric outcomes. No generation timings were logged here."""
+    out = {}
+    permutation = np.random.default_rng(SEED).permutation(1319)
+    assert permutation[320:448].tolist() == chat_ids
+    fields = "tokens cap submitted correct duplicate grams".split()
+    seen = {}
+    for mode, (skip, start, total, batch, limit) in BASE_CASES.items():
+        idx = permutation[skip : skip + 128].tolist()
+        answers = out[mode] = dict(
+            question_ids=idx,
+            columns=fields,
+            items={},
+            prefix=total,
+            start=start,
+            batch=batch,
+            limit=limit,
+        )
+        for arm in BASE_ARMS:
+            if mode == "late" and arm == "fp32":
+                continue
+            key = arm if arm in ("fp32", "ptq") else "A_" + arm
+            record = read(results / "generation" / mode / (key + ".json"))
+            cfg, raw = record["config"], record["items"]
+            assert all(
+                cfg[k] == v
+                for k, v in dict(
+                    mode=mode,
+                    name=key,
+                    skip=skip,
+                    start=start,
+                    prefix=total,
+                    batch=batch,
+                    limit=limit,
+                    seed=SEED,
+                ).items()
+            )
+            assert [x["index"] for x in raw] == idx
+            identity = (cfg["common"], cfg["tokens_sha"])
+            assert seen.setdefault(skip, identity) == identity
+            assert bool(cfg["common"]) == (mode != "short")
+            compact = answers["items"][arm] = []
+            for v in raw:
+                length = v["tokens"]
+                assert 0 < length <= limit and v["stop"] in ("answer", "stop", "limit")
+                assert (v["stop"] != "limit" or length == limit) and (not v["correct"] or v["parsed"])
+                assert v["grams"] == max(0, length - 3) and 0 <= v["duplicate"] <= v["grams"]
+                assert v["rep"] == v["duplicate"] / max(1, v["grams"])
+                compact.append(
+                    [
+                        length,
+                        int(v["stop"] == "limit"),
+                        int(v["parsed"]),
+                        int(v["correct"]),
+                        v["duplicate"],
+                        v["grams"],
+                    ]
+                )
+    return out
+
+
+def base_gsm(root):
+    def paired(a, b):
+        delta = a["correct"] - b["correct"]
+        return dict(
+            difference_pp=float(delta.mean() * 100),
+            interval=ci(boot(delta[None, :]) * 100),
+            gains=int((delta > 0).sum()),
+            losses=int((delta < 0).sum()),
+            paired_exact_p=sign_test(delta),
+            both=int((a["correct"] * b["correct"]).sum()),
+        )
+
+    out = {}
+    raw = {}
+    for mode in BASE_CASES:
+        rows = root[mode]
+        x = raw[mode] = {}
+        result = out[mode] = dict(methods={}, paired={})
+        for k in BASE_ARMS:
+            rec = root["early"] if mode == "late" and k == "fp32" else rows
+            assert rows["question_ids"] == rec["question_ids"] and len(rec["items"][k]) == 128
+            v = x[k] = dict(zip(rec["columns"], np.asarray(rec["items"][k], dtype="d").T))
+            result["methods"][k] = dict(
+                correct=int(v["correct"].sum()),
+                submitted=int(v["submitted"].sum()),
+                cap=int(v["cap"].sum()),
+                avg_tokens=float(v["tokens"].mean()),
+                rep_pct=float(100 * (v["duplicate"] / np.maximum(1, v["grams"])).mean()),
+            )
+        for k, ref in PAIRS + (("c16", "fp32"),):
+            if ref in BASE_ARMS:
+                result["paired"][k + "/" + ref] = paired(x[k], x[ref])
+    assert root["early"]["question_ids"] == root["late"]["question_ids"]
+    out["early_minus_late"] = {k: paired(raw["early"][k], raw["late"][k]) for k in BASE_ARMS}
+    # Exploratory contrast after seeing the score changes with re-encoding.
+    changes = out["timing_effect"] = {}
+    for pair in out["early"]["paired"]:
+        trial, ref = pair.split("/")
+        a, b = [v[trial]["correct"] - v[ref]["correct"] for v in [raw["early"], raw["late"]]]
+        x = 100 * (a - b)
+        changes[pair] = dict(
+            early_pp=float(100 * a.mean()),
+            late_pp=float(100 * b.mean()),
+            interaction_pp=float(x.mean()),
+            interval=ci(boot(x[None, :])),
+        )
+    return out
+
+
+def packed_diagnostics(data):
+    """Summaries over matched spans. First compare two call shapes, then measure
+    recurrent error on the live projections of each model variant separately.
+    """
+    out = dict(call_shapes={}, models={})
+    for method, record in data["call_shapes"].items():
+        row = out["call_shapes"][method] = {}
+        for part in ("full", "tail"):
+            idx = SLICES[part]
+            y = np.asarray(data["quality"][MODELS[0]]["bins"][method])[:, idx]
+            a = np.asarray(record["bins"])[:, idx]
+            flips = np.asarray(record["flips"])[:, idx]
+            assert y.shape == a.shape == flips.shape and y.shape[0] == 8
+            row[part] = dict(
+                main_ppl=float(np.exp(y.mean())),
+                split_ppl=float(np.exp(a.mean())),
+                shift_pct=float(100 * np.expm1((a - y).mean())),
+                flipped_pct=float(100 * flips.mean() / 512),
+            )
+    for label, items in data["local_moments"].items():
+        models = out["models"][label] = dict(methods={}, pairs={})
+        metrics = {}
+        for name, vals in items.items():
+            # The state is measured after 16K predictions. For the readout
+            # integrate every token over the last 4K, before output gating.
+            x, y = np.asarray(vals["state"]), np.asarray(vals["output"])
+            assert (
+                x.shape == (8, 5) and y.shape == (8, 4) and (x[:, 0] > 0).all() and (y[:, 0] > 0).all()
+            )
+            score = metrics[name] = dict(
+                single=100 * np.sqrt(x[:, 3] / x[:, 0]),
+                state=100 * np.sqrt(x[:, 2] / x[:, 0]),
+                recoded_state=100 * np.sqrt(x[:, 4] / x[:, 0]),
+                readout=100 * np.sqrt(y[:, 2] / y[:, 0]),
+                recoded_readout=100 * np.sqrt(y[:, 3] / y[:, 0]),
+            )
+            s = data["call_shapes"] if label == MODELS[0] else data["quality"][label]["bins"]
+            loss = np.array(s[name]["bins"] if label == MODELS[0] else s[name])
+            assert loss.shape == (8, 32)
+            row = models["methods"][name] = {k + "_pct": float(v.mean()) for k, v in score.items()}
+            row["ppl"] = float(np.exp(loss[:, -8:].mean()))
+        for a, b in (
+            ("A_c16", "A_short"),
+            ("A_c4", "A_short"),
+            ("A_c16", "ptq"),
+            ("A_c4", "ptq"),
+            ("A_c16", "A_c4"),
+            ("A_c16", "A_refresh"),
+            ("A_short", "ptq"),
+        ):
+            differences = models["pairs"][a + "/" + b] = {}
+            for k in metrics[a]:
+                delta = metrics[b][k] - metrics[a][k]
+                differences[k] = dict(
+                    reduction_pp=float(delta.mean()),
+                    wins=int((delta > 0).sum()),
+                    interval=ci(boot(delta[None, :])),
+                )
+    return out
+
+
+def pack_results(results, data):
+    methods = ("ptq", "A_short", "A_c4", "A_c16", "A_refresh")
+    data["units"]["call_shapes"] = (
+        "Qwen A. Per-block NLL means and top-token changes per block of 512 in 33 calls versus one. The first call holds 256 warmup tokens."
+    )
+    data["units"]["local_moments"] = (
+        "Per span, sums of squares over heads, layers and channels. State at the final boundary: FP32 reference, actual, difference, one-shot error and re-encoded error. Output over the last 4K: FP32 reference, actual, difference and re-encoded error. All use the same per-layer student projections."
+    )
+    data["call_shapes"] = {}
+    for name in ("fp32", *methods):
+        with (
+            np.load(results / "segmented" / (name + ".npz")) as a,
+            np.load(results / "scores/main" / (name + ".npz")) as b,
+        ):
+            assert str(a["key"]) == str(b["key"]) and str(a["text_hash"]) == str(b["text_hash"])
+            assert a["states"].shape == (8, 33) and len(set(a["states"].ravel())) == 264
+            assert a["nll"].shape == b["nll"].shape == a["top"].shape == b["top"].shape == (8, 16384)
+            data["call_shapes"][name] = dict(
+                bins=a["nll"].astype("d").reshape(8, 32, 512).mean(2).tolist(),
+                flips=(a["top"] != b["top"]).reshape(8, 32, 512).sum(2).tolist(),
+            )
+    data["local_moments"] = {}
+    lengths = {}
+    for label, key in zip(MODELS, ("Qwen", "Raon")):
+        source = results / ("segmented" if key == "Qwen" else "raon/scores/main")
+        seq = lengths[label] = []
+        by_method = data["local_moments"][label] = {}
+        for name in methods:
+            path = results / "state_error" / key / (name + ".npz")
+            with np.load(path) as p, np.load(source / (name + ".npz")) as a:
+                assert (
+                    p["fields"].tolist()
+                    == "s_clean s_live s_error s_once s_restart y_clean y_live y_error y_restart".split()
+                )
+                assert str(p["key"]) == str(a["key"]) and str(p["text_hash"]) == str(
+                    a["text_hash" if key == "Qwen" else "text_sha"]
+                )
+                assert np.array_equal(p["widths"], data["calibration"][label])
+                assert p["states"].shape == (8, 33) and np.array_equal(p["states"], a["states"])
+                x = p["stats"].astype("d").reshape(8, 32, 288, 9)
+                assert np.isfinite(x).all() and (x >= 0).all()
+                np.testing.assert_array_equal(x[:, 0, :, 2], x[:, 0, :, 4])
+                np.testing.assert_array_equal(x[:, 0, :, 7], x[:, 0, :, 8])
+                by_method[name] = dict(
+                    state=x[:, -1, :, :5].sum(1).tolist(),
+                    output=x[:, -8:, :, 5:].sum(1).sum(1).tolist(),
+                )
+                seq.append((path, float(p["seconds"].sum())))
+    return lengths
+
+
+def long_tags(groups):
+    assert groups and "ABCDE".startswith(groups)
+    return BASE + tuple(g + "_" + k for g in groups for k in TRAIN[:3])
+
+
+def fixed_streams(data, model):
+    """Only vary the fitted checkpoints. A and each additional cohort stay visible."""
+    groups = data["long_groups"][model]
+    parts = ("test", "validation")
+
+    def block(tag, part, count, suffix):
+        if model == MODELS[0]:
+            assert count == 8
+            o = data["qwen_context"][part][tag]["suffix" if suffix else "long"]
+        else:
+            o = data["raon_suffix" if suffix else "raon_streams"][part][tag][-count:]
+        assert len(o) == count
+        return np.mean(o)
+
+    def summarize_set(pick, use, count, suffix):
+        def series(method):
+            tags = [method] if method in BASE else [c + "_" + method for c in pick]
+            return np.array([[block(k, p, count, suffix) for p in use] for k in tags])
+
+        x = {k: series(k) for k in BASE + TRAIN[:3]}
+        out = dict(ppl={k: float(np.exp(v.mean())) for k, v in x.items()}, comparisons={})
+        for a, b in (("c4", "short"), ("c16", "short"), ("c16", "c4"), ("c4", "ptq"), ("c16", "ptq")):
+            gap = (x[a] - x[b]).mean(1)
+            # T and V are fixed. A draw picks the same training cohort for every
+            # method and both texts, so the sampling axis has length len(pick).
+            record = dict(
+                nll=float(gap.mean()),
+                reduction_pct=float(-100 * np.expm1(gap.mean())),
+                wins=int((gap < 0).sum()),
+                count=int(gap.size),
+                minimum=float(-100 * np.expm1(gap.max())),
+                maximum=float(-100 * np.expm1(gap.min())),
+            )
+            if len(gap) == 5:
+                record["interval"] = ci(-100 * np.expm1(boot(gap[:, None])))
+            out["comparisons"][a + "/" + b] = record
+        return out
+
+    spans = {"last4": 8} if model == MODELS[0] else {"full": 128, "last16": 32, "last4": 8}
+    out = {}
+    for pick in dict.fromkeys([*groups, groups]):
+        out[pick] = {}
+        for part in (*parts, "pooled"):
+            use = parts if part == "pooled" else (part,)
+            s = out[pick][part] = {}
+            for label, count in spans.items():
+                z = s[label] = dict(full=summarize_set(pick, use, count, False))
+                if count <= 32:
+                    z["suffix"] = summarize_set(pick, use, count, True)
+                    z["change_pp"] = {
+                        pair: t["reduction_pct"] - z["suffix"]["comparisons"][pair]["reduction_pct"]
+                        for pair, t in z["full"]["comparisons"].items()
+                    }
+    return out
+
+
+def context_interactions(sets):
+    """Summarize A, all measured fits and the follow-up fits without A."""
+    groups = max(sets, key=len)
+    answer = {}
+    for pick in dict.fromkeys(("A", groups, groups[1:])):
+        if not pick:
+            continue
+        out = answer[pick] = {}
+        for part, spans in sets["A"].items():
+            out[part] = {}
+            for region, measures in spans.items():
+                z = out[part][region] = {}
+                for key in measures["full"]["comparisons"]:
+
+                    def gaps(mode):
+                        return np.array(
+                            [sets[g][part][region][mode]["comparisons"][key]["nll"] for g in pick]
+                        )
+
+                    def gain(v):
+                        return -100 * np.expm1(v)
+
+                    x = gaps("full")
+                    m = z[key] = dict(
+                        reduction_pct=float(gain(x.mean())), wins=int((x < 0).sum()), count=len(x)
+                    )
+                    if "suffix" in measures:
+                        y = gaps("suffix")
+                        m.update(
+                            short_input_pct=float(gain(y.mean())),
+                            additional_gain_pp=float(gain(x.mean()) - gain(y.mean())),
+                            additional_gain_nll=float((y - x).mean()),
+                        )
+                        if len(pick) == 5:
+                            # Simultaneous cohort draws for the two histories.
+                            a = boot(x[:, None])
+                            b = boot(y[:, None])
+                            m["pp_interval"] = ci(gain(a) - gain(b))
+                            m["nll_interval"] = ci(b - a)
+    return answer
+
+
+def step_size(data, section):
+    """Use exactly the same training groups and test texts at both learning rates."""
+    r = data["half"]
+    groups = r["groups"]
+    primary = data["quality"][MODELS[1]]["bins"]
+
+    def load(bins, method):
+        x = np.array([bins[c + "_" + method] for c in groups])
+        assert x.shape == (len(groups), 8, 32)
+        return x[:, :, SLICES[section]].mean(2)
+
+    out = dict(groups=groups, steps=128 * len(groups), methods={}, gap_change={})
+    base, half = {}, {}
+    for m in TRAIN[:3]:
+        base[m] = load(primary, m)
+        half[m] = load(r["bins"], m)
+        out["methods"][m] = dict(
+            base=float(np.exp(base[m].mean())),
+            half=float(np.exp(half[m].mean())),
+            clipped={lr: sum(vals[c + "_" + m] for c in groups) for lr, vals in r["clips"].items()},
+            change=contrast(half[m] - base[m]),
+        )
+    for a, b in (("c4", "short"), ("c16", "short"), ("c16", "c4")):
+        gap = base[a] - base[b]
+        small = half[a] - half[b]
+        change = -100 * (np.expm1(boot(small)) - np.expm1(boot(gap)))
+        left = float(-100 * np.expm1(gap.mean()))
+        right = float(-100 * np.expm1(small.mean()))
+        out["gap_change"][a + "/" + b] = dict(
+            base_pct=left,
+            half_pct=right,
+            delta_pp=right - left,
+            interval=ci(change),
+            base=contrast(gap),
+            half=contrast(small),
+        )
+    return out
+
+
 def summarize_all(data, cohorts, section):
     assert data["code_sha256"] == code_hash()
     out = dict(cohorts=cohorts, section=section, quality={}, generation={}, bptt={}, extrapolation={})
@@ -353,6 +947,8 @@ def summarize_all(data, cohorts, section):
     for key in ("bptt", "raon_bptt"):
         out[key] = temporal_stats(data.get(key, {}), section)
     for k, v in data.get("extended", {}).items():
+        if k not in long_tags("A"):
+            continue
         out["extrapolation"][k] = np.exp(v).tolist()
     if data.get("qwen_context"):
         out["qwen_context"] = {}
@@ -360,6 +956,8 @@ def summarize_all(data, cohorts, section):
             target = out["qwen_context"][part] = {}
             reference = methods["A_short"]
             for method, v in methods.items():
+                if method not in long_tags("A"):
+                    continue
                 assert len(v["long"]) == len(v["suffix"]) == 8 and len(v["means"]) == 5
                 if part == "test":
                     assert v["means"] == data["extended"][method]
@@ -422,7 +1020,7 @@ def summarize_all(data, cohorts, section):
         for part in ("test", "validation", "pooled"):
             out["raon_streams"][part] = {}
             groups = ("test", "validation") if part == "pooled" else (part,)
-            for method in data["raon_streams"]["test"]:
+            for method in long_tags("A"):
                 z = np.array([data["raon_streams"][k][method] for k in groups])
                 assert z.shape == (len(groups), 128)
                 out["raon_streams"][part][method] = dict(
@@ -444,7 +1042,7 @@ def summarize_all(data, cohorts, section):
                 def loss(k, mode):
                     return float(np.mean([data[mode][p][k][-chunks:] for p in parts]))
 
-                for method in data["raon_suffix"]["test"]:
+                for method in long_tags("A"):
                     a, b = [loss(method, m) for m in ("raon_streams", "raon_suffix")]
                     p, q = [loss("A_short", m) for m in ("raon_streams", "raon_suffix")]
                     long_gain = float(-100 * np.expm1(a - p))
@@ -461,6 +1059,24 @@ def summarize_all(data, cohorts, section):
                         - loss("fp32", "raon_streams")
                         + loss("fp32", "raon_suffix"),
                     )
+    if data.get("long_groups") and data.get("raon_suffix"):
+        out["replications"] = {m: fixed_streams(data, m) for m in MODELS}
+        out["long_contrasts"] = {m: context_interactions(s) for m, s in out["replications"].items()}
+    if data.get("local_moments"):
+        out["diagnostics"] = packed_diagnostics(data)
+    if data.get("switch"):
+        out["switch"] = switch_summary(data["switch"])
+    if data.get("lookup"):
+        out["lookup"] = lookup_summary(data["lookup"])
+        if "raon_lookup" in data:
+            out["raon_lookup"] = lookup_summary(data["raon_lookup"])
+        out["exchange"] = exchange_summary(data, cohorts, section)
+    if data.get("prefix_math"):
+        out["prefix_math"] = base_gsm(data["prefix_math"])
+    if data.get("warmup"):
+        out["warmup"] = {m: matched_reads(data, m, cohorts, section) for m in MODELS}
+    if data.get("half"):
+        out["step_size"] = step_size(data, section)
     return out
 
 
@@ -530,6 +1146,12 @@ def collect(results):
             return x.reshape(8, 32, 512).mean(2).tolist()
         return x.mean(1).tolist()
 
+    data["long_groups"] = {}
+    for label, short in zip(MODELS, ("qwen", "raon")):
+        plan = results.parent / "reference" / (short + "-long-groups.json")
+        groups = read(plan)["groups"] if plan.exists() else "A"
+        data["long_groups"][label] = groups
+    qt, rt = [long_tags(data["long_groups"][model]) for model in MODELS]
     for label, root in zip(MODELS, (results, results / "raon")):
         w = np.load(root / ("plans/ls_budget4.npy" if root == results else "ptq.npy"))
         assert w.shape == (18, 16) and np.all(w.sum(1) == 60)
@@ -555,7 +1177,11 @@ def collect(results):
                 )
                 data["training"][label][tag] = fit_summary(rows["history"])
                 first.append(fits(file))
-            uses = [1, 2, 3] + ([6] if g == "A" else [5] if label == MODELS[1] and g == "B" else [])
+            uses = [1, 2, 3]
+            if g in data["long_groups"][label]:
+                uses.append(6)
+            if (label == MODELS[1] and g == "B") or (label == MODELS[0] and g == "A"):
+                uses.append(5)
             phase(f"{label} · {g}, four training runs", f"{label} · {g}, 학습 4회", first, uses, 4)
         for method in list(BASE) + [g + "_" + k for g in groups for k in TRAIN]:
             bins[method] = read_scores(root, method, "main", times)
@@ -605,7 +1231,9 @@ def collect(results):
     for label, root in zip(CHAT_MODELS, (results / "chat", results / "raon")):
         if root == results / "chat":
             times = [fits(root / "adapters" / (tag + ".json")) for tag in CHAT if tag.startswith("B_")]
-            phase("Qwen Chat · B, three training runs", "Qwen 대화 모델 · B, 학습 3회", times, [5], 3)
+            phase(
+                "Qwen Chat · B, three training runs", "Qwen 대화 모델 · B, 학습 3회", times, [5, 6], 3
+            )
             times = []
             data["chat_bins"] = {tag: read_scores(root, tag, "main", times) for tag in CHAT}
             phase("Qwen Chat · 16K evaluation", "Qwen 대화 모델 · 16K 평가", times, [5])
@@ -640,7 +1268,7 @@ def collect(results):
                 )
             data[mode][label] = dict(question_ids=idx, columns=fields, items=records)
     times = []
-    for tag in ("fp32", "ptq", "ptq5", "A_short", "A_c4", "A_c16"):
+    for tag in qt:
         f = results / "extrapolation" / (tag + ".npz")
         with np.load(f) as a:
             assert a["ends"].tolist() == [16384, 32768, 65536, 131072, 262144] and a["nll"].shape == (
@@ -651,12 +1279,12 @@ def collect(results):
             assert len(history) == 512 and history[-1]["kv_bytes"] == 3 * 2**30
             data["extended"][tag] = a["nll"].mean(1, dtype="d").tolist()
             times.append(from_end(f, history[-1]["elapsed"]))
-    phase("Qwen Base · 256K, six runs", "Qwen Base · 256K, 6회", times, [6])
+    phase(f"Qwen Base · 256K, {len(qt)} runs", f"Qwen Base · 256K, {len(qt)}회", times, [6])
     for part in ("test", "validation"):
         times = []
         rows = {}
         hashes = set()
-        for tag in ("fp32", "ptq", "ptq5", "A_short", "A_c4", "A_c16"):
+        for tag in rt:
             f = results / "raon" / "long" / part / (tag + ".npz")
             with np.load(f) as z:
                 assert int(z["warm"]) == 256 and int(z["unit"]) == 512
@@ -671,7 +1299,7 @@ def collect(results):
                 rows[tag] = x.reshape(128, 512).mean(1).tolist()
         assert len(hashes) == 1
         data["raon_streams"][part] = rows
-        phase(f"Raon · 64K {part}, six runs", f"Raon · 64K {part}, 6회", times, [6])
+        phase(f"Raon · 64K {part}, {len(rt)} runs", f"Raon · 64K {part}, {len(rt)}회", times, [6])
     pair = results / "qwen_long_pair"
     layout = read(pair / "layout.json")
     data["qwen_context"] = {}
@@ -765,7 +1393,165 @@ def collect(results):
             [2],
             5,
         )
-    assert data["total_fits"] == 65
+    reference_path = results.parent / "reference"
+    plan = reference_path / "learning-rate.json"
+    if plan.is_file():
+        pick = read(plan)["groups"]
+        assert pick in ("C", "CD", "CDE")
+        data["half"] = dict(groups=pick, bins={}, clips={"base": {}, "half": {}})
+        data["units"]["half"] = (
+            "Raon. Matched 0.002 (half) and 0.004 (base) training. Clipped updates out of 128 per checkpoint, and means over 512 evaluation targets."
+        )
+        root = results / "raon"
+        h = root / "half"
+        assert (h / "ptq.npy").read_bytes() == (root / "ptq.npy").read_bytes()
+        times = []
+        for c in pick:
+            for m in TRAIN[:3]:
+                tag = c + "_" + m
+                base_path = root / "adapters" / (tag + ".json")
+                half_path = h / "adapters" / (tag + ".json")
+                a, b = read(base_path), read(half_path)
+                assert a["config"]["lr"] == 0.004
+                assert b["config"] == dict(a["config"], lr=0.002)
+                for key in ("loss", "gnorm", "out"):
+                    assert a["history"][0][key] == b["history"][0][key]
+                for i, t in enumerate(b["history"]):
+                    assert t["offset"] == a["history"][i]["offset"]
+                    assert t["in_sha"] == (b["history"][i - 1]["out"] if t["offset"] else None)
+                for key, f in [("base", a), ("half", b)]:
+                    data["half"]["clips"][key][tag] = sum(t["gnorm"] > 1 for t in f["history"])
+                times.append(fits(half_path))
+                data["half"]["bins"][tag] = read_scores(h, tag, "main", times)
+        phase(
+            f"Raon · 0.002 learning rate, {pick}",
+            f"Raon · 학습률 0.002, {pick}",
+            times,
+            [2],
+            3 * len(pick),
+        )
+    assert data["total_fits"] == 65 + 3 * len(data.get("half", {}).get("groups", ""))
+
+    for name, events in pack_results(results, data).items():
+        phase(
+            name + " · state and output error",
+            name + " · 행렬과 출력의 오차",
+            [from_end(path, s) for path, s in events],
+            [3],
+        )
+
+    controlled = read(results / "checks" / "isolated.json")
+    assert set(controlled) == {"ptq", "A_short", "A_c4", "A_c16", "A_refresh"}
+    phase(
+        "Qwen Base · split recurrent layers only",
+        "Qwen Base · 순환층만 분할",
+        list(controlled.values()),
+        [3],
+    )
+    data["isolated"] = {}
+    for k, v in controlled.items():
+        out = data["isolated"][k] = {
+            n: v[n]
+            for n in (
+                "readouts",
+                "words",
+                "score_count",
+                "top_changed",
+                "nll_changed",
+                "nll_max",
+                "last_matrix_equal",
+            )
+        }
+        out["changed_outputs"] = sum(x["readout_changes"] for x in v["layers"])
+        out["changed_words"] = sum(x["word_changes"] for x in v["layers"])
+
+    data["units"]["prefix_math"] = (
+        "Qwen Base set A. The short mode uses a separate set of 128 questions. Each early and late pair has the same 16K prefix plus 512-token prompt and uses the same 128 questions. Late FP32 reuses early FP32. No timestamps were saved for this diagnostic."
+    )
+    data["prefix_math"] = read_base_gsm(results, reference)
+
+    data["units"]["lookup"] = (
+        "Qwen Chat set B. For each document and each of sixteen positions in order, numeric correctness, strict textual correctness and cap indicators. Reuse the same queries across input lengths. No timings logged in the data files."
+    )
+    data["lookup"] = read_lookup(results)
+    if (results.parent / "reference/raon-lookup.json").exists():
+        data["raon_lookup"] = read_lookup(results, raon=True)
+        data["units"]["raon_lookup"] = (
+            "Same numeric outcomes as lookup, Raon set B. Same counts and relative positions, model-specific filler tokenization. One query per call."
+        )
+        events = []
+        for length, fields in data["raon_lookup"].items():
+            for tag in fields:
+                path = results / "raon/recall" / length / (tag + ".json")
+                events.append(from_end(path, sum(b["seconds"] for b in read(path)["banks"])))
+        phase("Raon · number retrieval", "Raon · 숫자 회상", events, [6])
+    data["units"]["exchange_bins"] = (
+        "Qwen Base. Exchange gates or channel gains from the 16K fit into the 512 fit from the same training set. Each entry is a mean over 512 scored positions."
+    )
+    data["exchange_bins"] = {}
+    times = []
+    for cohort in "ABCDE":
+        for part in ("long_channels", "long_gates"):
+            name = cohort + "_" + part
+            data["exchange_bins"][name] = read_scores(results, name, "main", times)
+            with np.load(results / "exchanges" / (name + ".npz")) as changed:
+                for k in changed.files:
+                    is_long = (part == "long_channels") == (k in ("q", "k", "v"))
+                    ref = cohort + ("_c16" if is_long else "_short")
+                    with np.load(results / "adapters" / (ref + ".npz")) as fitted:
+                        np.testing.assert_array_equal(changed[k], fitted[k])
+    phase("Qwen Base · gate and channel exchange", "Qwen Base · 게이트와 채널 교환", times, [2])
+
+    data["units"]["switch"] = (
+        "Validation set B adapters. Mean NLL by blocks of 512 on eight validation segments per model. Change only the adapter from 512 to 16K after the first eight scored blocks. No timing records in the score files."
+    )
+    data["switch"] = read_switch(results)
+
+    if (reference_path / "warmup.json").is_file():
+        plan = read(reference_path / "warmup.json")
+        assert plan == dict(
+            groups="ABCDE", arms={"warm16": 16, "warm4": 4}, resets=128, eval_prefix=256
+        )
+        data["warmup"] = {}
+        data["units"]["warmup"] = (
+            "Short QAT with 16 or 4 warmup inputs per 512. Same 256 warmup tokens at evaluation. Means of 512 scored losses."
+        )
+        for model, root in zip(MODELS, (results, results / "raon")):
+            times = []
+            data["warmup"][model] = {}
+            for group in plan["groups"]:
+                name = group + "_short"
+                base = read(root / "adapters" / (name + ".json"))
+                base_score = root / "scores/main" / (name + ".npz")
+                text = "text_hash" if model == MODELS[0] else "text_sha"
+                with np.load(base_score) as z:
+                    expected = str(z[text])
+                for trial, first in plan["arms"].items():
+                    tag = group + "_" + trial
+                    path = root / "adapters" / (tag + ".json")
+                    fit = read(path)
+                    assert fit["config"] == dict(base["config"], warmup=first, arm=trial)
+                    assert all(row["offset"] == 0 and row["in_sha"] is None for row in fit["history"])
+                    times.append(fits(path))
+                    with np.load(root / "scores/main" / (tag + ".npz")) as z:
+                        assert str(z[text]) == expected and int(z["prefix"]) == plan["eval_prefix"]
+                    data["warmup"][model][tag] = read_scores(root, tag, "main", times)
+            phase(
+                f"{model} · 512 QAT with short warmup",
+                f"{model} · 512 QAT의 첫 압축 시점",
+                times,
+                [2],
+                10,
+            )
+        assert data["total_fits"] == 85 + 3 * len(data.get("half", {}).get("groups", ""))
+        data["warmup_limits"] = {
+            m: {
+                k: p["interval"]
+                for k, p in matched_reads(data, m, "ABCDE", "full")["pairs"].items()
+                if k in ("c4/warm16", "c16/warm4")
+            }
+            for m in MODELS
+        }
     data["temporal_intervals"] = temporal_intervals(data)
     # Percentile limits for the site. JS recomputes selected point estimates.
     data["intervals"] = {
@@ -851,6 +1637,61 @@ def main():
     for part, values in out.get("raon_streams", {}).items():
         for name, v in values.items():
             print("Raon", part, name, "64K PPL", round(v["full"], 4), "tail", round(v["tails"][-1], 4))
+
+    if "replications" in out:
+        for model, pick in doc["long_groups"].items():
+            stats = out["replications"][model][pick]["pooled"]
+            for length in stats:
+                print(model, pick, length, "PPL", stats[length]["full"]["ppl"])
+                for pair in ["c4/short", "c16/short", "c16/c4"]:
+                    info = stats[length]["full"]["comparisons"][pair]
+                    print(
+                        "  ",
+                        pair,
+                        "reduction",
+                        round(info["reduction_pct"], 4),
+                        "%",
+                        info.get("interval", ""),
+                        "wins",
+                        info["wins"],
+                        "/",
+                        info["count"],
+                    )
+    if "lookup" in out:
+        print("Qwen Base, paired exchange", out["exchange"]["ppl"])
+        for size, t in out.get("raon_lookup", {}).items():
+            print(
+                "Raon, retrieval",
+                size,
+                "correct out of 128",
+                {k: v["correct"] for k, v in t["methods"].items()},
+            )
+        for size, t in out["lookup"].items():
+            print(
+                "Qwen Chat, retrieval",
+                size,
+                "correct out of 128",
+                {k: v["correct"] for k, v in t["methods"].items()},
+            )
+    if "prefix_math" in out:
+        for mode in BASE_CASES:
+            tb = out["prefix_math"][mode]
+            print(
+                "Qwen Base A, GSM8K",
+                mode,
+                "correct out of 128",
+                {k: v["correct"] for k, v in tb["methods"].items()},
+            )
+    for model, stats in out.get("warmup", {}).items():
+        print(model, "Equal counts of inputs reading rounded state")
+        for k in ("c4/warm16", "c16/warm4", "warm16/short", "warm4/short"):
+            z = stats["pairs"][k]
+            print("  ", k, round(z["reduction_pct"], 3), z["interval"])
+    if "step_size" in out:
+        trial = out["step_size"]
+        print("Raon matched learning rates 0.004 / 0.002", trial["groups"])
+        for method, values in trial["methods"].items():
+            print("  ", method, values["base"], values["half"], "clip counts", values["clipped"])
 
 
 if __name__ == "__main__":
