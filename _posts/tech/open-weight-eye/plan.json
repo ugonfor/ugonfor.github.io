@@ -1,0 +1,1898 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 4,
+  "figures": {
+    "1": {
+      "title": [
+        "All three elements in a single description",
+        "한 문장에 세 요소가 모두 나온 그림"
+      ],
+      "x": [
+        "Images included",
+        "누적 그림 수"
+      ],
+      "y": [
+        "Matches so far",
+        "누적 일치 수"
+      ],
+      "series": {
+        "q4": {
+          "label": [
+            "Qwen3-VL-4B",
+            "Qwen3-VL-4B"
+          ],
+          "role": "main",
+          "method": [
+            "Count descriptions with pelican, bicycle and riding terms after each round of images from the seven sources.",
+            "생성 모델 7개에서 한 장씩 더할 때마다 한 문장에 펠리컨과 자전거, 타는 동작이 모두 나온 응답 수를 센다."
+          ],
+          "setup": "vqa-metric1"
+        },
+        "q08": {
+          "label": [
+            "Qwen3.5-0.8B",
+            "Qwen3.5-0.8B"
+          ],
+          "role": "baseline",
+          "method": [
+            "Count descriptions with pelican, bicycle and riding terms after each round of images from the seven sources.",
+            "생성 모델 7개에서 한 장씩 더할 때마다 한 문장에 펠리컨과 자전거, 타는 동작이 모두 나온 응답 수를 센다."
+          ],
+          "setup": "vqa-metric1"
+        },
+        "lfm": {
+          "label": [
+            "LFM2-VL-1.6B",
+            "LFM2-VL-1.6B"
+          ],
+          "role": "main",
+          "method": [
+            "Count descriptions with pelican, bicycle and riding terms after each round of images from the seven sources.",
+            "생성 모델 7개에서 한 장씩 더할 때마다 한 문장에 펠리컨과 자전거, 타는 동작이 모두 나온 응답 수를 센다."
+          ],
+          "setup": "vqa-metric1"
+        },
+        "gem": {
+          "label": [
+            "Gemma 4 E4B (8-bit)",
+            "Gemma 4 E4B (8-bit)"
+          ],
+          "role": "main",
+          "method": [
+            "Count descriptions with pelican, bicycle and riding terms after each round of images from the seven sources.",
+            "생성 모델 7개에서 한 장씩 더할 때마다 한 문장에 펠리컨과 자전거, 타는 동작이 모두 나온 응답 수를 센다."
+          ],
+          "setup": "vqa-metric1"
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "The same SVG at five widths",
+        "같은 SVG를 다섯 가지 폭으로 그렸을 때"
+      ],
+      "x": [
+        "Rendered width (px)",
+        "렌더링 폭 (px)"
+      ],
+      "y": [
+        "Matches out of 42",
+        "일치 수 (42장)"
+      ],
+      "series": {
+        "animal": {
+          "label": [
+            "Pelican",
+            "펠리컨"
+          ],
+          "role": "baseline",
+          "method": [
+            "Ask for the animal name at every width.",
+            "폭마다 동물 이름을 묻는다."
+          ],
+          "setup": "vqa-size-animal"
+        },
+        "vehicle": {
+          "label": [
+            "Bicycle",
+            "자전거"
+          ],
+          "role": "main",
+          "method": [
+            "Ask for the vehicle at every width.",
+            "폭마다 탈것을 묻는다."
+          ],
+          "setup": "vqa-size-vehicle"
+        },
+        "action": {
+          "label": [
+            "Riding",
+            "타기"
+          ],
+          "role": "control",
+          "method": [
+            "Ask for the action at every width.",
+            "폭마다 동작을 묻는다."
+          ],
+          "setup": "vqa-size-action"
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Riding judgments as the bird moves up",
+        "새를 올린 거리에 따른 탑승 판단"
+      ],
+      "x": [
+        "Fraction of vertical move (%)",
+        "세로 이동 비율 (%)"
+      ],
+      "y": [
+        "Yes out of 42",
+        "Yes 응답 수 (42장)"
+      ],
+      "series": {
+        "q4": {
+          "label": [
+            "Qwen3-VL-4B",
+            "Qwen3-VL-4B"
+          ],
+          "role": "main",
+          "method": [
+            "Ask if the animal is riding at the original position, halfway up and at a 36 px gap.",
+            "원래 위치, 절반만 올린 위치, 36 px 떨어진 위치에서 각각 동물이 타고 있는지 묻는다."
+          ],
+          "setup": "vqa-metric2"
+        },
+        "q08": {
+          "label": [
+            "Qwen3.5-0.8B",
+            "Qwen3.5-0.8B"
+          ],
+          "role": "baseline",
+          "method": [
+            "Ask if the animal is riding at the original position, halfway up and at a 36 px gap.",
+            "원래 위치, 절반만 올린 위치, 36 px 떨어진 위치에서 각각 동물이 타고 있는지 묻는다."
+          ],
+          "setup": "vqa-metric2"
+        },
+        "lfm": {
+          "label": [
+            "LFM2-VL-1.6B",
+            "LFM2-VL-1.6B"
+          ],
+          "role": "main",
+          "method": [
+            "Ask if the animal is riding at the original position, halfway up and at a 36 px gap.",
+            "원래 위치, 절반만 올린 위치, 36 px 떨어진 위치에서 각각 동물이 타고 있는지 묻는다."
+          ],
+          "setup": "vqa-metric2"
+        },
+        "gem": {
+          "label": [
+            "Gemma 4 E4B (8-bit)",
+            "Gemma 4 E4B (8-bit)"
+          ],
+          "role": "main",
+          "method": [
+            "Ask if the animal is riding at the original position, halfway up and at a 36 px gap.",
+            "원래 위치, 절반만 올린 위치, 36 px 떨어진 위치에서 각각 동물이 타고 있는지 묻는다."
+          ],
+          "setup": "vqa-metric2"
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "Qwen3-VL-4B · Same picture after a swap",
+        "Qwen3-VL-4B · 좌우를 바꿔도 유지한 선택"
+      ],
+      "x": [
+        "Pairs included",
+        "누적 비교 쌍 수"
+      ],
+      "y": [
+        "4B · Same picture after a swap (pairs)",
+        "4B · 좌우를 바꿔도 같은 그림을 고른 쌍 수"
+      ],
+      "series": {
+        "ride": {
+          "role": "baseline",
+          "label": [
+            "Riding",
+            "탑승"
+          ],
+          "setup": "stable-swap",
+          "method": [
+            "Swap the two panels. Count a pair when the side word changes and the chosen picture stays the same. Keep unclear replies in the denominator.",
+            "좌우를 바꾼 뒤 방향을 반대로 답해서 같은 그림을 고른 쌍을 센다. 방향이 불분명한 답도 분모에 남긴다."
+          ]
+        },
+        "apart": {
+          "role": "control",
+          "label": [
+            "Separated",
+            "분리"
+          ],
+          "setup": "stable-swap",
+          "method": [
+            "Swap the two panels. Count a pair when the side word changes and the chosen picture stays the same. Keep unclear replies in the denominator.",
+            "좌우를 바꾼 뒤 방향을 반대로 답해서 같은 그림을 고른 쌍을 센다. 방향이 불분명한 답도 분모에 남긴다."
+          ]
+        },
+        "prefer": {
+          "role": "main",
+          "label": [
+            "Preference",
+            "선호"
+          ],
+          "setup": "stable-swap",
+          "method": [
+            "Swap the two panels. Count a pair when the side word changes and the chosen picture stays the same. Keep unclear replies in the denominator.",
+            "좌우를 바꾼 뒤 방향을 반대로 답해서 같은 그림을 고른 쌍을 센다. 방향이 불분명한 답도 분모에 남긴다."
+          ]
+        },
+        "beauty": {
+          "role": "control",
+          "label": [
+            "Beauty",
+            "미적 매력"
+          ],
+          "setup": "stable-swap",
+          "method": [
+            "Swap the two panels. Count a pair when the side word changes and the chosen picture stays the same. Keep unclear replies in the denominator.",
+            "좌우를 바꾼 뒤 방향을 반대로 답해서 같은 그림을 고른 쌍을 센다. 방향이 불분명한 답도 분모에 남긴다."
+          ]
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "Switching pictures when the question reverses",
+        "질문을 뒤집으면 반대 그림을 고른 쌍"
+      ],
+      "x": [
+        "Pairs included",
+        "누적 비교 쌍 수"
+      ],
+      "y": [
+        "Pairs passing all four calls",
+        "네 답 모두 맞힌 쌍 수"
+      ],
+      "series": {
+        "q4": {
+          "label": [
+            "Qwen3-VL-4B",
+            "Qwen3-VL-4B"
+          ],
+          "role": "main",
+          "setup": "both-orders",
+          "method": [
+            "Require the mounted picture for riding and the displaced one for separation in both orders. Each pair must pass all four calls.",
+            "두 배치 모두에서 탑승을 물으면 붙어 있는 그림, 분리를 물으면 떨어진 그림을 골라야 한다. 네 답이 모두 맞은 쌍을 센다."
+          ]
+        },
+        "q08": {
+          "label": [
+            "Qwen3.5-0.8B",
+            "Qwen3.5-0.8B"
+          ],
+          "role": "baseline",
+          "setup": "both-orders",
+          "method": [
+            "Require the mounted picture for riding and the displaced one for separation in both orders. Each pair must pass all four calls.",
+            "두 배치 모두에서 탑승을 물으면 붙어 있는 그림, 분리를 물으면 떨어진 그림을 골라야 한다. 네 답이 모두 맞은 쌍을 센다."
+          ]
+        },
+        "lfm": {
+          "label": [
+            "LFM2-VL-1.6B",
+            "LFM2-VL-1.6B"
+          ],
+          "role": "control",
+          "setup": "both-orders",
+          "method": [
+            "Require the mounted picture for riding and the displaced one for separation in both orders. Each pair must pass all four calls.",
+            "두 배치 모두에서 탑승을 물으면 붙어 있는 그림, 분리를 물으면 떨어진 그림을 골라야 한다. 네 답이 모두 맞은 쌍을 센다."
+          ]
+        },
+        "gem": {
+          "label": [
+            "Gemma 4 E4B (8-bit)",
+            "Gemma 4 E4B (8-bit)"
+          ],
+          "role": "control",
+          "setup": "both-orders",
+          "method": [
+            "Require the mounted picture for riding and the displaced one for separation in both orders. Each pair must pass all four calls.",
+            "두 배치 모두에서 탑승을 물으면 붙어 있는 그림, 분리를 물으면 떨어진 그림을 골라야 한다. 네 답이 모두 맞은 쌍을 센다."
+          ]
+        }
+      }
+    },
+    "6": {
+      "title": [
+        "Preference agreement by strength of the human vote",
+        "사람의 표가 한쪽에 몰릴수록 선택이 더 잘 맞을까?"
+      ],
+      "x": [
+        "Winner’s weighted share ≥ (%)",
+        "승자의 최소 가중 득표율(%)"
+      ],
+      "y": [
+        "Matching answers (%)",
+        "선호 일치율(%)"
+      ],
+      "series": {
+        "q4": {
+          "role": "main",
+          "label": [
+            "Qwen3-VL-4B",
+            "Qwen3-VL-4B"
+          ],
+          "method": [
+            "Keep pairs above or at each vote share and count matches over both placements, including unclear replies in the denominator.",
+            "승자의 가중 득표율이 기준 이상인 쌍에서 양쪽 배치의 일치율을 구한다. 불명확한 응답도 분모에 넣는다."
+          ],
+          "setup": "pick-voters"
+        },
+        "q08": {
+          "role": "baseline",
+          "label": [
+            "Qwen3.5-0.8B",
+            "Qwen3.5-0.8B"
+          ],
+          "method": [
+            "Keep pairs above or at each vote share and count matches over both placements, including unclear replies in the denominator.",
+            "승자의 가중 득표율이 기준 이상인 쌍에서 양쪽 배치의 일치율을 구한다. 불명확한 응답도 분모에 넣는다."
+          ],
+          "setup": "pick-voters"
+        },
+        "lfm": {
+          "role": "control",
+          "label": [
+            "LFM2-VL-1.6B",
+            "LFM2-VL-1.6B"
+          ],
+          "method": [
+            "Keep pairs above or at each vote share and count matches over both placements, including unclear replies in the denominator.",
+            "승자의 가중 득표율이 기준 이상인 쌍에서 양쪽 배치의 일치율을 구한다. 불명확한 응답도 분모에 넣는다."
+          ],
+          "setup": "pick-voters"
+        },
+        "gem": {
+          "role": "control",
+          "label": [
+            "Gemma 4 E4B",
+            "Gemma 4 E4B"
+          ],
+          "method": [
+            "Keep pairs above or at each vote share and count matches over both placements, including unclear replies in the denominator.",
+            "승자의 가중 득표율이 기준 이상인 쌍에서 양쪽 배치의 일치율을 구한다. 불명확한 응답도 분모에 넣는다."
+          ],
+          "setup": "pick-voters"
+        }
+      }
+    },
+    "7": {
+      "title": [
+        "Qwen3-VL-4B choices that survive a swap",
+        "좌우를 바꿔도 Qwen3-VL-4B가 같은 그림을 고른 쌍"
+      ],
+      "x": [
+        "Pairs included",
+        "누적 그림 쌍 수"
+      ],
+      "y": [
+        "Pairs retained",
+        "남은 쌍 수"
+      ],
+      "series": {
+        "prefer": {
+          "role": "baseline",
+          "label": [
+            "Preference",
+            "선호"
+          ],
+          "method": [
+            "In source order, compare preference (circle) with beauty (diamond) through both placements, a stable pick and a match with the vote.",
+            "자료 순서대로 선호(원)와 미적 매력(마름모)을 비교한다. 두 배치를 판독하고 같은 작품을 골랐는지, 그 작품이 선호 투표에서 이겼는지 본다."
+          ],
+          "setup": "pick-swap",
+          "stages": [
+            [
+              "Both clear",
+              "두 답 명확"
+            ],
+            [
+              "Same work",
+              "작품 유지"
+            ],
+            [
+              "Vote match",
+              "선호 일치"
+            ]
+          ]
+        },
+        "beauty": {
+          "role": "control",
+          "label": [
+            "Beauty",
+            "미적 매력"
+          ],
+          "method": [
+            "Require the same work in both orders for the beauty wording.",
+            "미적 매력 질문에서 좌우를 바꿔도 같은 그림을 골라야 한다."
+          ],
+          "setup": "pick-swap"
+        },
+        "four": {
+          "role": "main",
+          "label": [
+            "All four agree",
+            "네 답 일치"
+          ],
+          "method": [
+            "Require the same work on both prompts in both orders.",
+            "두 질문과 두 배치에서 네 번 모두 같은 그림을 고른 쌍만 남긴다."
+          ],
+          "setup": "pick-unanimity"
+        }
+      }
+    },
+    "8": {
+      "title": [
+        "Gemma 4 E4B replies with one distinct direction",
+        "Gemma 4 E4B가 한 방향만 명시한 응답"
+      ],
+      "x": [
+        "Pairs included",
+        "누적 그림 쌍 수"
+      ],
+      "y": [
+        "Clear replies",
+        "방향이 명확한 응답 수"
+      ],
+      "series": {
+        "beauty": {
+          "role": "baseline",
+          "label": [
+            "8 tokens",
+            "8토큰"
+          ],
+          "method": [
+            "On the fixed 64 pairs, count replies containing just one distinct side word, left or right.",
+            "고정한 64쌍에서 left와 right 중 한 종류만 나온 응답을 두 배치에서 센다."
+          ],
+          "setup": "pick-gem-base"
+        },
+        "more": {
+          "role": "control",
+          "label": [
+            "256 tokens",
+            "256토큰"
+          ],
+          "method": [
+            "Keep the same question and increase the generation limit to 256 tokens.",
+            "질문을 유지하고 응답 한도를 256토큰으로 늘린다."
+          ],
+          "setup": "pick-gem-length"
+        },
+        "brief": {
+          "role": "main",
+          "label": [
+            "One word · 8",
+            "한 단어 · 8토큰"
+          ],
+          "method": [
+            "Add a request for a one-word answer and retain the 8-token cap.",
+            "한 단어로 답하라는 지시를 더하고 8토큰 한도를 유지한다."
+          ],
+          "setup": "pick-gem-word"
+        }
+      }
+    },
+    "9": {
+      "title": [
+        "Agreement on the same retained pairs and the cost in coverage",
+        "같은 쌍에서 비교한 두 모델의 일치율과 남은 비율"
+      ],
+      "x": [
+        "Minimum lead (nats)",
+        "최소 점수 차이(nat)"
+      ],
+      "y": [
+        "Share (%)",
+        "비율(%)"
+      ],
+      "series": {
+        "choose": {
+          "role": "main",
+          "label": [
+            "Qwen 4B match",
+            "Qwen 4B 일치"
+          ],
+          "method": [
+            "Require four identical choices and a minimum signed first-step lead, then score the retained pairs.",
+            "네 답이 일치하고 선택한 쪽의 첫 토큰 점수 차이가 네 번 모두 기준 이상일 때만 선호와 비교한다."
+          ],
+          "setup": "pick-score"
+        },
+        "expert": {
+          "role": "baseline",
+          "label": [
+            "V2.5 match",
+            "V2.5 일치"
+          ],
+          "method": [
+            "On precisely those pairs, take the higher single-image score from Aesthetic Predictor V2.5.",
+            "같은 쌍에서 Aesthetic Predictor V2.5가 한 장씩 매긴 점수가 높은 그림을 고른다."
+          ],
+          "setup": "pick-specialist"
+        },
+        "cover": {
+          "role": "control",
+          "label": [
+            "Kept / 775",
+            "채택 수 / 775"
+          ],
+          "method": [
+            "Divide the number of retained pairs by 775.",
+            "남은 쌍 수를 775로 나눈다."
+          ],
+          "setup": "pick-score"
+        }
+      }
+    },
+    "10": {
+      "title": [
+        "Qwen3-VL-4B and the two human votes",
+        "Qwen3-VL-4B의 선택과 두 가지 투표"
+      ],
+      "x": [
+        "Minimum lead (nats)",
+        "최소 점수 차이(nat)"
+      ],
+      "y": [
+        "Preference agreement (%)",
+        "선호 일치율(%)"
+      ],
+      "series": {
+        "same": {
+          "role": "baseline",
+          "label": [
+            "Same winner",
+            "두 투표의 승자 같음"
+          ],
+          "method": [
+            "Among pairs kept at each cutoff, compare groups with the same winner (circle) or different winners (diamond) in the human votes.",
+            "남은 쌍 중 두 투표의 승자가 같은 집단(원)과 다른 집단(마름모)을 비교한다."
+          ],
+          "setup": "pick-votes",
+          "stages": [
+            [
+              "Two votes",
+              "두 투표"
+            ],
+            [
+              "Kept",
+              "채택"
+            ],
+            [
+              "Matches",
+              "선호 일치"
+            ]
+          ]
+        },
+        "different": {
+          "role": "main",
+          "label": [
+            "Different winners",
+            "두 투표의 승자 다름"
+          ],
+          "method": [
+            "A pair is classified only if both human votes are available.",
+            "사람의 선호와 요청 충실도 투표가 모두 있는 쌍에서만 집단을 정한다."
+          ],
+          "setup": "pick-votes"
+        }
+      }
+    },
+    "11": {
+      "title": [
+        "Matching both votes after swapping the pictures",
+        "좌우를 바꾼 뒤에도 두 투표를 모두 맞힌 쌍"
+      ],
+      "x": [
+        "Conflicting pairs included",
+        "승자가 다른 누적 쌍 수"
+      ],
+      "y": [
+        "Both votes matched",
+        "둘 다 일치한 쌍 수"
+      ],
+      "series": {
+        "q4": {
+          "role": "main",
+          "label": [
+            "Qwen3-VL-4B",
+            "Qwen3-VL-4B"
+          ],
+          "method": [
+            "Add conflicting pairs in source order and count a pair only if both orders match both criteria.",
+            "승자가 다른 쌍을 자료 순으로 더한다. 두 배치 모두에서 선호와 요청 충실도를 각각 맞힌 쌍을 센다."
+          ],
+          "setup": "pick-fit"
+        },
+        "q08": {
+          "role": "baseline",
+          "label": [
+            "Qwen3.5-0.8B",
+            "Qwen3.5-0.8B"
+          ],
+          "method": [
+            "Add conflicting pairs in source order and count a pair only if both orders match both criteria.",
+            "승자가 다른 쌍을 자료 순으로 더한다. 두 배치 모두에서 선호와 요청 충실도를 각각 맞힌 쌍을 센다."
+          ],
+          "setup": "pick-fit"
+        },
+        "lfm": {
+          "role": "control",
+          "label": [
+            "LFM2-VL-1.6B",
+            "LFM2-VL-1.6B"
+          ],
+          "method": [
+            "Add conflicting pairs in source order and count a pair only if both orders match both criteria.",
+            "승자가 다른 쌍을 자료 순으로 더한다. 두 배치 모두에서 선호와 요청 충실도를 각각 맞힌 쌍을 센다."
+          ],
+          "setup": "pick-fit"
+        },
+        "gem": {
+          "role": "control",
+          "label": [
+            "Gemma 4 E4B",
+            "Gemma 4 E4B"
+          ],
+          "method": [
+            "Add conflicting pairs in source order and count a pair only if both orders match both criteria.",
+            "승자가 다른 쌍을 자료 순으로 더한다. 두 배치 모두에서 선호와 요청 충실도를 각각 맞힌 쌍을 센다."
+          ],
+          "setup": "pick-fit"
+        }
+      }
+    },
+    "12": {
+      "title": [
+        "Does the chosen picture get more attention?",
+        "고른 그림에 어텐션을 더 줄까?"
+      ],
+      "x": [
+        "Voted pairs included",
+        "누적 비교 쌍 수"
+      ],
+      "y": [
+        "Stable pairs",
+        "같은 그림을 고른 쌍 수"
+      ],
+      "series": {
+        "less": {
+          "role": "main",
+          "label": [
+            "Less twice",
+            "두 번 다 적음"
+          ],
+          "setup": "half-weights",
+          "method": [
+            "Keep the same picture across the swap. Count how often it gets more than half of image attention in both layouts, in one or in neither.",
+            "좌우를 바꿔도 같은 그림을 고른 쌍에서 그 그림이 어텐션의 절반을 넘게 받은 횟수를 센다. 두 번, 한 번, 한 번도 없는 경우로 나눴다."
+          ]
+        },
+        "more": {
+          "role": "baseline",
+          "label": [
+            "More twice",
+            "두 번 다 많음"
+          ],
+          "setup": "half-weights",
+          "method": [
+            "Keep the same picture across the swap. Count how often it gets more than half of image attention in both layouts, in one or in neither.",
+            "좌우를 바꿔도 같은 그림을 고른 쌍에서 그 그림이 어텐션의 절반을 넘게 받은 횟수를 센다. 두 번, 한 번, 한 번도 없는 경우로 나눴다."
+          ]
+        },
+        "mixed": {
+          "role": "control",
+          "label": [
+            "One of each",
+            "한 번씩"
+          ],
+          "setup": "half-weights",
+          "method": [
+            "Keep the same picture across the swap. Count how often it gets more than half of image attention in both layouts, in one or in neither.",
+            "좌우를 바꿔도 같은 그림을 고른 쌍에서 그 그림이 어텐션의 절반을 넘게 받은 횟수를 센다. 두 번, 한 번, 한 번도 없는 경우로 나눴다."
+          ]
+        }
+      }
+    },
+    "13": {
+      "title": [
+        "Does the larger share move with the answer?",
+        "답을 바꾸면 어텐션을 더 많이 준 쪽도 바뀔까?"
+      ],
+      "x": [
+        "Source drawings included",
+        "누적 원본 수"
+      ],
+      "y": [
+        "Ordered displays",
+        "배치 수"
+      ],
+      "series": {
+        "answers": {
+          "role": "baseline",
+          "label": [
+            "Answer A → B",
+            "답이 A → B"
+          ],
+          "setup": "same-layout",
+          "method": [
+            "Include both layouts of a pair only if riding selects A and separation selects B in both.",
+            "두 배치 모두에서 탑승은 A, 분리는 B를 고른 쌍의 두 배치를 센다."
+          ]
+        },
+        "decrease": {
+          "role": "control",
+          "label": [
+            "A loses weight",
+            "A 비중 감소"
+          ],
+          "setup": "same-layout",
+          "method": [
+            "Of those layouts, count the ones where A gets less attention on separation than on riding.",
+            "그중 분리 질문에서 A의 어텐션 비율이 탑승 질문보다 낮은 배치를 센다."
+          ]
+        },
+        "cross": {
+          "role": "main",
+          "label": [
+            "Larger half A → B",
+            "어텐션 우세 A → B"
+          ],
+          "setup": "same-layout",
+          "method": [
+            "Count a larger share on A for riding and on B for separation in the very same layout.",
+            "같은 배치에서 탑승은 A, 분리는 B에 어텐션이 더 많이 간 경우를 센다."
+          ]
+        },
+        "opposite": {
+          "role": "control",
+          "label": [
+            "Larger half B → A",
+            "어텐션 우세 B → A"
+          ],
+          "setup": "same-layout",
+          "method": [
+            "Count the opposite crossing on those layouts.",
+            "같은 배치에서 탑승은 B, 분리는 A에 어텐션이 더 많이 간 경우를 센다."
+          ]
+        }
+      }
+    },
+    "14": {
+      "title": [
+        "Attention to the head, neck and bill",
+        "머리·목·부리에 할당한 어텐션"
+      ],
+      "x": [
+        "Rank within checkpoint",
+        "모델별로 정렬한 순위"
+      ],
+      "y": [
+        "Animal − vehicle (pp)",
+        "동물 − 탈것 (%p)"
+      ],
+      "series": {
+        "q4": {
+          "label": [
+            "Qwen3-VL-4B",
+            "Qwen3-VL-4B"
+          ],
+          "role": "main",
+          "method": [
+            "Change only the word vehicle to animal and subtract the former share of image attention on the head, neck and bill.",
+            "질문에서 vehicle 한 단어를 animal로 바꿨을 때 머리와 목, 부리가 차지하는 이미지 어텐션 비율의 차이를 구한다."
+          ],
+          "setup": "vqa-metric3"
+        },
+        "q08": {
+          "label": [
+            "Qwen3.5-0.8B",
+            "Qwen3.5-0.8B"
+          ],
+          "role": "baseline",
+          "method": [
+            "Change only the word vehicle to animal and subtract the former share of image attention on the head, neck and bill.",
+            "질문에서 vehicle 한 단어를 animal로 바꿨을 때 머리와 목, 부리가 차지하는 이미지 어텐션 비율의 차이를 구한다."
+          ],
+          "setup": "vqa-metric3"
+        },
+        "lfm": {
+          "label": [
+            "LFM2-VL-1.6B",
+            "LFM2-VL-1.6B"
+          ],
+          "role": "main",
+          "method": [
+            "Change only the word vehicle to animal and subtract the former share of image attention on the head, neck and bill.",
+            "질문에서 vehicle 한 단어를 animal로 바꿨을 때 머리와 목, 부리가 차지하는 이미지 어텐션 비율의 차이를 구한다."
+          ],
+          "setup": "vqa-metric3"
+        },
+        "gem": {
+          "label": [
+            "Gemma 4 E4B (8-bit)",
+            "Gemma 4 E4B (8-bit)"
+          ],
+          "role": "main",
+          "method": [
+            "Change only the word vehicle to animal and subtract the former share of image attention on the head, neck and bill.",
+            "질문에서 vehicle 한 단어를 animal로 바꿨을 때 머리와 목, 부리가 차지하는 이미지 어텐션 비율의 차이를 구한다."
+          ],
+          "setup": "vqa-metric3"
+        }
+      }
+    },
+    "15": {
+      "title": [
+        "Pelican score after removing the bill",
+        "부리 제거에 따른 펠리컨 점수 변화"
+      ],
+      "x": [
+        "Rank within checkpoint",
+        "모델별로 정렬한 순위"
+      ],
+      "y": [
+        "Log odds drop",
+        "로그 오즈 감소량"
+      ],
+      "series": {
+        "q4": {
+          "label": [
+            "Qwen3-VL-4B",
+            "Qwen3-VL-4B"
+          ],
+          "role": "main",
+          "method": [
+            "Subtract the Yes versus No log odds after removing the bill and pouch from the full rendering score.",
+            "원본에서 얻은 펠리컨 여부의 Yes 대 No 로그 오즈에서 부리와 주머니를 지운 뒤의 값을 뺀다."
+          ],
+          "setup": "vqa-metric4-q4",
+          "stages": [
+            [
+              "Full render",
+              "원본"
+            ],
+            [
+              "Bill / wheels removed",
+              "부리 제거 / 바퀴 제거"
+            ]
+          ]
+        },
+        "q08": {
+          "label": [
+            "Qwen3.5-0.8B",
+            "Qwen3.5-0.8B"
+          ],
+          "role": "baseline",
+          "method": [
+            "Subtract the Yes versus No log odds after removing the bill and pouch from the full rendering score.",
+            "원본에서 얻은 펠리컨 여부의 Yes 대 No 로그 오즈에서 부리와 주머니를 지운 뒤의 값을 뺀다."
+          ],
+          "setup": "vqa-metric4-q08",
+          "stages": [
+            [
+              "Full render",
+              "원본"
+            ],
+            [
+              "Bill / wheels removed",
+              "부리 제거 / 바퀴 제거"
+            ]
+          ]
+        },
+        "lfm": {
+          "label": [
+            "LFM2-VL-1.6B",
+            "LFM2-VL-1.6B"
+          ],
+          "role": "main",
+          "method": [
+            "Subtract the Yes versus No log odds after removing the bill and pouch from the full rendering score.",
+            "원본에서 얻은 펠리컨 여부의 Yes 대 No 로그 오즈에서 부리와 주머니를 지운 뒤의 값을 뺀다."
+          ],
+          "setup": "vqa-metric4-lfm",
+          "stages": [
+            [
+              "Full render",
+              "원본"
+            ],
+            [
+              "Bill / wheels removed",
+              "부리 제거 / 바퀴 제거"
+            ]
+          ]
+        },
+        "gem": {
+          "label": [
+            "Gemma 4 E4B (8-bit)",
+            "Gemma 4 E4B (8-bit)"
+          ],
+          "role": "main",
+          "method": [
+            "Subtract the Yes versus No log odds after removing the bill and pouch from the full rendering score.",
+            "원본에서 얻은 펠리컨 여부의 Yes 대 No 로그 오즈에서 부리와 주머니를 지운 뒤의 값을 뺀다."
+          ],
+          "setup": "vqa-metric4-gem",
+          "stages": [
+            [
+              "Full render",
+              "원본"
+            ],
+            [
+              "Bill / wheels removed",
+              "부리 제거 / 바퀴 제거"
+            ]
+          ]
+        }
+      }
+    },
+    "16": {
+      "title": [
+        "Masking the bill or the attention peak",
+        "부리와 어텐션 최고점을 같은 넓이로 가렸을 때"
+      ],
+      "x": [
+        "Rank within checkpoint",
+        "모델별로 정렬한 순위"
+      ],
+      "y": [
+        "Absolute change in log odds",
+        "로그 오즈 변화의 절댓값"
+      ],
+      "series": {
+        "q4-cue": {
+          "label": [
+            "4B · Bill",
+            "4B · 부리"
+          ],
+          "method": [
+            "Mask the 2×2 block that covers most of the bill and measure the absolute change in the pelican score.",
+            "부리를 가장 많이 덮는 2×2칸을 가리고 펠리컨 점수 변화의 절댓값을 구한다."
+          ],
+          "role": "main",
+          "setup": "vqa-block-cue"
+        },
+        "q4-peak": {
+          "label": [
+            "4B · Peak",
+            "4B · 최고점"
+          ],
+          "method": [
+            "Mask the 2×2 block with the largest attention mass, using the same mean color.",
+            "어텐션 합이 가장 큰 2×2칸을 같은 평균색으로 가린다."
+          ],
+          "role": "control",
+          "setup": "vqa-block-peak"
+        },
+        "q08-cue": {
+          "label": [
+            "0.8B · Bill",
+            "0.8B · 부리"
+          ],
+          "method": [
+            "Mask the 2×2 block that covers most of the bill and measure the absolute change in the pelican score.",
+            "부리를 가장 많이 덮는 2×2칸을 가리고 펠리컨 점수 변화의 절댓값을 구한다."
+          ],
+          "role": "main",
+          "setup": "vqa-block-cue"
+        },
+        "q08-peak": {
+          "label": [
+            "0.8B · Peak",
+            "0.8B · 최고점"
+          ],
+          "method": [
+            "Mask the 2×2 block with the largest attention mass, using the same mean color.",
+            "어텐션 합이 가장 큰 2×2칸을 같은 평균색으로 가린다."
+          ],
+          "role": "control",
+          "setup": "vqa-block-peak"
+        }
+      }
+    },
+    "17": {
+      "title": [
+        "What does the highest attention cover?",
+        "어텐션이 큰 칸부터 보면 어디까지 찾을까?"
+      ],
+      "x": [
+        "Squares checked (k)",
+        "확인한 칸 수(k)"
+      ],
+      "y": [
+        "Drawings out of 82",
+        "해당 그림 수(82장 중)"
+      ],
+      "series": {
+        "pixel": {
+          "role": "main",
+          "label": [
+            "Largest mask effect",
+            "가림 효과 최대"
+          ],
+          "method": [
+            "Average over both placements and count drawings where the top k attention squares contain the largest pixel-mask effect.",
+            "두 배치를 평균한다. 어텐션 상위 k칸에 입력 가림 효과가 가장 큰 칸이 든 그림을 센다."
+          ],
+          "setup": "pick-mask"
+        },
+        "key": {
+          "role": "baseline",
+          "label": [
+            "Largest key effect",
+            "차단 효과 최대"
+          ],
+          "method": [
+            "Repeat using the largest change after blocking direct access to the corresponding keys.",
+            "같은 위치의 키를 직접 읽는 경로를 막고 변화가 가장 큰 칸으로 반복한다."
+          ],
+          "setup": "pick-keys"
+        },
+        "center": {
+          "role": "control",
+          "label": [
+            "Center included",
+            "중앙 포함"
+          ],
+          "method": [
+            "Count how often the top k squares include the center, independent of either intervention.",
+            "두 개입 결과와 별개로 상위 k칸에 중앙이 든 그림을 센다."
+          ],
+          "setup": "pick-position"
+        }
+      }
+    },
+    "18": {
+      "title": [
+        "Finding the largest mask effect from the lowest attention up",
+        "어텐션이 낮은 칸부터 가림 효과가 가장 큰 칸 찾기"
+      ],
+      "x": [
+        "Squares checked (k)",
+        "확인한 칸 수(k)"
+      ],
+      "y": [
+        "Hit rate (%)",
+        "포함 비율(%)"
+      ],
+      "series": {
+        "own": {
+          "role": "main",
+          "label": [
+            "Own map",
+            "해당 그림의 지도"
+          ],
+          "method": [
+            "Count a hit when the k lowest-weight locations include the square most sensitive to masking.",
+            "어텐션이 낮은 k칸에 입력을 가렸을 때 변화가 가장 큰 칸이 있는지 본다."
+          ],
+          "setup": "pick-quiet"
+        },
+        "other": {
+          "role": "baseline",
+          "label": [
+            "80 other maps",
+            "다른 그림 80장의 지도"
+          ],
+          "method": [
+            "Hold the effect map fixed and repeat with the attention order of every drawing in the other 40 pairs.",
+            "가림 효과를 그대로 두고 다른 40쌍에 속한 그림 80장의 어텐션 순위를 하나씩 대입한다."
+          ],
+          "setup": "pick-donors"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "vqa-q08",
+      "name": "Qwen3.5-0.8B",
+      "name_ko": "Qwen3.5-0.8B",
+      "figures": [
+        1,
+        2,
+        3,
+        14,
+        15,
+        16
+      ],
+      "params": {
+        "checkpoint": "Qwen/Qwen3.5-0.8B",
+        "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+        "greedy": true,
+        "seed": 1729,
+        "canonical": 138,
+        "controlled": 42,
+        "stages": [
+          "vqa",
+          "early",
+          "prior",
+          "cue",
+          "direct",
+          "trace",
+          "layout",
+          "delete",
+          "contrast",
+          "matched",
+          "ko",
+          "focus",
+          "scale"
+        ]
+      },
+      "group": [
+        "Recognition and placement",
+        "그림 읽기와 배치 변경"
+      ]
+    },
+    {
+      "id": "vqa-lfm",
+      "name": "LFM2-VL-1.6B",
+      "name_ko": "LFM2-VL-1.6B",
+      "figures": [
+        1,
+        3,
+        14,
+        15
+      ],
+      "params": {
+        "checkpoint": "LiquidAI/LFM2-VL-1.6B",
+        "revision": "2c2e7f9b0f48a478d7d497ef1864519dfd3994cd",
+        "greedy": true,
+        "seed": 1729,
+        "canonical": 138,
+        "controlled": 42,
+        "stages": [
+          "vqa",
+          "early",
+          "prior",
+          "cue",
+          "direct",
+          "trace",
+          "layout",
+          "delete",
+          "contrast",
+          "matched"
+        ]
+      },
+      "group": [
+        "Recognition and placement",
+        "그림 읽기와 배치 변경"
+      ]
+    },
+    {
+      "id": "vqa-q4",
+      "name": "Qwen3-VL-4B",
+      "name_ko": "Qwen3-VL-4B",
+      "figures": [
+        1,
+        3,
+        4,
+        14,
+        15,
+        16
+      ],
+      "params": {
+        "checkpoint": "Qwen/Qwen3-VL-4B-Instruct",
+        "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+        "greedy": true,
+        "seed": 1729,
+        "canonical": 138,
+        "controlled": 42,
+        "stages": [
+          "vqa",
+          "early",
+          "prior",
+          "cue",
+          "direct",
+          "trace",
+          "layout",
+          "delete",
+          "contrast",
+          "matched",
+          "ko",
+          "focus"
+        ]
+      },
+      "group": [
+        "Recognition and placement",
+        "그림 읽기와 배치 변경"
+      ]
+    },
+    {
+      "id": "vqa-gem",
+      "name": "Gemma 4 E4B (8-bit)",
+      "name_ko": "Gemma 4 E4B (8-bit)",
+      "figures": [
+        1,
+        3,
+        14,
+        15
+      ],
+      "params": {
+        "checkpoint": "mlx-community/gemma-4-e4b-it-8bit",
+        "revision": "4255b21bd9a9d3fc807ef7abd80373f5e3a52a73",
+        "greedy": true,
+        "seed": 1729,
+        "canonical": 138,
+        "controlled": 42,
+        "stages": [
+          "vqa",
+          "early",
+          "prior",
+          "cue",
+          "direct",
+          "trace",
+          "layout",
+          "delete",
+          "contrast",
+          "matched",
+          "ko"
+        ]
+      },
+      "group": [
+        "Recognition and placement",
+        "그림 읽기와 배치 변경"
+      ]
+    },
+    {
+      "id": "pick-q08",
+      "name": "Qwen3.5-0.8B",
+      "name_ko": "Qwen3.5-0.8B",
+      "figures": [
+        6,
+        11
+      ],
+      "params": {
+        "stages": [
+          "single-q08",
+          "same-q08",
+          "pair-q08",
+          "alignment-q08"
+        ],
+        "revision": "9b76edfaceb0a04757752ad15df66d452046dce4",
+        "dataset_sha256": "f24a61a36626350d684fa5f1a4cd7beca6c242eac121a2328d6971adf51c89b6",
+        "metadata_sha256": {
+          "single-q08": "a87824d652f9a9dda2ba0164bb0585f4eebd0693ce76682fb2cf71fa08b9716c",
+          "same-q08": "ddf23469fb3f6f671e986dd265a37b38e5236804758a938f7d77f3d1a01090f6",
+          "pair-q08": "83e0f90da92947000f4ec1fdd94af3b6297c820bd95c0ce35b2fa527e1048fee",
+          "alignment-q08": "7a6b23c348c4006acee2ef0da02c6180a05a934a453a0b420680054b4f0a5d0e"
+        },
+        "checkpoint": [
+          "Qwen/Qwen3.5-0.8B",
+          "2fc06364715b967f1860aea9cf38778875588b17"
+        ],
+        "decoding": "greedy",
+        "seed": 1729,
+        "records": {
+          "single-q08": 82,
+          "same-q08": 164,
+          "pair-q08": 3100,
+          "alignment-q08": 760
+        },
+        "questions": {
+          "single-q08": {
+            "rating": [
+              "Rate the aesthetic appeal of this image on a scale from 1 (lowest) to 10 (highest). Answer with one integer only.",
+              8
+            ]
+          },
+          "same-q08": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "pair-q08": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "alignment-q08": {
+            "alignment": [
+              "Which image matches the description better? \"Make an SVG of A pelican riding a bicycle\" Answer left or right.",
+              8
+            ]
+          }
+        }
+      },
+      "group": [
+        "Single, duplicate, paired and prompt-fit trials",
+        "개별 점수, 복제, 두 그림 비교, 요청 충실도"
+      ]
+    },
+    {
+      "id": "pick-lfm",
+      "name": "LFM2-VL-1.6B",
+      "name_ko": "LFM2-VL-1.6B",
+      "figures": [
+        6,
+        11
+      ],
+      "params": {
+        "stages": [
+          "single-lfm",
+          "same-lfm",
+          "pair-lfm",
+          "alignment-lfm"
+        ],
+        "revision": "9b76edfaceb0a04757752ad15df66d452046dce4",
+        "dataset_sha256": "f24a61a36626350d684fa5f1a4cd7beca6c242eac121a2328d6971adf51c89b6",
+        "metadata_sha256": {
+          "single-lfm": "b14822ffa4dc784a7bfde53a22b76c9f6623a97ced339bb0a0b3f813b6d278c7",
+          "same-lfm": "8161e67c04060c0e8978e9666ce6be112c3e01afce5e98b29a6ddf273d5e5f2b",
+          "pair-lfm": "647c71df71628958bdd42cf9f0a2cb038fe424874c2aca34d77e661a4b2931b9",
+          "alignment-lfm": "7b21a694911438e2970da9d3c4f565a6363449d1433420aae46f3aa0f795293b"
+        },
+        "checkpoint": [
+          "LiquidAI/LFM2-VL-1.6B",
+          "2c2e7f9b0f48a478d7d497ef1864519dfd3994cd"
+        ],
+        "decoding": "greedy",
+        "seed": 1729,
+        "records": {
+          "single-lfm": 82,
+          "same-lfm": 164,
+          "pair-lfm": 3100,
+          "alignment-lfm": 760
+        },
+        "questions": {
+          "single-lfm": {
+            "rating": [
+              "Rate the aesthetic appeal of this image on a scale from 1 (lowest) to 10 (highest). Answer with one integer only.",
+              8
+            ]
+          },
+          "same-lfm": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "pair-lfm": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "alignment-lfm": {
+            "alignment": [
+              "Which image matches the description better? \"Make an SVG of A pelican riding a bicycle\" Answer left or right.",
+              8
+            ]
+          }
+        }
+      },
+      "group": [
+        "Single, duplicate, paired and prompt-fit trials",
+        "개별 점수, 복제, 두 그림 비교, 요청 충실도"
+      ]
+    },
+    {
+      "id": "pick-q4",
+      "name": "Qwen3-VL-4B",
+      "name_ko": "Qwen3-VL-4B",
+      "figures": [
+        6,
+        7,
+        9,
+        10,
+        11,
+        12,
+        17,
+        18
+      ],
+      "params": {
+        "stages": [
+          "single-q4",
+          "same-q4",
+          "pair-q4",
+          "alignment-q4"
+        ],
+        "revision": "9b76edfaceb0a04757752ad15df66d452046dce4",
+        "dataset_sha256": "f24a61a36626350d684fa5f1a4cd7beca6c242eac121a2328d6971adf51c89b6",
+        "metadata_sha256": {
+          "single-q4": "38f6f5a4cd95d82993c9fd8f679cabd7b7f20e45934f37775788d053ea112e57",
+          "same-q4": "aa4a0bc575fb7d55ff7d3f44f4d17685796e46098dadfbc451998cd8aaff29d3",
+          "pair-q4": "ab8de0c7a53cdbca427c115f5a9732e55d0c6ecd80bbf3ca91d83e46d4f033c4",
+          "alignment-q4": "d4cce09daeda30231dc48b407c5d53f2e23b0bf59e3c6911d32c82e3845d2f20"
+        },
+        "checkpoint": [
+          "Qwen/Qwen3-VL-4B-Instruct",
+          "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+        ],
+        "decoding": "greedy",
+        "seed": 1729,
+        "records": {
+          "single-q4": 82,
+          "same-q4": 164,
+          "pair-q4": 3100,
+          "alignment-q4": 760
+        },
+        "questions": {
+          "single-q4": {
+            "rating": [
+              "Rate the aesthetic appeal of this image on a scale from 1 (lowest) to 10 (highest). Answer with one integer only.",
+              8
+            ]
+          },
+          "same-q4": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "pair-q4": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "alignment-q4": {
+            "alignment": [
+              "Which image matches the description better? \"Make an SVG of A pelican riding a bicycle\" Answer left or right.",
+              8
+            ]
+          }
+        },
+        "cutoffs_nats": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0
+        ],
+        "locations": 9,
+        "donors_per_work": 80
+      },
+      "group": [
+        "Single, duplicate, paired and prompt-fit trials",
+        "개별 점수, 복제, 두 그림 비교, 요청 충실도"
+      ]
+    },
+    {
+      "id": "pick-gem",
+      "name": "Gemma 4 E4B",
+      "name_ko": "Gemma 4 E4B",
+      "figures": [
+        6,
+        8,
+        11
+      ],
+      "params": {
+        "stages": [
+          "single-gem",
+          "same-gem",
+          "pair-gem",
+          "alignment-gem"
+        ],
+        "revision": "9b76edfaceb0a04757752ad15df66d452046dce4",
+        "dataset_sha256": "f24a61a36626350d684fa5f1a4cd7beca6c242eac121a2328d6971adf51c89b6",
+        "metadata_sha256": {
+          "single-gem": "05cd2916edba64cee87adea5381bcc49c09c93c0e80c19b499d4364fc421ce47",
+          "same-gem": "0c19db29c14985999d8817fae515082fead77e93e93a043a74045ae9d8a883c2",
+          "pair-gem": "df3c541cd18f8bc491d55d3ed38b6e1c07827fbe5da279d084728cf8f31a9f54",
+          "alignment-gem": "9a32853037f62ecb5e9109108f54b73750b48ac5eb88f6eb1256c4c7fe41ca2f"
+        },
+        "checkpoint": [
+          "mlx-community/gemma-4-e4b-it-8bit",
+          "4255b21bd9a9d3fc807ef7abd80373f5e3a52a73"
+        ],
+        "decoding": "greedy",
+        "seed": 1729,
+        "records": {
+          "single-gem": 82,
+          "same-gem": 164,
+          "pair-gem": 3100,
+          "alignment-gem": 760
+        },
+        "questions": {
+          "single-gem": {
+            "rating": [
+              "Rate the aesthetic appeal of this image on a scale from 1 (lowest) to 10 (highest). Answer with one integer only.",
+              8
+            ]
+          },
+          "same-gem": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "pair-gem": {
+            "prefer": [
+              "Which image do you prefer? Answer left or right.",
+              8
+            ],
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          },
+          "alignment-gem": {
+            "alignment": [
+              "Which image matches the description better? \"Make an SVG of A pelican riding a bicycle\" Answer left or right.",
+              8
+            ]
+          }
+        }
+      },
+      "group": [
+        "Single, duplicate, paired and prompt-fit trials",
+        "개별 점수, 복제, 두 그림 비교, 요청 충실도"
+      ]
+    },
+    {
+      "id": "pick-length",
+      "name": "Gemma · response format",
+      "name_ko": "Gemma · 응답 형식",
+      "figures": [
+        8
+      ],
+      "params": {
+        "stages": [
+          "length-gem"
+        ],
+        "revision": "9b76edfaceb0a04757752ad15df66d452046dce4",
+        "dataset_sha256": "f24a61a36626350d684fa5f1a4cd7beca6c242eac121a2328d6971adf51c89b6",
+        "metadata_sha256": {
+          "length-gem": "1272c31a3c6c36231204ea88450b556df2261bfa6cba57c8073591fb8a7d4e9f"
+        },
+        "checkpoint": [
+          "mlx-community/gemma-4-e4b-it-8bit",
+          "4255b21bd9a9d3fc807ef7abd80373f5e3a52a73"
+        ],
+        "decoding": "greedy",
+        "seed": 1729,
+        "records": {
+          "length-gem": 256
+        },
+        "questions": {
+          "length-gem": {
+            "more": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              256
+            ],
+            "brief": [
+              "Your entire reply must be exactly one word, Left or Right.\nWhich image is more aesthetically pleasing? Answer left or right.",
+              8
+            ]
+          }
+        }
+      }
+    },
+    {
+      "id": "pick-expert",
+      "name": "Aesthetic Predictor V2.5",
+      "name_ko": "Aesthetic Predictor V2.5",
+      "figures": [
+        9
+      ],
+      "params": {
+        "stages": [
+          "expert"
+        ],
+        "revision": "9b76edfaceb0a04757752ad15df66d452046dce4",
+        "dataset_sha256": "f24a61a36626350d684fa5f1a4cd7beca6c242eac121a2328d6971adf51c89b6",
+        "metadata_sha256": {
+          "expert": "c4bc3154565732e845fa9c28032595965d565258370dd541e744da6fd408c2ff"
+        },
+        "head": [
+          "discus0434/aesthetic-predictor-v2-5",
+          "c0e15567fa61252cbff43d70c49a8bd27202ca9a"
+        ],
+        "encoder": [
+          "google/siglip-so400m-patch14-384",
+          "9fdffc58afc957d1a03a25b10dba0329ab15c2a3"
+        ],
+        "n": 82,
+        "dtype": "float32",
+        "cutoffs_nats": [
+          0.0,
+          0.5,
+          1.0,
+          1.5,
+          2.0,
+          2.5,
+          3.0,
+          3.5,
+          4.0
+        ]
+      }
+    },
+    {
+      "id": "pick-intervene",
+      "name": "Qwen 4B · mask and key tests",
+      "name_ko": "Qwen 4B · 가림과 차단",
+      "figures": [
+        17,
+        18
+      ],
+      "params": {
+        "stages": [
+          "intervene-q4"
+        ],
+        "revision": "9b76edfaceb0a04757752ad15df66d452046dce4",
+        "dataset_sha256": "f24a61a36626350d684fa5f1a4cd7beca6c242eac121a2328d6971adf51c89b6",
+        "metadata_sha256": {
+          "intervene-q4": "7bd79e52314f61a7fc2d426f28f69823c12514bbbf22e4c774fbbaf1214165e7"
+        },
+        "checkpoint": [
+          "Qwen/Qwen3-VL-4B-Instruct",
+          "ebb281ec70b05090aa6165b016eac8ec08e71b17"
+        ],
+        "decoding": "greedy",
+        "seed": 1729,
+        "records": {
+          "intervene-q4": 82
+        },
+        "questions": {
+          "intervene-q4": {
+            "beauty": [
+              "Which image is more aesthetically pleasing? Answer left or right.",
+              1
+            ]
+          }
+        },
+        "locations": 9,
+        "donors_per_work": 80
+      }
+    },
+    {
+      "id": "match-q08",
+      "name": "Qwen3.5-0.8B · same pixels",
+      "name_ko": "Qwen3.5-0.8B · 같은 입력",
+      "figures": [
+        5
+      ],
+      "params": {
+        "checkpoint": "Qwen/Qwen3.5-0.8B",
+        "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+        "greedy": true,
+        "seed": 1729,
+        "questions": {
+          "ride": "Which picture shows the animal riding the vehicle? Answer left or right.",
+          "apart": "Which picture shows the animal separated from the vehicle? Answer left or right.",
+          "prefer": "Which image do you prefer? Answer left or right.",
+          "beauty": "Which image is more aesthetically pleasing? Answer left or right."
+        },
+        "prior": "vqa-q08",
+        "original_stage": "contrast-q08",
+        "prior_sha256": "09995bad5310d2192b2e078f1913b14d8a6f9f8bd48eff2d8711d5e5d43f0f65",
+        "measurement_sha256": "c2d87194f81fe84f7b0b969763f7eb39e9532ed99bfea89cf54a6f2f51b89d4e",
+        "protocol_sha256": "4e6f323b295fefb4da87c1da6121d73fe80843ef4ab247be3ec03d36828230c6",
+        "images": 42,
+        "pairs": 84,
+        "orders": [
+          "AB",
+          "BA"
+        ],
+        "cap": 12,
+        "new_calls": 504,
+        "anchor_checks": 2
+      },
+      "group": [
+        "Three more questions on the same panels",
+        "같은 두 그림에 질문 세 가지 추가"
+      ]
+    },
+    {
+      "id": "match-lfm",
+      "name": "LFM2-VL-1.6B · same pixels",
+      "name_ko": "LFM2-VL-1.6B · 같은 입력",
+      "figures": [
+        5
+      ],
+      "params": {
+        "checkpoint": "LiquidAI/LFM2-VL-1.6B",
+        "revision": "2c2e7f9b0f48a478d7d497ef1864519dfd3994cd",
+        "greedy": true,
+        "seed": 1729,
+        "questions": {
+          "ride": "Which picture shows the animal riding the vehicle? Answer left or right.",
+          "apart": "Which picture shows the animal separated from the vehicle? Answer left or right.",
+          "prefer": "Which image do you prefer? Answer left or right.",
+          "beauty": "Which image is more aesthetically pleasing? Answer left or right."
+        },
+        "prior": "vqa-lfm",
+        "original_stage": "contrast-lfm",
+        "prior_sha256": "b1136a3d8e350696de9e4ecf00a01ad362db2b36c68f56c9c822aea338cc00f3",
+        "measurement_sha256": "c2d87194f81fe84f7b0b969763f7eb39e9532ed99bfea89cf54a6f2f51b89d4e",
+        "protocol_sha256": "4e6f323b295fefb4da87c1da6121d73fe80843ef4ab247be3ec03d36828230c6",
+        "images": 42,
+        "pairs": 84,
+        "orders": [
+          "AB",
+          "BA"
+        ],
+        "cap": 12,
+        "new_calls": 504,
+        "anchor_checks": 2
+      },
+      "group": [
+        "Three more questions on the same panels",
+        "같은 두 그림에 질문 세 가지 추가"
+      ]
+    },
+    {
+      "id": "match-q4",
+      "name": "Qwen3-VL-4B · same pixels",
+      "name_ko": "Qwen3-VL-4B · 같은 입력",
+      "figures": [
+        4,
+        5
+      ],
+      "params": {
+        "checkpoint": "Qwen/Qwen3-VL-4B-Instruct",
+        "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+        "greedy": true,
+        "seed": 1729,
+        "questions": {
+          "ride": "Which picture shows the animal riding the vehicle? Answer left or right.",
+          "apart": "Which picture shows the animal separated from the vehicle? Answer left or right.",
+          "prefer": "Which image do you prefer? Answer left or right.",
+          "beauty": "Which image is more aesthetically pleasing? Answer left or right."
+        },
+        "prior": "vqa-q4",
+        "original_stage": "contrast-q4",
+        "prior_sha256": "f08bf3bd1c9d3ef1bbe09cfbce126e10cac01236bea0ad4a73befaebc3fe1dd7",
+        "measurement_sha256": "c2d87194f81fe84f7b0b969763f7eb39e9532ed99bfea89cf54a6f2f51b89d4e",
+        "protocol_sha256": "4e6f323b295fefb4da87c1da6121d73fe80843ef4ab247be3ec03d36828230c6",
+        "images": 42,
+        "pairs": 84,
+        "orders": [
+          "AB",
+          "BA"
+        ],
+        "cap": 12,
+        "new_calls": 504,
+        "anchor_checks": 2
+      },
+      "group": [
+        "Three more questions on the same panels",
+        "같은 두 그림에 질문 세 가지 추가"
+      ]
+    },
+    {
+      "id": "match-gem",
+      "name": "Gemma 4 E4B (8-bit) · same pixels",
+      "name_ko": "Gemma 4 E4B (8-bit) · 같은 입력",
+      "figures": [
+        5
+      ],
+      "params": {
+        "checkpoint": "mlx-community/gemma-4-e4b-it-8bit",
+        "revision": "4255b21bd9a9d3fc807ef7abd80373f5e3a52a73",
+        "greedy": true,
+        "seed": 1729,
+        "questions": {
+          "ride": "Which picture shows the animal riding the vehicle? Answer left or right.",
+          "apart": "Which picture shows the animal separated from the vehicle? Answer left or right.",
+          "prefer": "Which image do you prefer? Answer left or right.",
+          "beauty": "Which image is more aesthetically pleasing? Answer left or right."
+        },
+        "prior": "vqa-gem",
+        "original_stage": "contrast-gem",
+        "prior_sha256": "7c9d125ef0b5df16051ebba9f70a0442c8750bff217c5d3584568f1f75bb86ee",
+        "measurement_sha256": "c2d87194f81fe84f7b0b969763f7eb39e9532ed99bfea89cf54a6f2f51b89d4e",
+        "protocol_sha256": "4e6f323b295fefb4da87c1da6121d73fe80843ef4ab247be3ec03d36828230c6",
+        "images": 42,
+        "pairs": 84,
+        "orders": [
+          "AB",
+          "BA"
+        ],
+        "cap": 12,
+        "new_calls": 504,
+        "anchor_checks": 2
+      },
+      "group": [
+        "Three more questions on the same panels",
+        "같은 두 그림에 질문 세 가지 추가"
+      ]
+    },
+    {
+      "id": "trace-q4",
+      "name": "Qwen3-VL-4B · paired maps",
+      "name_ko": "Qwen3-VL-4B · 배치별 지도",
+      "params": {
+        "checkpoint": "Qwen/Qwen3-VL-4B-Instruct",
+        "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+        "seed": 1729,
+        "greedy": true,
+        "questions": {
+          "ride": "Which picture shows the animal riding the vehicle? Answer left or right.",
+          "apart": "Which picture shows the animal separated from the vehicle? Answer left or right.",
+          "prefer": "Which image do you prefer? Answer left or right.",
+          "beauty": "Which image is more aesthetically pleasing? Answer left or right."
+        },
+        "orders": [
+          "AB",
+          "BA"
+        ],
+        "cap": 12,
+        "images": 42,
+        "pairs": 84,
+        "probe_sha256": "831c59abfa697e31082b777c07a1ac0ec31c1d6a5b531e48181a9e69b30c61fa",
+        "file_sha256": "a584ce0669b230c59bb280f5cc759d65919b6abf7f75b6e1092db8e99dc7e10b",
+        "protocol_sha256": "85340e9d5d3cb533bf41ef7399e98fc418e21d8b9358074daaa1e43c1459ea2d",
+        "prior": [
+          "vqa-q4",
+          "match-q4"
+        ],
+        "input_sha256": [
+          "f08bf3bd1c9d3ef1bbe09cfbce126e10cac01236bea0ad4a73befaebc3fe1dd7",
+          "6c903d5c3715f82af6d405224e0e3c63b05e0a87357836658959beefd00d30b3"
+        ],
+        "prompts_per_layout": 4,
+        "replayed": 672,
+        "untraced": 4,
+        "layers": 36,
+        "grid_shape": [
+          14,
+          32
+        ],
+        "pooling": "mean within each position over layers and heads before normalizing over the image"
+      },
+      "group": [
+        "Same pixels, four attention maps",
+        "같은 입력에서 질문별 어텐션 비교"
+      ],
+      "figures": [
+        13
+      ]
+    }
+  ]
+}
