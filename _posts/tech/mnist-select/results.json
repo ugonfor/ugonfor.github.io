@@ -1,0 +1,107 @@
+{
+  "records": [
+    {
+      "id": "search",
+      "name": "Paired searches and 64 new CNN fits",
+      "name_ko": "탐색 방법 비교와 추가 학습 64회",
+      "figures": [
+        1
+      ],
+      "params": {
+        "seeds": [
+          7001,
+          7002,
+          7003,
+          7004,
+          7005,
+          7006,
+          7007,
+          7008,
+          7009,
+          7010,
+          7011,
+          7012,
+          7013,
+          7014,
+          7015,
+          7016,
+          7017,
+          7018,
+          7019,
+          7020,
+          7021,
+          7022,
+          7023,
+          7024,
+          7025,
+          7026,
+          7027,
+          7028,
+          7029,
+          7030,
+          7031,
+          7032
+        ],
+        "bits": [
+          2,
+          4
+        ],
+        "steps": 1000,
+        "rounds": 100,
+        "proposals": 6,
+        "views": 64,
+        "targets": 128,
+        "training_file_bytes": 345,
+        "input": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "hashes": {
+          "core/mnist-training-bytes/run.py": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+          "core/packed/mnist-packed-cnn/tiny.py": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+          "core/packed/mnist-packed-cnn/run.py": "0f32195a53d81c47bb787fa93c8fd0123d131c0c6b0498f6916f4b5b9c357be5",
+          "core/packed/mnist-packed-cnn/readback.py": "c6623bde71f6b7fd79fc1399140d95b53412629e9cb63055e8f926802b5348df",
+          "baselines.json": "7dbb2a4aadaba654e31bd6e122d44cbef10de05a4c92a9aa1f2b9beccf3053cf",
+          "baselines.xz": "824291cf7df2139c759ca9e82b9074ffcb58763da280d1ac2252e6a3dc0ef4c3"
+        }
+      },
+      "status": "Finished",
+      "start": "2026-12-29T07:47:27.276Z",
+      "device": "CPU",
+      "gpus": 0,
+      "seconds": 92.041493,
+      "points": {
+        "1": {
+          "center": [
+            [
+              349,
+              78.6396875
+            ],
+            [
+              610,
+              81.6334375
+            ]
+          ],
+          "chosen": [
+            [
+              349,
+              82.2921875
+            ],
+            [
+              610,
+              84.88125
+            ]
+          ],
+          "edited": [
+            [
+              349,
+              83.91875
+            ],
+            [
+              610,
+              88.1759375
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "code_sha256": "8a5f946182b0886e271e4236a9961933f8b53742fcb9b906f22eae1d3a656f17"
+}

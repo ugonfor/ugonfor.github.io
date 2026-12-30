@@ -1,0 +1,120 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "Three ways to fill 345 bytes",
+        "345바이트를 채우는 세 방법"
+      ],
+      "x": [
+        "CNN model file (bytes)",
+        "CNN 모델 크기 (바이트)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "center": {
+          "role": "baseline",
+          "label": [
+            "Class center",
+            "평균에 가까운 표본"
+          ],
+          "method": [
+            "Use the real example nearest the class mean, thresholded at 0.35.",
+            "숫자별 평균과 가장 가까운 실제 표본을 골라 0.35에서 이진화한다."
+          ]
+        },
+        "chosen": {
+          "role": "control",
+          "label": [
+            "Search real digits",
+            "실제 표본 탐색"
+          ],
+          "method": [
+            "Search 600 real candidates per digit with the same scoring procedure used for edits.",
+            "숫자마다 실제 표본 600장을 후보로 놓고 편집할 때와 같은 방법으로 채점한다."
+          ]
+        },
+        "edited": {
+          "role": "main",
+          "label": [
+            "Edit pixels",
+            "픽셀 편집"
+          ],
+          "method": [
+            "Score six edited versions in each of 100 rounds, keeping the best candidate or the incumbent.",
+            "매 단계마다 픽셀을 고친 6개 후보와 기존 이미지를 비교한다. 가장 좋은 한 장을 남기는 과정을 100번 반복한다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "search",
+      "name": "Paired searches and 64 new CNN fits",
+      "name_ko": "탐색 방법 비교와 추가 학습 64회",
+      "figures": [
+        1
+      ],
+      "params": {
+        "seeds": [
+          7001,
+          7002,
+          7003,
+          7004,
+          7005,
+          7006,
+          7007,
+          7008,
+          7009,
+          7010,
+          7011,
+          7012,
+          7013,
+          7014,
+          7015,
+          7016,
+          7017,
+          7018,
+          7019,
+          7020,
+          7021,
+          7022,
+          7023,
+          7024,
+          7025,
+          7026,
+          7027,
+          7028,
+          7029,
+          7030,
+          7031,
+          7032
+        ],
+        "bits": [
+          2,
+          4
+        ],
+        "steps": 1000,
+        "rounds": 100,
+        "proposals": 6,
+        "views": 64,
+        "targets": 128,
+        "training_file_bytes": 345,
+        "input": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "hashes": {
+          "core/mnist-training-bytes/run.py": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+          "core/packed/mnist-packed-cnn/tiny.py": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+          "core/packed/mnist-packed-cnn/run.py": "0f32195a53d81c47bb787fa93c8fd0123d131c0c6b0498f6916f4b5b9c357be5",
+          "core/packed/mnist-packed-cnn/readback.py": "c6623bde71f6b7fd79fc1399140d95b53412629e9cb63055e8f926802b5348df",
+          "baselines.json": "7dbb2a4aadaba654e31bd6e122d44cbef10de05a4c92a9aa1f2b9beccf3053cf",
+          "baselines.xz": "824291cf7df2139c759ca9e82b9074ffcb58763da280d1ac2252e6a3dc0ef4c3"
+        }
+      }
+    }
+  ]
+}

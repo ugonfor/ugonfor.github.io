@@ -1,0 +1,11 @@
+.sa-example {margin:26px 0;border-block:1px solid #cbcbcc;padding:16px 0;font-size:15px;font-variant-numeric:tabular-nums}
+.sa-example :is(.sa-controls,.sa-row>div:first-child,.sa-foot) {display:flex;justify-content:space-between;align-items:center;gap:8px 16px;flex-wrap:wrap}
+.sa-example select {border:1px solid #cbcbcc;font:inherit;padding:5px;color:#131215;background:white;border-radius:4px;margin-left:4px}
+.sa-row {margin-block:18px}
+.sa-img {display:grid;grid-template-columns:repeat(10,minmax(0,1fr));gap:2%;margin-top:8px}
+.sa-img svg {width:100%;height:auto;fill:#131215;shape-rendering:crispEdges}
+.sa-row:nth-child(4) svg {fill:#29549b}
+.sa-example .sa-foot {margin-block:4px 10px;border-top:1px solid #cbcbcc;padding-top:10px}
+.sa-example small {display:block;color:#505257;line-height:1.6;font-size:13px}
+.sa-example strong {color:#29549b}
+@media(max-width:480px){.sa-example{font-size:13px}.sa-example small{font-size:12px}.sa-example select{padding:5px 2px}.sa-row{margin-block:14px}.sa-img{gap:1.25%}}

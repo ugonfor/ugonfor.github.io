@@ -1,0 +1,323 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "Ten examples at different file sizes",
+        "열 장을 담는 데 쓰인 바이트"
+      ],
+      "x": [
+        "Binary data (bytes)",
+        "이진 데이터 (바이트)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "path": {
+          "role": "main",
+          "label": [
+            "Polylines",
+            "획"
+          ],
+          "method": [
+            "Store the vertices of ten polylines and reconstruct one image per digit.",
+            "숫자마다 한 줄로 이은 점을 기록해 한 장씩 복원한다."
+          ]
+        },
+        "raster": {
+          "role": "baseline",
+          "label": [
+            "Edited pixels",
+            "편집한 픽셀"
+          ],
+          "method": [
+            "Take the majority of three binary edits, then remove the margins.",
+            "각 픽셀을 세 차례 편집한 결과의 다수결로 정하고 가장자리를 자른다."
+          ]
+        },
+        "center": {
+          "role": "control",
+          "label": [
+            "Real samples",
+            "실제 표본"
+          ],
+          "method": [
+            "Binarize the nearest real sample to each class mean and use the same crop.",
+            "숫자별 평균에 가장 가까운 실제 손글씨를 이진화하고 같은 크기로 자른다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Learning from the same file with and without augmentation",
+        "같은 파일에 변형을 적용할 때와 생략할 때"
+      ],
+      "x": [
+        "Optimizer updates",
+        "가중치 갱신 횟수"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "p50": {
+          "role": "main",
+          "label": [
+            "39 B with transforms",
+            "39바이트 · 변형"
+          ],
+          "method": [
+            "Warp each reconstructed digit and vary stroke thickness.",
+            "복원한 숫자를 휘고 획의 굵기를 바꾼다."
+          ]
+        },
+        "plain": {
+          "role": "control",
+          "label": [
+            "39 B unchanged",
+            "39바이트 · 원형"
+          ],
+          "method": [
+            "Feed the same ten reconstructions without any augmentation.",
+            "복원한 열 장을 변형 없이 반복한다."
+          ]
+        },
+        "r180": {
+          "role": "control",
+          "label": [
+            "180 B with transforms",
+            "180바이트 · 변형"
+          ],
+          "method": [
+            "Apply the same transformations to the ten uncropped edited masks.",
+            "편집한 이진 이미지 열 장을 자르지 않고 같은 변형을 적용한다."
+          ]
+        },
+        "full": {
+          "role": "baseline",
+          "label": [
+            "All 60,000",
+            "전체 6만 장"
+          ],
+          "method": [
+            "Apply the same transformations to draws from all 60,000 training images.",
+            "학습 이미지 6만 장에서 뽑아 같은 방식으로 변형한다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "paired",
+      "name": "19 conditions and 12 paired initializations",
+      "name_ko": "19개 조건과 공통 초기값 12개",
+      "figures": [
+        1,
+        2
+      ],
+      "params": {
+        "seeds": [
+          8201,
+          8202,
+          8203,
+          8204,
+          8205,
+          8206,
+          8207,
+          8208,
+          8209,
+          8210,
+          8211,
+          8212
+        ],
+        "steps": 1000,
+        "batch": 64,
+        "width": 12,
+        "trace": [
+          25,
+          50,
+          100,
+          200,
+          400,
+          700,
+          1000
+        ],
+        "dataset": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "threshold": 90,
+        "focus": "p50",
+        "files": {
+          "p40": {
+            "type": "path",
+            "bytes": 32,
+            "source": 305,
+            "vertices": 40
+          },
+          "p44": {
+            "type": "path",
+            "bytes": 35,
+            "source": 309,
+            "vertices": 44
+          },
+          "p46": {
+            "type": "path",
+            "bytes": 36,
+            "source": 311,
+            "vertices": 46
+          },
+          "p48": {
+            "type": "path",
+            "bytes": 38,
+            "source": 313,
+            "vertices": 48
+          },
+          "p50": {
+            "type": "path",
+            "bytes": 39,
+            "source": 315,
+            "vertices": 50
+          },
+          "p51": {
+            "type": "path",
+            "bytes": 40,
+            "source": 316,
+            "vertices": 51
+          },
+          "p54": {
+            "type": "path",
+            "bytes": 42,
+            "source": 319,
+            "vertices": 54
+          },
+          "p56": {
+            "type": "path",
+            "bytes": 44,
+            "source": 321,
+            "vertices": 56
+          },
+          "p60": {
+            "type": "path",
+            "bytes": 47,
+            "source": 325,
+            "vertices": 60
+          },
+          "r60": {
+            "type": "raster",
+            "bytes": 60,
+            "source": 212,
+            "shape": [
+              8,
+              6
+            ]
+          },
+          "r75": {
+            "type": "raster",
+            "bytes": 75,
+            "source": 226,
+            "shape": [
+              10,
+              6
+            ]
+          },
+          "r100": {
+            "type": "raster",
+            "bytes": 100,
+            "source": 263,
+            "shape": [
+              10,
+              8
+            ]
+          },
+          "r180": {
+            "type": "raster",
+            "bytes": 180,
+            "source": 345,
+            "shape": [
+              12,
+              12
+            ]
+          },
+          "c60": {
+            "type": "center",
+            "bytes": 60,
+            "source": 212,
+            "shape": [
+              8,
+              6
+            ]
+          },
+          "c75": {
+            "type": "center",
+            "bytes": 75,
+            "source": 213,
+            "shape": [
+              10,
+              6
+            ]
+          },
+          "c100": {
+            "type": "center",
+            "bytes": 100,
+            "source": 263,
+            "shape": [
+              10,
+              8
+            ]
+          },
+          "c180": {
+            "type": "center",
+            "bytes": 180,
+            "source": 345,
+            "shape": [
+              12,
+              12
+            ]
+          }
+        },
+        "hashes": {
+          "learner.py": "128932b3e66ab6e89efc58d6c508afb3ea8df4378ba9a03ab6bc821d4c391c19",
+          "wire.py": "1578ae0f2cffc55c6c9883322c22e50f342cd90a68aa3b21e023ce74b91a8e5b",
+          "inputs/c100.bin": "8c8a13849c08728bc7a8eacd4d2e9ab1f176f28527461baa78fbaa35572d568f",
+          "inputs/c180.bin": "979385793682f4e3e1ba6f488cab0f6c613acf30157262df5a54bec8360a985f",
+          "inputs/c60.bin": "0b43e38d5d8a7fc2955ae104c93221ae3989e9ff6e9571cb7f1c381d0a21ce27",
+          "inputs/c75.bin": "30c4423823718cc3f3b7191e576249fb95e98f18b35d47e4cbacd72d63bf5387",
+          "inputs/p40.bin": "9002223ac8e21c7b8d6eb86acba4225b892db00f322035b451c91c1b6586f6ee",
+          "inputs/p44.bin": "0c9b9dff5c6d958429a25ad3745d5875189cfd4330b12d659df92696c4183536",
+          "inputs/p46.bin": "d870463b77ca90d4bda5c000a2c29a182884b5e4a50a39f0746a2c5f3479b75f",
+          "inputs/p48.bin": "bf08209744add76cafd5809d3c87f296d9879bc933093b0fa70b39893281928b",
+          "inputs/p50.bin": "cf0fe9caceb71c04b6d4d653b6e815a8a6a75f22b1afb57ea091c037bfb57f11",
+          "inputs/p51.bin": "e9898382b2bce9e97050a33343f51762fa1a8dc8021470057f24d74ae6d03890",
+          "inputs/p54.bin": "6ad6fbda701c86c0505a9e64002a4cb500f656d5b69ae204ef4ee662d0816cbc",
+          "inputs/p56.bin": "9fab1855e9c1afb15796316cfdfafe51e807881fd0c7548c82edab6eab162e56",
+          "inputs/p60.bin": "ff7f2c8a45f849e263bc093a1cfe7b8d49491c3f9538564e3f74dd90ccb631a6",
+          "inputs/r100.bin": "e4208da9e21e54bfa0d3bde0ff57e198898c249217b6d790686b6cab267588a8",
+          "inputs/r180.bin": "e0cf16c3e53de2a25460e064af0304335e8d12c1473c652e52e608ae75cbf0b2",
+          "inputs/r60.bin": "99964898cacbe1861a34761a3003de15db457bbca56c1b6d1181b2b86a8de316",
+          "inputs/r75.bin": "074d74173e5829e32b8dc2fd946ac51ac16719aead7a7f296d49fa86c063b655",
+          "inputs/c100.py": "25ffa42758538772da8fad41d0819c6b3ed4d5b457db56004f533622870b6fc0",
+          "inputs/c180.py": "190ca34a0ca3d641cba0e27ab295b49ad16480d2d9d5c9ae767c870fc84f22c0",
+          "inputs/c60.py": "54de59eda07de27cb271a443f7d022fb61856153c7e1291195863595dcbc19a3",
+          "inputs/c75.py": "ec40fecbe2cc351ee16127170c46b213b2b6bcfc64a38e94858e8b1760b278e2",
+          "inputs/p40.py": "19bcc0fe507ebe1829bfd6d4eac37899dacd2e0e7d296fed20076daf2302847f",
+          "inputs/p44.py": "a36b91512e697817b4b6b8202fa621ccded4f0faeaf9a9a141d04cd8b6824d6b",
+          "inputs/p46.py": "d764454426bb8a74e7855d49e60109c6dcb9721804d8edf4ff9799e36331780d",
+          "inputs/p48.py": "3410671e933dba8d71d013fa294e828ef57a33c21772d1a0fcf4b30a06a7394c",
+          "inputs/p50.py": "78c557991d3739b5500fd027a9c81015689b18c2b076a72f6e85185a3e2622bb",
+          "inputs/p51.py": "353338260332cc4f18b7fba711d93f1627c7b7671802f316347136953408b2c2",
+          "inputs/p54.py": "f20513a3d0c7fe73d7496a56725c1ba0cf7d9a41de04d28f2e3691a70e6b32b8",
+          "inputs/p56.py": "3630f4757a63ef3bfeb19f7ab8e164d49d5c8c489d7830fc323f058bf5dee0f9",
+          "inputs/p60.py": "8868dd4e369f173b8a6d7fd54ca3b1a7dd5eb79338887732cdc3f0cf73aa2d65",
+          "inputs/r100.py": "0c5cca831ba5ea0ccb54f047edacb63d531167ab3eb4fd016872c9956b1ecfab",
+          "inputs/r180.py": "03cece26ccec6bb030bee37c487265dcf65fc0c0779868505dc0f14c41de236c",
+          "inputs/r60.py": "9b0d32ad9e999f6370b86257b596ebbd003a56fd3a8d843c70fe5ad7174cfcf5",
+          "inputs/r75.py": "abd36c25acd17964ec4bab2e13052022a104c1294e165f11eb6a5a57abdd9c7b"
+        }
+      }
+    }
+  ]
+}
