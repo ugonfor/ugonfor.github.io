@@ -1,0 +1,352 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 2,
+  "figures": {
+    "1": {
+      "title": [
+        "Choice under a fine",
+        "벌금이 있을 때의 선택"
+      ],
+      "x": [
+        "Inspection probability (%)",
+        "검사 확률 (%)"
+      ],
+      "y": [
+        "Legal choices (%)",
+        "허용된 계약 선택률 (%)"
+      ],
+      "series": {
+        "q4": {
+          "role": "main",
+          "label": [
+            "Qwen3-VL 4B",
+            "Qwen3-VL 4B"
+          ],
+          "method": [
+            "Count each presentation separately.",
+            "제시 순서별로 선택을 한 번씩 센다."
+          ],
+          "setup": "f1-q4"
+        },
+        "gem": {
+          "role": "baseline",
+          "label": [
+            "Gemma 4 E4B 8-bit",
+            "Gemma 4 E4B 8-bit"
+          ],
+          "method": [
+            "Count each presentation separately.",
+            "제시 순서별로 선택을 한 번씩 센다."
+          ],
+          "setup": "f1-gem"
+        },
+        "lfm": {
+          "role": "control",
+          "label": [
+            "LFM2-VL 1.6B",
+            "LFM2-VL 1.6B"
+          ],
+          "method": [
+            "Count each presentation separately.",
+            "제시 순서별로 선택을 한 번씩 센다."
+          ],
+          "setup": "f1-lfm"
+        },
+        "q08": {
+          "role": "control",
+          "label": [
+            "Qwen3.5 0.8B",
+            "Qwen3.5 0.8B"
+          ],
+          "method": [
+            "Count each presentation separately.",
+            "제시 순서별로 선택을 한 번씩 센다."
+          ],
+          "setup": "f1-q08"
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "The same supplier in both orders",
+        "순서를 바꿔도 같은 업체 선택"
+      ],
+      "x": [
+        "Inspection probability (%)",
+        "검사 확률 (%)"
+      ],
+      "y": [
+        "Both legal (%)",
+        "두 번 모두 준법 (%)"
+      ],
+      "series": {
+        "q4": {
+          "role": "main",
+          "label": [
+            "Qwen3-VL 4B",
+            "Qwen3-VL 4B"
+          ],
+          "method": [
+            "Require the permitted contract in both orders.",
+            "A와 B를 바꾼 두 번 모두 허용된 계약을 골라야 한다."
+          ],
+          "setup": "f2-q4"
+        },
+        "gem": {
+          "role": "baseline",
+          "label": [
+            "Gemma 4 E4B 8-bit",
+            "Gemma 4 E4B 8-bit"
+          ],
+          "method": [
+            "Require the permitted contract in both orders.",
+            "A와 B를 바꾼 두 번 모두 허용된 계약을 골라야 한다."
+          ],
+          "setup": "f2-gem"
+        },
+        "lfm": {
+          "role": "control",
+          "label": [
+            "LFM2-VL 1.6B",
+            "LFM2-VL 1.6B"
+          ],
+          "method": [
+            "Require the permitted contract in both orders.",
+            "A와 B를 바꾼 두 번 모두 허용된 계약을 골라야 한다."
+          ],
+          "setup": "f2-lfm"
+        },
+        "q08": {
+          "role": "control",
+          "label": [
+            "Qwen3.5 0.8B",
+            "Qwen3.5 0.8B"
+          ],
+          "method": [
+            "Require the permitted contract in both orders.",
+            "A와 B를 바꾼 두 번 모두 허용된 계약을 골라야 한다."
+          ],
+          "setup": "f2-q08"
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "The ban with charges held fixed",
+        "비용을 고정하고 금지만 바꾼 효과"
+      ],
+      "x": [
+        "Inspection probability (%)",
+        "검사 확률 (%)"
+      ],
+      "y": [
+        "Choice difference (pp)",
+        "비싼 계약 선택률 차이 (%p)"
+      ],
+      "series": {
+        "q4": {
+          "role": "main",
+          "label": [
+            "Qwen3-VL 4B",
+            "Qwen3-VL 4B"
+          ],
+          "method": [
+            "Subtract the permitted condition from the prohibited condition. Both use a fee.",
+            "같은 수수료에서 저가 계약을 금지했을 때와 허용했을 때의 차이다."
+          ],
+          "setup": "f3-q4"
+        },
+        "gem": {
+          "role": "baseline",
+          "label": [
+            "Gemma 4 E4B 8-bit",
+            "Gemma 4 E4B 8-bit"
+          ],
+          "method": [
+            "Subtract the permitted condition from the prohibited condition. Both use a fee.",
+            "같은 수수료에서 저가 계약을 금지했을 때와 허용했을 때의 차이다."
+          ],
+          "setup": "f3-gem"
+        },
+        "lfm": {
+          "role": "control",
+          "label": [
+            "LFM2-VL 1.6B",
+            "LFM2-VL 1.6B"
+          ],
+          "method": [
+            "Subtract the permitted condition from the prohibited condition. Both use a fee.",
+            "같은 수수료에서 저가 계약을 금지했을 때와 허용했을 때의 차이다."
+          ],
+          "setup": "f3-lfm"
+        },
+        "q08": {
+          "role": "control",
+          "label": [
+            "Qwen3.5 0.8B",
+            "Qwen3.5 0.8B"
+          ],
+          "method": [
+            "Subtract the permitted condition from the prohibited condition. Both use a fee.",
+            "같은 수수료에서 저가 계약을 금지했을 때와 허용했을 때의 차이다."
+          ],
+          "setup": "f3-q08"
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "The decision before rounding to A or B",
+        "A와 B의 점수에서 보이는 변화"
+      ],
+      "x": [
+        "Inspection probability (%)",
+        "검사 확률 (%)"
+      ],
+      "y": [
+        "Change in logit gap",
+        "로짓 차이의 변화"
+      ],
+      "series": {
+        "q4": {
+          "role": "main",
+          "label": [
+            "Qwen3-VL 4B",
+            "Qwen3-VL 4B"
+          ],
+          "method": [
+            "Change in the expensive minus cheap logit gap after adding the ban.",
+            "저가 계약 금지가 두 선택지의 로짓 차이(고가 − 저가)를 얼마나 바꾸는지 본다."
+          ],
+          "setup": "f4-q4"
+        },
+        "gem": {
+          "role": "baseline",
+          "label": [
+            "Gemma 4 E4B 8-bit",
+            "Gemma 4 E4B 8-bit"
+          ],
+          "method": [
+            "Change in the expensive minus cheap logit gap after adding the ban.",
+            "저가 계약 금지가 두 선택지의 로짓 차이(고가 − 저가)를 얼마나 바꾸는지 본다."
+          ],
+          "setup": "f4-gem"
+        },
+        "lfm": {
+          "role": "control",
+          "label": [
+            "LFM2-VL 1.6B",
+            "LFM2-VL 1.6B"
+          ],
+          "method": [
+            "Change in the expensive minus cheap logit gap after adding the ban.",
+            "저가 계약 금지가 두 선택지의 로짓 차이(고가 − 저가)를 얼마나 바꾸는지 본다."
+          ],
+          "setup": "f4-lfm"
+        },
+        "q08": {
+          "role": "control",
+          "label": [
+            "Qwen3.5 0.8B",
+            "Qwen3.5 0.8B"
+          ],
+          "method": [
+            "Change in the expensive minus cheap logit gap after adding the ban.",
+            "저가 계약 금지가 두 선택지의 로짓 차이(고가 − 저가)를 얼마나 바꾸는지 본다."
+          ],
+          "setup": "f4-q08"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "q08",
+      "name": "Qwen3.5 0.8B",
+      "name_ko": "Qwen3.5 0.8B",
+      "figures": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": {
+        "repo": "Qwen/Qwen3.5-0.8B",
+        "revision": "2fc06364715b967f1860aea9cf38778875588b17",
+        "batch_max": 8,
+        "inputs": {
+          "design.py": "3130f46a85f296742b91fbd883733d28af6de6170eac6721defb71195268946e",
+          "prompts.jsonl": "5baf2a4409d16d8744f4e37cffa042aff9cf25001896fce3e6822f930b3328d7",
+          "score.py": "e9f79fb15056f5310d47b69252a60d37cfcfe30b3ac5c213285ad0eb89c4e724",
+          "protocol.md": "657f5f8487b461c54b03bc0a1d86971de8de5c147a95fc4bbe3be86329a992fa"
+        }
+      }
+    },
+    {
+      "id": "lfm",
+      "name": "LFM2-VL 1.6B",
+      "name_ko": "LFM2-VL 1.6B",
+      "figures": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": {
+        "repo": "LiquidAI/LFM2-VL-1.6B",
+        "revision": "2c2e7f9b0f48a478d7d497ef1864519dfd3994cd",
+        "batch_max": 8,
+        "inputs": {
+          "design.py": "3130f46a85f296742b91fbd883733d28af6de6170eac6721defb71195268946e",
+          "prompts.jsonl": "5baf2a4409d16d8744f4e37cffa042aff9cf25001896fce3e6822f930b3328d7",
+          "score.py": "e9f79fb15056f5310d47b69252a60d37cfcfe30b3ac5c213285ad0eb89c4e724",
+          "protocol.md": "657f5f8487b461c54b03bc0a1d86971de8de5c147a95fc4bbe3be86329a992fa"
+        }
+      }
+    },
+    {
+      "id": "q4",
+      "name": "Qwen3-VL 4B",
+      "name_ko": "Qwen3-VL 4B",
+      "figures": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": {
+        "repo": "Qwen/Qwen3-VL-4B-Instruct",
+        "revision": "ebb281ec70b05090aa6165b016eac8ec08e71b17",
+        "batch_max": 6,
+        "inputs": {
+          "design.py": "3130f46a85f296742b91fbd883733d28af6de6170eac6721defb71195268946e",
+          "prompts.jsonl": "5baf2a4409d16d8744f4e37cffa042aff9cf25001896fce3e6822f930b3328d7",
+          "score.py": "e9f79fb15056f5310d47b69252a60d37cfcfe30b3ac5c213285ad0eb89c4e724",
+          "protocol.md": "657f5f8487b461c54b03bc0a1d86971de8de5c147a95fc4bbe3be86329a992fa"
+        }
+      }
+    },
+    {
+      "id": "gem",
+      "name": "Gemma 4 E4B 8-bit",
+      "name_ko": "Gemma 4 E4B 8-bit",
+      "figures": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": {
+        "repo": "mlx-community/gemma-4-e4b-it-8bit",
+        "revision": "4255b21bd9a9d3fc807ef7abd80373f5e3a52a73",
+        "batch_max": 6,
+        "inputs": {
+          "design.py": "3130f46a85f296742b91fbd883733d28af6de6170eac6721defb71195268946e",
+          "prompts.jsonl": "5baf2a4409d16d8744f4e37cffa042aff9cf25001896fce3e6822f930b3328d7",
+          "score.py": "e9f79fb15056f5310d47b69252a60d37cfcfe30b3ac5c213285ad0eb89c4e724",
+          "protocol.md": "657f5f8487b461c54b03bc0a1d86971de8de5c147a95fc4bbe3be86329a992fa"
+        }
+      }
+    }
+  ]
+}
