@@ -1,0 +1,14 @@
+#comparison { font-variant-numeric:tabular-nums; border-block:1px solid var(--fig-gray); padding:15px 0; color:var(--fig-ink) }
+#comparison .case-heading, #comparison .case-ref { display:flex; justify-content:space-between; line-height:1.4; font-size:15px }
+#comparison .case-ref { align-items:center; justify-content:flex-end; gap:9px }
+#comparison .case-ref::before { content:""; height:15px; width:2px; background:var(--fig-ink) }
+#comparison .case { display:grid; grid-template-columns: min(42%,200px) 1fr 3em; align-items:center; gap:12px; margin:20px 0 }
+#comparison .case b { text-align:right; color:var(--fig-accent) }
+#comparison .cells { display:grid;grid-template-columns:repeat(3,1fr); gap:3px; text-align:center }
+#comparison .cells span { background:var(--fig-panel); padding:4px 0 }
+#comparison .cells .hit { color:var(--fig-accent); background:var(--fig-accent-wash); font-weight:700; box-shadow:inset 0 -2px var(--fig-accent) }
+#comparison .axis { height:2px;background:var(--fig-gray);position:relative }
+#comparison .axis::after { content:"";position:absolute;left:var(--ref);top:-19px;height:40px;width:2px;background:var(--fig-ink) }
+#comparison .axis i { position:absolute;top:-3px;left:0;height:8px;background:var(--fig-accent) }
+#comparison .axis i::after { content:"";position:absolute;right:-5px;top:-1px;width:10px;height:10px;transform:rotate(45deg);background:var(--fig-accent) }
+@media(max-width:480px) { #comparison .case { font-size:14px; gap:8px } #comparison .case-ref, #comparison .case-heading { font-size:13px } }

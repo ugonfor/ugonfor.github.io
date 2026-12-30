@@ -1,0 +1,51 @@
+.experiment .lc-heading,.experiment .lc-options { display:flex; justify-content:space-between;align-items:center;flex-wrap:wrap;gap:6px 18px;margin:6px 0 12px }
+.experiment .lc-heading { font-weight:700; line-height:1.35 }
+.experiment .lc-heading small,.experiment .lc-foot,.experiment .lc-options { color:var(--fig-muted);font-size:14px;font-weight:400;line-height:1.5 }
+.experiment .lc-foot { margin:0 }
+.experiment .lc-options { justify-content:flex-start }
+.experiment .lc-legend {display:grid;grid-template-columns:repeat(3,1fr);font-size:14px;line-height:1.4;text-align:center;border-block:1px solid var(--fig-gray);padding:9px 0;margin:0 0 10px}
+.experiment .lc-legend strong {display:block;font-size:21px;line-height:1.3;font-variant-numeric:tabular-nums}
+.experiment .series::before { content:"";display:inline-block;width:18px;margin:0 6px 4px 0;border-top:2px solid var(--fig-ink) }
+.experiment .s1::before {border-top:2px dashed var(--fig-accent)}
+.experiment .s2::before {border-top:3px solid var(--fig-axis)}
+.experiment .s1+strong,.lc-highlight { color:var(--fig-accent) }
+.experiment .lc-controls {margin-block:12px; min-width:0}
+.experiment .lc-controls output { min-width:9ch; text-align:right }
+.experiment .lc-controls button { min-width:4.8em; min-height:34px }
+.experiment .lc-controls button:last-child {min-width:auto}
+.experiment .lc-table table {width:100%;font-size:15px;margin:0 0 10px}
+.experiment .lc-table th[scope="row"] {font-weight:400;text-align:left;white-space:nowrap}
+.experiment .lc-table caption {text-align:left; font-weight:600; line-height:1.45; padding:8px 0}
+.experiment .lc-table tbody tr:last-child {border-bottom:1px solid var(--fig-gray)}
+.experiment .lc-table tbody tr:last-child :is(th,td) {padding-bottom:8px}
+.experiment :is(#moving,#static-plot) text {fill:var(--fig-ink);font-size:13px}
+.experiment .lc-table thead th { vertical-align:bottom }
+@media(max-width:550px) {
+  .experiment .lc-legend { font-size:12px }
+  .experiment .lc-legend strong {font-size:18px}
+  .experiment .series::before {width:12px;margin-right:4px}
+  .experiment .lc-controls {display:grid;grid-template-columns:auto 1fr auto}
+  .experiment .lc-controls input {grid-row:2;grid-column:1/-1;margin:4px 0 6px}
+  .experiment .lc-controls label {text-align:center}
+  .experiment .lc-table .exp-data {font-size:13px}
+  .experiment .lc-options {gap:6px 12px}
+  .experiment .lc-controls output {min-width:8ch}
+  .experiment .lc-controls label:first-child {grid-column:1/3;text-align:left}
+}
+@media(max-width:365px) { .experiment .lc-legend {font-size:11px} .experiment .lc-controls {column-gap:3px} }
+.experiment #proof-output th[scope="row"] {white-space:normal;overflow-wrap:anywhere}
+@media (max-width:410px) {
+  .experiment #known .lc-table :is(table,tbody,tr,caption) {display:block}
+  .experiment #known .lc-table thead {position:absolute;width:1px;height:1px;clip-path:inset(100%);overflow:hidden}
+  .experiment #known .lc-table tr {border-top:1px solid var(--fig-gray);padding:5px 0}
+  .experiment #known .lc-table th[scope="row"] {display:block;border:none;font-size:14px}
+  .experiment #known .lc-table tbody td {display:flex;justify-content:space-between;border:none;padding:1px 2px}
+  .experiment #known .lc-table td::before { content:attr(data-field);color:var(--fig-muted) }
+  .experiment #known .lc-table caption {width:100%;text-align:left}
+  .experiment :is(#teacher,#shifts) .lc-table thead th {overflow-wrap:normal;word-break:normal;white-space:normal}
+  .experiment #teacher .lc-table th[scope="row"] {white-space:normal}
+}
+@media(max-width:355px) {
+  .experiment :is(#teacher,#shifts) .lc-table .exp-data {font-size:12px}
+  .experiment :is(#teacher,#shifts) .lc-table .exp-data :is(td,th) {padding-inline:1px}
+}

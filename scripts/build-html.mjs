@@ -266,6 +266,7 @@ function scanPosts() {
           url,
           slug,
           layout: data.layout,
+          notebookFor: data.notebookFor,
           keepDatedUrl: data.keepDatedUrl === true,
           reproduction: data.reproduction === true,
           subtitle: data.subtitle,
@@ -601,7 +602,8 @@ writeDist("playground/index.html", buildPlaygroundPage());
 // 4. Scan and build posts
 console.log("[3/5] Scanning posts...");
 // Only curated posts are published. Other drafts and retired logs stay in source control.
-const posts = scanPosts().filter((post) => post.listed);
+const scanned = scanPosts();
+const posts = scanned.filter((post) => post.listed && !post.notebookFor);
 console.log(`     Found ${posts.length} posts`);
 
 // 5. Build individual post pages
@@ -637,6 +639,23 @@ if (indexPath && (!/^\/[a-z0-9][a-z0-9_-]*\/$/.test(indexPath) ||
 }
 const tools = notebookTools(indexPath, process.env.NOTEBOOK_TOOLS_KEY);
 buildExperiments(experiments, renderLayout, writeDist, indexPath, tools);
+
+// A companion stays out of public writing, navigation, the sitemap and the
+// notebook's experiment count. Its only entry point is the parent experiment.
+for (const note of scanned.filter(post => post.notebookFor !== undefined)) {
+  const parent = experiments.find(post => post.listed && post.slug === note.notebookFor);
+  if (!parent || note.listed || note.layout !== "essay" ||
+      dirname(note.srcPath) !== dirname(parent.srcPath) ||
+      !existsSync(note.srcPath.replace(/\.md$/, ".ko.md"))) {
+    throw new Error("Expected an unlisted bilingual note for a published experiment.");
+  }
+  const url = `/experiments/${parent.slug}/note/`;
+  if (existsSync(join(DIST, url))) throw new Error("Duplicate notebook note.");
+  // Use the final essay typography, with the experiment's privacy headers.
+  const html = techPage({...note, url, listed:true},
+    (content, options) => renderLayout(content, {...options, unlisted:true}));
+  writeDist(url.slice(1) + "index.html", html);
+}
 
 // Only advertise public pages that the builder actually publishes.
 // Keep these exclusions aligned with the existing robots.txt crawl policy.
