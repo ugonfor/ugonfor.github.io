@@ -1,0 +1,540 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 2,
+  "figures": {
+    "1": {
+      "title": [
+        "One training file for four networks",
+        "네 모델에 같은 파일을 준 결과"
+      ],
+      "x": [
+        "Photos (thousands)",
+        "사진 수 (천 장)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "avg": {
+          "role": "main",
+          "label": [
+            "Avg CNN",
+            "평균 풀링 CNN"
+          ],
+          "method": [
+            "Pool by averaging in two convolutional blocks.",
+            "두 합성곱 블록에서 평균 풀링을 쓴다."
+          ]
+        },
+        "res": {
+          "role": "control",
+          "label": [
+            "Residual CNN",
+            "잔차 CNN"
+          ],
+          "method": [
+            "Use two residual blocks with max pooling.",
+            "잔차 블록 두 개와 최대 풀링을 쓴다."
+          ]
+        },
+        "dense": {
+          "role": "control",
+          "label": [
+            "MLP",
+            "MLP"
+          ],
+          "method": [
+            "Flatten each image before a fully connected hidden layer.",
+            "이미지를 한 줄로 펼쳐 완전연결 은닉층에 넣는다."
+          ]
+        },
+        "mix": {
+          "role": "baseline",
+          "label": [
+            "Mixer",
+            "Mixer"
+          ],
+          "method": [
+            "Mix 16 image patches along spatial and channel axes.",
+            "패치 16개를 공간과 채널 방향으로 섞는다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Storage and loss across four networks",
+        "네 모델의 저장량과 최대 하락폭"
+      ],
+      "x": [
+        "File size (kB, 1,000 bytes)",
+        "파일 크기 (kB, 1,000바이트)"
+      ],
+      "y": [
+        "Largest drop (percentage points)",
+        "최대 하락폭 (%p)"
+      ],
+      "series": {
+        "thin": {
+          "role": "control",
+          "label": [
+            "12 wide",
+            "12칸"
+          ],
+          "method": [
+            "Keep a 12 × 12 block of luma coefficients at quantization step 60.",
+            "밝기 계수 12 × 12개를 남기고 양자화 간격을 60로 둔다."
+          ]
+        },
+        "light": {
+          "role": "control",
+          "label": [
+            "16 wide",
+            "16칸"
+          ],
+          "method": [
+            "Keep a 16 × 16 block of luma coefficients at quantization step 34.",
+            "밝기 계수 16 × 16개를 남기고 양자화 간격을 34로 둔다."
+          ]
+        },
+        "medium": {
+          "role": "main",
+          "label": [
+            "22 wide",
+            "22칸"
+          ],
+          "method": [
+            "Keep a 22 × 22 block of luma coefficients at quantization step 22.",
+            "밝기 계수 22 × 22개를 남기고 양자화 간격을 22로 둔다."
+          ]
+        },
+        "high": {
+          "role": "baseline",
+          "label": [
+            "32 wide",
+            "32칸"
+          ],
+          "method": [
+            "Keep a 32 × 32 block of luma coefficients at quantization step 12.",
+            "밝기 계수 32 × 32개를 남기고 양자화 간격을 12로 둔다."
+          ]
+        },
+        "random": {
+          "role": "control",
+          "label": [
+            "Random · 22",
+            "무작위 22칸"
+          ],
+          "method": [
+            "Uniformly draw 1,500 photos from each class and use the same 22 × 22 block.",
+            "클래스별로 1,500장을 무작위로 뽑아 같은 22 × 22 블록을 쓴다."
+          ]
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Training a CNN on 32 × 32 images",
+        "32 × 32 사진으로 학습한 CNN"
+      ],
+      "x": [
+        "Training updates",
+        "가중치 갱신 횟수"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "full": {
+          "role": "baseline",
+          "label": [
+            "All originals",
+            "원본 전체"
+          ],
+          "method": [
+            "Train on all 50,000 uncompressed photos.",
+            "압축하지 않은 원본 사진 5만 장으로 학습한다."
+          ]
+        },
+        "s5000": {
+          "role": "control",
+          "label": [
+            "5k · 12",
+            "5,000장 · 12"
+          ],
+          "method": [
+            "Decode 5,000 photos from a 261,626-byte file and train at full resolution.",
+            "261,626바이트에서 5,000장을 복원해 원본 해상도로 학습한다."
+          ]
+        },
+        "m15000": {
+          "role": "control",
+          "label": [
+            "15k · 22",
+            "15,000장 · 22"
+          ],
+          "method": [
+            "Decode 15,000 photos from a 2,844,785-byte file and train at full resolution.",
+            "2,844,785바이트에서 15,000장을 복원해 원본 해상도로 학습한다."
+          ]
+        },
+        "r15000": {
+          "role": "main",
+          "label": [
+            "Random 15k",
+            "무작위 15,000장"
+          ],
+          "method": [
+            "Decode 15,000 photos from a 2,850,144-byte file and train at full resolution.",
+            "2,850,144바이트에서 15,000장을 복원해 원본 해상도로 학습한다."
+          ]
+        },
+        "h15000": {
+          "role": "control",
+          "label": [
+            "15k · 32",
+            "15,000장 · 32"
+          ],
+          "method": [
+            "Decode 15,000 photos from a 5,414,538-byte file and train at full resolution.",
+            "5,414,538바이트에서 15,000장을 복원해 원본 해상도로 학습한다."
+          ]
+        },
+        "h50000": {
+          "role": "control",
+          "label": [
+            "50k · 32",
+            "50,000장 · 32"
+          ],
+          "method": [
+            "Decode 50,000 photos from a 18,082,279-byte file and train at full resolution.",
+            "18,082,279바이트에서 50,000장을 복원해 원본 해상도로 학습한다."
+          ]
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "Storage and loss across all five networks",
+        "다섯 모델의 저장량과 최대 하락폭"
+      ],
+      "x": [
+        "File size (kB, 1,000 bytes)",
+        "파일 크기 (kB, 1,000바이트)"
+      ],
+      "y": [
+        "Largest drop (percentage points)",
+        "최대 하락폭 (%p)"
+      ],
+      "series": {
+        "thin": {
+          "role": "control",
+          "label": [
+            "12 wide",
+            "12칸"
+          ],
+          "method": [
+            "Keep a 12 × 12 block of luma coefficients at quantization step 60.",
+            "밝기 계수 12 × 12개를 남기고 양자화 간격을 60로 둔다."
+          ]
+        },
+        "light": {
+          "role": "control",
+          "label": [
+            "16 wide",
+            "16칸"
+          ],
+          "method": [
+            "Keep a 16 × 16 block of luma coefficients at quantization step 34.",
+            "밝기 계수 16 × 16개를 남기고 양자화 간격을 34로 둔다."
+          ]
+        },
+        "medium": {
+          "role": "main",
+          "label": [
+            "22 wide",
+            "22칸"
+          ],
+          "method": [
+            "Keep a 22 × 22 block of luma coefficients at quantization step 22.",
+            "밝기 계수 22 × 22개를 남기고 양자화 간격을 22로 둔다."
+          ]
+        },
+        "high": {
+          "role": "baseline",
+          "label": [
+            "32 wide",
+            "32칸"
+          ],
+          "method": [
+            "Keep a 32 × 32 block of luma coefficients at quantization step 12.",
+            "밝기 계수 32 × 32개를 남기고 양자화 간격을 12로 둔다."
+          ]
+        },
+        "random": {
+          "role": "control",
+          "label": [
+            "Random · 22",
+            "무작위 22칸"
+          ],
+          "method": [
+            "Uniformly draw 1,500 photos from each class and use the same 22 × 22 block.",
+            "클래스별로 1,500장을 무작위로 뽑아 같은 22 × 22 블록을 쓴다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "paired",
+      "name": "Five learners, 13 packets and the originals",
+      "name_ko": "다섯 모델에서 파일 13개와 원본 비교",
+      "figures": [
+        1,
+        2,
+        3,
+        4
+      ],
+      "params": {
+        "architectures": [
+          "avg",
+          "res",
+          "dense",
+          "mix",
+          "native"
+        ],
+        "seeds": {
+          "avg": [
+            22001,
+            22002,
+            22003,
+            22004,
+            22005,
+            22006,
+            22007,
+            22008,
+            22009,
+            22010,
+            22011,
+            22012,
+            22013,
+            22014,
+            22015,
+            22016,
+            22017,
+            22018,
+            22019,
+            22020
+          ],
+          "res": [
+            22001,
+            22002,
+            22003,
+            22004,
+            22005,
+            22006,
+            22007,
+            22008,
+            22009,
+            22010,
+            22011,
+            22012,
+            22013,
+            22014,
+            22015,
+            22016,
+            22017,
+            22018,
+            22019,
+            22020
+          ],
+          "dense": [
+            22001,
+            22002,
+            22003,
+            22004,
+            22005,
+            22006,
+            22007,
+            22008,
+            22009,
+            22010,
+            22011,
+            22012,
+            22013,
+            22014,
+            22015,
+            22016,
+            22017,
+            22018,
+            22019,
+            22020
+          ],
+          "mix": [
+            22001,
+            22002,
+            22003,
+            22004,
+            22005,
+            22006,
+            22007,
+            22008,
+            22009,
+            22010,
+            22011,
+            22012,
+            22013,
+            22014,
+            22015,
+            22016,
+            22017,
+            22018,
+            22019,
+            22020,
+            22021,
+            22022,
+            22023,
+            22024,
+            22025,
+            22026,
+            22027,
+            22028,
+            22029,
+            22030,
+            22031,
+            22032,
+            22033,
+            22034,
+            22035,
+            22036,
+            22037,
+            22038,
+            22039,
+            22040
+          ],
+          "native": [
+            22001,
+            22002,
+            22003,
+            22004,
+            22005,
+            22006,
+            22007,
+            22008,
+            22009,
+            22010,
+            22011,
+            22012,
+            22013,
+            22014,
+            22015,
+            22016,
+            22017,
+            22018,
+            22019,
+            22020
+          ]
+        },
+        "trace": [
+          100,
+          400,
+          1000
+        ],
+        "steps": 1000,
+        "batch": 64,
+        "keys": [
+          "full",
+          "s5000",
+          "m15000",
+          "r15000",
+          "l5000",
+          "m5000",
+          "h15000",
+          "m30000",
+          "h50000",
+          "s0500",
+          "s1500",
+          "l15000",
+          "h30000",
+          "m50000"
+        ],
+        "groups": {
+          "thin": [
+            "s0500",
+            "s1500",
+            "s5000"
+          ],
+          "light": [
+            "l5000",
+            "l15000"
+          ],
+          "medium": [
+            "m5000",
+            "m15000",
+            "m30000",
+            "m50000"
+          ],
+          "high": [
+            "h15000",
+            "h30000",
+            "h50000"
+          ],
+          "random": [
+            "r15000"
+          ]
+        },
+        "native_curves": [
+          "full",
+          "s5000",
+          "m15000",
+          "r15000",
+          "h15000",
+          "h50000"
+        ],
+        "primary_pp": 1.0,
+        "tolerances": [
+          0.5,
+          1.0,
+          2.0,
+          5.0
+        ],
+        "alpha": 0.05,
+        "family": 13,
+        "lock": {
+          "learner.py": "1513e83af93a63358f0f1b62853db13fe1d30d68be66cebc99993597e9e41584",
+          "students.py": "5cd2456a1f8bc2b2906078a2004d547c941ee4190e8ac2c657cf0ad089b80a92",
+          "native.py": "87b1800510dc95d15034b6ef8681954ad34f21417c8141e7ac55ead376f110ae",
+          "pack.py": "8504cb78f71637d231b88e655de3c84f2c6afcefe123378478b87c92379f5d80",
+          "unpack.py": "34617631aca4f9df8abde6a461eef10f81665e853845410b3b81170bb3c2f6ec",
+          "bits.c": "2352170bd578cc06178ec4726e66caf2953f299b5318df1c073c1fe6ef650723",
+          "reader.py": "863911714d136f94d77f2c6123ae438c82e474a860e6582acb902fe1e02526dc",
+          "rank.py": "f64833d9d519706eba3b1c2a0e3c7dc485f95d7a82526a0c235f60e24955b06e",
+          "build_files.py": "6b6265a543ced913ddccc10913283106c2367d46fcdd3fbdaad0a47b50bfabd3",
+          "develop.py": "4e9b74be1fbb75f5e64d3b3753ab5c666bd409ff1084cf3d38659d698e27568a",
+          "resolution.py": "837ddd5312722191cc26d7e4df67cfea66bc8ad6750da6a34f648ef2b1df0de2",
+          "protocol.py": "46295b49e06361338d59f7e2b38d5a0a8fbcb0456ef645f412bc8c724d0b1432",
+          "packets/manifest.json": "613f4f35bd211ed8ff1a92ae589a1969f179aa703baae6d93d2814529efa5ed5"
+        },
+        "protocol": "b86031c8b5f2f40ec4957e3c1e74ecfd0020acfd3f0da9019b5d04c738319341",
+        "packet_sha": {
+          "s0500": "f1c64a1dffcaeda1dfd1d266bca8f84b7d195e3448aa3ebf150a375ff2afcaaf",
+          "s1500": "77540e5213abdfe6df488df74e04728322fbec4b532a1294900b2f01e76c6c62",
+          "s5000": "6e300226b3c3b49f693a65261e9cd470e5ffe7b39faa73d16c2bc77da9a84a8c",
+          "l5000": "e3b9fcd011c593eb434f564d948e228c2b562cc7ef8385f5a0fb691e601228ee",
+          "l15000": "961e69c96ea58b82628efe1c204761d61d29cfc0a16b8ecb38c6b2d6168a103d",
+          "m5000": "708d09a6d89803f1c78c632cfc4ce3dd1f7279891c2a2ff165fbd9e8a63dd173",
+          "m15000": "22bb9c03cf7273205d20b8aa7c30c666c5b31c2eaceecfade03b24e82a516710",
+          "m30000": "f4a126894f3cb28d12822d31ef6718416e60eda53aab15cd3702f97adc9890bd",
+          "m50000": "97ca9fcea4220b3467c6c30c50a469bc7393fbf13efccdeb8e3d5eb59a22193a",
+          "h15000": "e3de5eb6b1ed37bb6b834e9929517425067125abec9fed3ace208e851f47c3ce",
+          "h30000": "943e8665caecadaf0f006adc105419e5e080b42cab37cae2d455eceb03684f81",
+          "h50000": "bd3b4e21d2bbe89906e86a3671cbebab534246889b2250d3093f914d9104286b",
+          "r15000": "d47b96fded4197703976d2fca9afa39b6fa1bcc416b42eaf40281833d56456bc"
+        }
+      }
+    }
+  ]
+}

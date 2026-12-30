@@ -1,0 +1,16 @@
+<section class="ci" id="ci-transfer" aria-label="Six-layer CNN at 32 × 32">
+<div class="ci-single"><strong>Six-layer CNN at 32 × 32</strong><span>Test accuracy (%)</span></div>
+<div class="ci-t-head"><span>Training file</span><span>1,000</span><span>3,000</span><span>6,000</span><span>Drop pp</span></div>
+<div class="ci-t-row" data-key="full"><span>Originals</span><span>73.84</span><span>81.83</span><span>85.43</span><span>—</span></div>
+<div class="ci-t-row ci-t-choice" data-key="u15h"><span>5,128,505 B</span><span>71.22</span><span>79.34</span><span>81.59</span><span>3.832</span></div>
+<div class="ci-t-row" data-key="m50000"><span>8,988,472 B</span><span>71.12</span><span>79.34</span><span>83.03</span><span>2.398</span></div>
+<div class="ci-t-row ci-t-choice" data-key="q27"><span>12,426,093 B</span><span>72.65</span><span>80.35</span><span>84.16</span><span>1.268</span></div>
+<div class="ci-t-row" data-key="h50000"><span>17,055,743 B</span><span>72.28</span><span>81.22</span><span>84.65</span><span>0.778</span></div>
+<div class="ci-note">Blue marks the two files selected from 19 by mean and upper limit. Sizes use the shorter encoding. The final column gives the drop from training on the originals at 6,000 updates.</div>
+<details><summary>All five paired drops and intervals</summary>
+<div class="ci-note">Each row lists paired losses for seeds 24001 to 24005. The 95% t intervals are two-sided. The one-sided limits use tail area 0.05/3 for the first comparison and 0.05/2 for the two files in blue. Both checks reuse the same original-data fits.</div>
+<div class="ci-h-seed"><b>5,128,505 B</b><div>95% interval [3.284, 4.380] pp · Upper limit 4.380 pp</div><div>+3.33　+4.50　+3.86　+3.91　+3.56</div></div>
+<div class="ci-h-seed"><b>8,988,472 B</b><div>95% interval [2.021, 2.775] pp · Upper limit 2.831 pp</div><div>+2.10　+2.63　+2.08　+2.75　+2.43</div></div>
+<div class="ci-h-seed"><b>12,426,093 B</b><div>95% interval [0.705, 1.831] pp · Upper limit 1.831 pp</div><div>+0.63　+1.86　+1.08　+1.35　+1.42</div></div>
+<div class="ci-h-seed"><b>17,055,743 B</b><div>95% interval [0.475, 1.081] pp · Upper limit 1.126 pp</div><div>+0.94　+1.12　+0.67　+0.53　+0.63</div></div>
+</details></section>

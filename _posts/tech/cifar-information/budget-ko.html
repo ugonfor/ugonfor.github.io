@@ -1,0 +1,24 @@
+<section id="ci-budget" class="ci" aria-label="허용 하락폭에 따른 파일 크기">
+  <div class="ci-tools">
+    <label>모델 <select class="ci-group"></select></label>
+    <label>허용 하락폭 <select class="ci-tol"></select></label>
+  </div>
+  <div class="ci-tools ci-coding">
+    <label>비교할 파일 <select class="ci-format"><option value="b">처음 13개 · 기본 부호화</option><option value="c">처음 13개 · 재부호화</option><option value="all">전체 19개 · 재부호화</option></select></label>
+    <label class="ci-bill"><input type="checkbox" class="ci-reader">복원기 소스 포함</label>
+  </div>
+  <div class="ci-minima" aria-live="polite">
+    <div><span>평균 하락폭 기준</span><strong>—</strong><span></span></div>
+    <div><span>불확실성까지 반영</span><strong>—</strong><span></span></div>
+  </div>
+  <div class="ci-scope"></div>
+  <div class="ci-lines" role="group" aria-label="파일 선택"></div>
+  <div class="ci-key">✓ 상한도 통과　○ 평균만 통과　– 둘 다 초과. 행을 누르면 모델별 결과를 볼 수 있다.</div>
+  <div class="ci-picked"></div>
+  <div class="ci-rows" role="group" aria-label="모델 선택"></div>
+  <div class="ci-note">하락폭이 음수면 정확도가 올랐다. 통과 여부는 반올림하기 전 값으로 판정했다.</div>
+  <details class="ci-deep">
+    <summary>어떤 예측이 달라졌을까?</summary>
+    <div class="ci-breakdown"></div>
+  </details>
+</section>

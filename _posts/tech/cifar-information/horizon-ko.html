@@ -1,0 +1,23 @@
+<section class="ci" id="ci-horizon" aria-label="학습 횟수에 따른 정확도 하락폭">
+<div class="ci-single"><strong>학습 횟수에 따른 정확도 하락폭 (%p)</strong><span>시드 8쌍</span></div>
+<div class="ci-h-head"><span>학습 파일</span><span></span><span>1,000회</span><span>8,000회</span></div>
+<div class="ci-h-row"><span>5천 장 · 12칸</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:21.50000%;width:75.95833%"></span><i style="left:21.50000%"></i><b style="left:97.45833%"></b></div>
+<span>0.645</span><strong>2.924</strong></div>
+<div class="ci-h-row"><span>1만 5천 장 · 22칸</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:7.66667%;width:53.25000%"></span><i style="left:7.66667%"></i><b style="left:60.91667%"></b></div>
+<span>0.230</span><strong>1.828</strong></div>
+<div class="ci-h-row"><span>1만 5천 장 · 무작위 22칸</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:8.95833%;width:6.50000%"></span><i style="left:8.95833%"></i><b style="left:15.45833%"></b></div>
+<span>0.269</span><strong>0.464</strong></div>
+<div class="ci-h-row"><span>5만 장 · 32칸</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:0.87500%;width:1.33333%"></span><i style="left:2.20833%"></i><b style="left:0.87500%"></b></div>
+<span>0.066</span><strong>0.026</strong></div>
+<div class="ci-note">빈 원은 1,000회, 채운 원은 8,000회다. 세로선은 1%p 하락을 뜻한다. 학습 횟수별로 원본 기준을 따로 뒀다.</div>
+<details><summary>시드별 하락폭 변화와 구간</summary>
+<div class="ci-note">8,000회 하락폭에서 1,000회 하락폭을 뺐다. 각 줄은 시드 23001~23008 순서다. 구간은 다중 비교 보정 없이 짝지은 차이로 계산한 양측 t 구간이다.</div>
+<div class="ci-h-seed"><b>5천 장 · 12칸</b><div>하락폭 변화 +2.279%p · 95% 구간 [+1.715, +2.843]%p</div><div>+2.27　+2.67　+1.72　+2.13　+1.14　+2.55　+3.43　+2.32</div></div>
+<div class="ci-h-seed"><b>1만 5천 장 · 22칸</b><div>하락폭 변화 +1.598%p · 95% 구간 [+0.996, +2.199]%p</div><div>+1.75　+2.21　+2.58　+0.34　+1.14　+1.72　+1.05　+1.99</div></div>
+<div class="ci-h-seed"><b>1만 5천 장 · 무작위 22칸</b><div>하락폭 변화 +0.195%p · 95% 구간 [−0.647, +1.037]%p</div><div>+0.07　−0.74　+2.46　−0.17　−0.29　+0.53　+0.28　−0.58</div></div>
+<div class="ci-h-seed"><b>5만 장 · 32칸</b><div>하락폭 변화 −0.040%p · 95% 구간 [−0.388, +0.308]%p</div><div>+0.06　−0.35　+0.26　−0.12　−0.42　+0.82　−0.33　−0.24</div></div>
+</details></section>

@@ -1,0 +1,50 @@
+<section class="ci" id="ci-extra" aria-label="Six new files, five networks">
+<div class="ci-single"><strong>Six new files, five networks</strong><span>New seeds</span></div>
+<div class="ci-e-head"><span>Photos</span><span>Width</span><span>Bytes</span><span>Loss pp</span><span>Limit pp</span></div>
+<div class="ci-e-row"><span>15,000</span><span>32</span><span><span data-path="prefix/packets/u15h.c10c" class="ci-download">5,128,505</span></span><span>0.726</span><span>1.291</span></div>
+<div class="ci-e-row"><span>30,000</span><span>22</span><span><span data-path="prefix/packets/u30m.c10c" class="ci-download">5,398,568</span></span><span>1.447</span><span>2.161</span></div>
+<div class="ci-e-row"><span>30,000</span><span>32</span><span><span data-path="prefix/packets/u30h.c10c" class="ci-download">10,245,316</span></span><span>0.540</span><span>1.117</span></div>
+<div class="ci-e-row ci-split"><span>50,000</span><span>24</span><span><span data-path="precision/packets/q24.c10c" class="ci-download">10,300,724</span></span><span>0.877</span><span>1.125</span></div>
+<div class="ci-e-row"><span>50,000</span><span>27</span><span><span data-path="precision/packets/q27.c10c" class="ci-download">12,426,093</span></span><span>0.569</span><span>0.812</span></div>
+<div class="ci-e-row"><span>50,000</span><span>30</span><span><span data-path="precision/packets/q30.c10c" class="ci-download">14,938,990</span></span><span>0.296</span><span>0.595</span></div>
+<div class="ci-note">All files use the shorter encoding. The upper limit accounts for three files in each group separately. Both groups share the same original-data runs and 1,000 updates.</div>
+<details><summary>More photos or more detail per photo?</summary>
+<div class="ci-note">Test accuracy with 30,000 photos at width 22 minus 15,000 at width 32. Positive values favor more photos. Intervals are paired and unadjusted.</div>
+<div class="ci-e-delta"><span>Model</span><span>Change (pp)</span><span>95% interval (pp)</span></div>
+<div class="ci-e-delta"><span>Avg CNN</span><span>+0.02</span><span>[−0.22, +0.26]</span></div>
+<div class="ci-e-delta"><span>Residual CNN</span><span>+0.19</span><span>[−0.14, +0.53]</span></div>
+<div class="ci-e-delta"><span>MLP</span><span>+0.28</span><span>[−0.03, +0.59]</span></div>
+<div class="ci-e-delta"><span>Mixer</span><span>+0.12</span><span>[−0.25, +0.49]</span></div>
+<div class="ci-e-delta"><span>32 × 32 CNN</span><span>−0.72</span><span>[−1.21, −0.23]</span></div>
+</details><details><summary>Test accuracy by model (%)</summary>
+<div class="ci-h-seed"><b>Avg CNN · Originals 49.127%</b>
+<div class="ci-acc"><span>5,128,505 B</span><span>5,398,568 B</span><span>10,245,316 B</span></div>
+<div class="ci-acc ci-acc-values"><span>48.893%</span><span>48.915%</span><span>49.027%</span></div>
+<div class="ci-acc"><span>10,300,724 B</span><span>12,426,093 B</span><span>14,938,990 B</span></div>
+<div class="ci-acc ci-acc-values"><span>49.066%</span><span>49.108%</span><span>49.118%</span></div>
+</div>
+<div class="ci-h-seed"><b>Residual CNN · Originals 46.760%</b>
+<div class="ci-acc"><span>5,128,505 B</span><span>5,398,568 B</span><span>10,245,316 B</span></div>
+<div class="ci-acc ci-acc-values"><span>46.677%</span><span>46.871%</span><span>46.982%</span></div>
+<div class="ci-acc"><span>10,300,724 B</span><span>12,426,093 B</span><span>14,938,990 B</span></div>
+<div class="ci-acc ci-acc-values"><span>46.695%</span><span>46.656%</span><span>46.795%</span></div>
+</div>
+<div class="ci-h-seed"><b>MLP · Originals 36.027%</b>
+<div class="ci-acc"><span>5,128,505 B</span><span>5,398,568 B</span><span>10,245,316 B</span></div>
+<div class="ci-acc ci-acc-values"><span>35.678%</span><span>35.956%</span><span>35.988%</span></div>
+<div class="ci-acc"><span>10,300,724 B</span><span>12,426,093 B</span><span>14,938,990 B</span></div>
+<div class="ci-acc ci-acc-values"><span>35.841%</span><span>36.017%</span><span>36.103%</span></div>
+</div>
+<div class="ci-h-seed"><b>Mixer · Originals 40.555%</b>
+<div class="ci-acc"><span>5,128,505 B</span><span>5,398,568 B</span><span>10,245,316 B</span></div>
+<div class="ci-acc ci-acc-values"><span>40.138%</span><span>40.256%</span><span>40.278%</span></div>
+<div class="ci-acc"><span>10,300,724 B</span><span>12,426,093 B</span><span>14,938,990 B</span></div>
+<div class="ci-acc ci-acc-values"><span>40.434%</span><span>40.519%</span><span>40.432%</span></div>
+</div>
+<div class="ci-h-seed"><b>32 × 32 CNN · Originals 62.809%</b>
+<div class="ci-acc"><span>5,128,505 B</span><span>5,398,568 B</span><span>10,245,316 B</span></div>
+<div class="ci-acc ci-acc-values"><span>62.083%</span><span>61.362%</span><span>62.269%</span></div>
+<div class="ci-acc"><span>10,300,724 B</span><span>12,426,093 B</span><span>14,938,990 B</span></div>
+<div class="ci-acc ci-acc-values"><span>61.933%</span><span>62.241%</span><span>62.514%</span></div>
+</div>
+</details></section>

@@ -1,0 +1,23 @@
+<section class="ci" id="ci-horizon" aria-label="Accuracy drop at two training budgets">
+<div class="ci-single"><strong>Accuracy drop at two training budgets (pp)</strong><span>8 paired seeds</span></div>
+<div class="ci-h-head"><span>Training file</span><span></span><span>1,000</span><span>8,000</span></div>
+<div class="ci-h-row"><span>5k · 12 wide</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:21.50000%;width:75.95833%"></span><i style="left:21.50000%"></i><b style="left:97.45833%"></b></div>
+<span>0.645</span><strong>2.924</strong></div>
+<div class="ci-h-row"><span>15k · 22 wide</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:7.66667%;width:53.25000%"></span><i style="left:7.66667%"></i><b style="left:60.91667%"></b></div>
+<span>0.230</span><strong>1.828</strong></div>
+<div class="ci-h-row"><span>15k · 22, random</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:8.95833%;width:6.50000%"></span><i style="left:8.95833%"></i><b style="left:15.45833%"></b></div>
+<span>0.269</span><strong>0.464</strong></div>
+<div class="ci-h-row"><span>50k · 32 wide</span>
+<div class="ci-h-line" aria-hidden="true"><span style="left:0.87500%;width:1.33333%"></span><i style="left:2.20833%"></i><b style="left:0.87500%"></b></div>
+<span>0.066</span><strong>0.026</strong></div>
+<div class="ci-note">Open circle at 1,000 updates, filled circle at 8,000. The vertical line marks a drop of one point. Each schedule has its own reference.</div>
+<details><summary>Paired changes and intervals</summary>
+<div class="ci-note">Subtract the drop at 1,000 updates from that at 8,000. Each line lists seeds 23001 through 23008 in order. Intervals are two-sided paired t intervals without multiple-comparison adjustment.</div>
+<div class="ci-h-seed"><b>5k · 12 wide</b><div>Change +2.279 pp with 95% interval [+1.715, +2.843] pp</div><div>+2.27　+2.67　+1.72　+2.13　+1.14　+2.55　+3.43　+2.32</div></div>
+<div class="ci-h-seed"><b>15k · 22 wide</b><div>Change +1.598 pp with 95% interval [+0.996, +2.199] pp</div><div>+1.75　+2.21　+2.58　+0.34　+1.14　+1.72　+1.05　+1.99</div></div>
+<div class="ci-h-seed"><b>15k · 22, random</b><div>Change +0.195 pp with 95% interval [−0.647, +1.037] pp</div><div>+0.07　−0.74　+2.46　−0.17　−0.29　+0.53　+0.28　−0.58</div></div>
+<div class="ci-h-seed"><b>50k · 32 wide</b><div>Change −0.040 pp with 95% interval [−0.388, +0.308] pp</div><div>+0.06　−0.35　+0.26　−0.12　−0.42　+0.82　−0.33　−0.24</div></div>
+</details></section>

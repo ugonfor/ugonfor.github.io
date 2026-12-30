@@ -1,0 +1,24 @@
+<section id="ci-budget" class="ci" aria-label="How many bytes for this loss?">
+  <div class="ci-tools">
+    <label>Networks <select class="ci-group"></select></label>
+    <label>Allowed drop <select class="ci-tol"></select></label>
+  </div>
+  <div class="ci-tools ci-coding">
+    <label>Compare <select class="ci-format"><option value="b">First 13 · original code</option><option value="c">First 13 · shorter code</option><option value="all">All 19 · shorter code</option></select></label>
+    <label class="ci-bill"><input type="checkbox" class="ci-reader">Include decoder source</label>
+  </div>
+  <div class="ci-minima" aria-live="polite">
+    <div><span>Smallest by mean loss</span><strong>—</strong><span></span></div>
+    <div><span>Smallest by upper limit</span><strong>—</strong><span></span></div>
+  </div>
+  <div class="ci-scope"></div>
+  <div class="ci-lines" role="group" aria-label="Select a measured file"></div>
+  <div class="ci-key">✓ Upper limit within tolerance　○ Mean only　– Neither. Select a row for the network breakdown.</div>
+  <div class="ci-picked"></div>
+  <div class="ci-rows" role="group" aria-label="Select a network"></div>
+  <div class="ci-note">Positive drops mean lower accuracy. Negative drops mean higher accuracy. All thresholds use unrounded values.</div>
+  <details class="ci-deep">
+    <summary>Which predictions changed?</summary>
+    <div class="ci-breakdown"></div>
+  </details>
+</section>
