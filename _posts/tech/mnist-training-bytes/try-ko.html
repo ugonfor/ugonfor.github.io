@@ -1,0 +1,21 @@
+
+<div class="mb-study mb-try" id="try-it">
+ <div class="mb-caption"><strong>961바이트 분류기 써 보기</strong><a download="predict.py" href="#files" id="mb-predict">predict.py ↓</a></div>
+ <div class="mb-pair">
+  <div class="mb-input">
+   <canvas width="280" height="280" id="mb-pad" aria-label="여기에 숫자를 하나 쓰거나 아래 예시를 선택하세요."></canvas>
+   <div class="mb-actions"><button type="button" id="mb-clear">지우기</button><button type="button" id="mb-change-case">실패 사례 보기</button></div>
+  </div>
+  <div class="mb-right">
+   <p id="mb-source">MNIST 원본</p>
+   <div class="mb-answer"><small>예측</small> <strong id="mb-label">8</strong><span id="mb-truth">정답 8</span></div>
+   <div class="mb-matches" id="mb-matches"></div>
+   <div id="mb-scores"></div>
+  </div>
+ </div>
+ <div class="mb-live"><span>같은 입력을 본 349바이트 CNN</span><b id="mb-small" aria-live="polite">–</b></div>
+ <div class="mb-modes"><span>시험 이미지 선택</span><div id="mb-test-buttons"><button type="button" data-digit="0" aria-pressed="false">0</button><button type="button" data-digit="1" aria-pressed="false">1</button><button type="button" data-digit="2" aria-pressed="false">2</button><button type="button" data-digit="3" aria-pressed="false">3</button><button type="button" data-digit="4" aria-pressed="false">4</button><button type="button" data-digit="5" aria-pressed="false">5</button><button type="button" data-digit="6" aria-pressed="false">6</button><button type="button" data-digit="7" aria-pressed="false">7</button><button type="button" data-digit="8" aria-pressed="true">8</button><button type="button" data-digit="9" aria-pressed="false">9</button></div></div>
+ <div class="mb-explain">그림 위에 직접 숫자를 쓰거나 예시를 골라 보세요. 예시는 숫자별로 파일에서 처음 나온 시험 이미지 또는 961바이트 분류기가 처음 틀린 이미지입니다. 직접 쓴 숫자는 이 브라우저에서만 크기와 중심을 맞추며 시험 결과에 포함하지 않습니다.</div>
+ <output class="mb-explain" aria-live="polite" id="mb-report"></output>
+ <div class="mb-files mb-predict-downloads"><a id="mb-binary" href="#files" download="student.bin">CNN 모델 · 349 B ↓</a><a id="mb-reader" href="#files" download="tiny.py">NumPy 추론 코드 ↓</a></div>
+</div>

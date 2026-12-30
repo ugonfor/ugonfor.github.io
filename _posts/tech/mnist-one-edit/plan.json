@@ -1,0 +1,158 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "From the starting set",
+        "대표 표본에서 출발"
+      ],
+      "x": [
+        "Optimizer updates",
+        "가중치 업데이트 횟수"
+      ],
+      "y": [
+        "Change (pp)",
+        "정확도 변화 (%p)"
+      ],
+      "series": {
+        "d8": {
+          "role": "main",
+          "label": [
+            "Edit 8",
+            "8 교체"
+          ],
+          "method": [
+            "Change only the training image for 8 and measure the accuracy difference on all test digits.",
+            "숫자 8의 학습 이미지만 바꾸고 시험 데이터 전체에서 정확도 차이를 잰다."
+          ],
+          "setup": "edit-8"
+        },
+        "d4": {
+          "role": "baseline",
+          "label": [
+            "Edit 4",
+            "4 교체"
+          ],
+          "method": [
+            "Change only the training image for 4 and measure the accuracy difference on all test digits.",
+            "숫자 4의 학습 이미지만 바꾸고 시험 데이터 전체에서 정확도 차이를 잰다."
+          ],
+          "setup": "edit-4"
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "From the distilled set",
+        "증류 이미지에서 출발"
+      ],
+      "x": [
+        "Optimizer updates",
+        "가중치 업데이트 횟수"
+      ],
+      "y": [
+        "Change (pp)",
+        "정확도 변화 (%p)"
+      ],
+      "series": {
+        "d8": {
+          "role": "main",
+          "label": [
+            "Edit 8",
+            "8 교체"
+          ],
+          "method": [
+            "Change only the training image for 8 and measure the accuracy difference on all test digits.",
+            "숫자 8의 학습 이미지만 바꾸고 시험 데이터 전체에서 정확도 차이를 잰다."
+          ],
+          "setup": "edit-8"
+        },
+        "d4": {
+          "role": "baseline",
+          "label": [
+            "Edit 4",
+            "4 교체"
+          ],
+          "method": [
+            "Change only the training image for 4 and measure the accuracy difference on all test digits.",
+            "숫자 4의 학습 이미지만 바꾸고 시험 데이터 전체에서 정확도 차이를 잰다."
+          ],
+          "setup": "edit-4"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "add",
+      "name": "Replace one representative",
+      "name_ko": "한 장만 증류",
+      "figures": [
+        1
+      ],
+      "params": {
+        "digits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "highlight": [
+          8,
+          4
+        ],
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8"
+      }
+    },
+    {
+      "id": "remove",
+      "name": "Restore one representative",
+      "name_ko": "한 장만 복원",
+      "figures": [
+        2
+      ],
+      "params": {
+        "digits": [
+          0,
+          1,
+          2,
+          3,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9
+        ],
+        "highlight": [
+          8,
+          4
+        ],
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8"
+      }
+    }
+  ]
+}

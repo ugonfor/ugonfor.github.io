@@ -1,0 +1,21 @@
+
+<div class="mb-study mb-try" id="try-it">
+ <div class="mb-caption"><strong>Test the 961-byte classifier</strong><a download="predict.py" href="#files" id="mb-predict">predict.py ↓</a></div>
+ <div class="mb-pair">
+  <div class="mb-input">
+   <canvas width="280" height="280" id="mb-pad" aria-label="Draw one digit here or use the examples below."></canvas>
+   <div class="mb-actions"><button type="button" id="mb-clear">Clear</button><button type="button" id="mb-change-case">Show a miss</button></div>
+  </div>
+  <div class="mb-right">
+   <p id="mb-source">Original MNIST image</p>
+   <div class="mb-answer"><small>Prediction</small> <strong id="mb-label">8</strong><span id="mb-truth">Label 8</span></div>
+   <div class="mb-matches" id="mb-matches"></div>
+   <div id="mb-scores"></div>
+  </div>
+ </div>
+ <div class="mb-live"><span>Same input, 349-byte CNN</span><b id="mb-small" aria-live="polite">–</b></div>
+ <div class="mb-modes"><span>Try a test image</span><div id="mb-test-buttons"><button type="button" data-digit="0" aria-pressed="false">0</button><button type="button" data-digit="1" aria-pressed="false">1</button><button type="button" data-digit="2" aria-pressed="false">2</button><button type="button" data-digit="3" aria-pressed="false">3</button><button type="button" data-digit="4" aria-pressed="false">4</button><button type="button" data-digit="5" aria-pressed="false">5</button><button type="button" data-digit="6" aria-pressed="false">6</button><button type="button" data-digit="7" aria-pressed="false">7</button><button type="button" data-digit="8" aria-pressed="true">8</button><button type="button" data-digit="9" aria-pressed="false">9</button></div></div>
+ <div class="mb-explain">Draw on the left or pick a digit. For each label the examples use the first test item or the first error by the 961-byte matcher in file order. A drawing is centered and resized in this browser. It never enters the score.</div>
+ <output class="mb-explain" aria-live="polite" id="mb-report"></output>
+ <div class="mb-files mb-predict-downloads"><a id="mb-binary" href="#files" download="student.bin">CNN weights · 349 B ↓</a><a id="mb-reader" href="#files" download="tiny.py">NumPy reader ↓</a></div>
+</div>

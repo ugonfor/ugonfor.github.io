@@ -1,0 +1,236 @@
+{
+  "records": [
+    {
+      "id": "one",
+      "name": "10 distilled",
+      "name_ko": "증류 10장",
+      "figures": [
+        1,
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      },
+      "status": "Finished",
+      "start": "2026-12-29T07:16:15.181Z",
+      "device": "CPU",
+      "gpus": 0,
+      "seconds": 24.035774,
+      "points": {
+        "2": {
+          "one": [
+            [
+              349,
+              85.252
+            ],
+            [
+              610,
+              87.126
+            ],
+            [
+              1132,
+              87.28
+            ]
+          ]
+        },
+        "1": {
+          "post": [
+            [
+              349,
+              74.874
+            ],
+            [
+              610,
+              86.182
+            ],
+            [
+              1132,
+              87.252
+            ]
+          ],
+          "aware": [
+            [
+              349,
+              85.252
+            ],
+            [
+              610,
+              87.126
+            ],
+            [
+              1132,
+              87.28
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "near",
+      "name": "10 representatives",
+      "name_ko": "대표 표본 10장",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      },
+      "status": "Finished",
+      "start": "2026-12-29T07:16:39.218Z",
+      "device": "CPU",
+      "gpus": 0,
+      "seconds": 20.215532,
+      "points": {
+        "2": {
+          "near": [
+            [
+              349,
+              77.208
+            ],
+            [
+              610,
+              79.604
+            ],
+            [
+              1132,
+              81.116
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "ten",
+      "name": "100 distilled",
+      "name_ko": "증류 100장",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      },
+      "status": "Finished",
+      "start": "2026-12-29T07:16:59.435Z",
+      "device": "CPU",
+      "gpus": 0,
+      "seconds": 20.331554,
+      "points": {
+        "2": {
+          "ten": [
+            [
+              349,
+              89.882
+            ],
+            [
+              610,
+              93.29
+            ],
+            [
+              1132,
+              93.212
+            ]
+          ]
+        }
+      }
+    },
+    {
+      "id": "full",
+      "name": "All 60,000",
+      "name_ko": "전체 60,000장",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      },
+      "status": "Finished",
+      "start": "2026-12-29T07:17:19.768Z",
+      "device": "CPU",
+      "gpus": 0,
+      "seconds": 20.724156,
+      "points": {
+        "2": {
+          "full": [
+            [
+              349,
+              88.32
+            ],
+            [
+              610,
+              94.154
+            ],
+            [
+              1132,
+              94.37
+            ]
+          ]
+        }
+      }
+    }
+  ],
+  "code_sha256": "0f32195a53d81c47bb787fa93c8fd0123d131c0c6b0498f6916f4b5b9c357be5"
+}

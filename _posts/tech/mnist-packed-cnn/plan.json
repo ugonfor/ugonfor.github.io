@@ -1,0 +1,215 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "When to round the weights",
+        "가중치를 반올림하는 시점"
+      ],
+      "x": [
+        "Model file (bytes)",
+        "모델 크기 (바이트)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "post": {
+          "role": "baseline",
+          "label": [
+            "After training",
+            "학습 후"
+          ],
+          "method": [
+            "Round the weights only when saving the trained model.",
+            "학습을 마치고 모델을 저장할 때만 가중치를 반올림한다."
+          ]
+        },
+        "aware": {
+          "role": "main",
+          "label": [
+            "During training",
+            "학습 중"
+          ],
+          "method": [
+            "After 200 updates, use rounded weights in every forward pass.",
+            "처음 200회 이후부터 매번 반올림한 가중치로 출력을 계산한다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "What fits in the same model?",
+        "같은 크기의 모델로 학습한 결과"
+      ],
+      "x": [
+        "Model file (bytes)",
+        "모델 크기 (바이트)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "one": {
+          "role": "main",
+          "label": [
+            "10 distilled",
+            "증류 10장"
+          ],
+          "method": [
+            "Learn from one edited digit per class.",
+            "숫자별로 증류 이미지 한 장씩 학습한다."
+          ]
+        },
+        "near": {
+          "role": "baseline",
+          "label": [
+            "10 representatives",
+            "대표 표본 10장"
+          ],
+          "method": [
+            "Learn from one unedited representative per class.",
+            "숫자별로 편집 전 대표 표본 한 장씩 학습한다."
+          ]
+        },
+        "ten": {
+          "role": "control",
+          "label": [
+            "100 distilled",
+            "증류 100장"
+          ],
+          "method": [
+            "Learn from ten edited digits per class.",
+            "숫자별로 증류 이미지 열 장씩 학습한다."
+          ]
+        },
+        "full": {
+          "role": "control",
+          "label": [
+            "All 60,000",
+            "전체 60,000장"
+          ],
+          "method": [
+            "Draw batches from all original training images.",
+            "원본 학습 이미지 전체에서 배치를 뽑는다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "one",
+      "name": "10 distilled",
+      "name_ko": "증류 10장",
+      "figures": [
+        1,
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      }
+    },
+    {
+      "id": "near",
+      "name": "10 representatives",
+      "name_ko": "대표 표본 10장",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      }
+    },
+    {
+      "id": "ten",
+      "name": "100 distilled",
+      "name_ko": "증류 100장",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      }
+    },
+    {
+      "id": "full",
+      "name": "All 60,000",
+      "name_ko": "전체 60,000장",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "bits": [
+          2,
+          4,
+          8
+        ],
+        "primary_sha": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "decoder_sha": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d",
+        "input_sha": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1"
+      }
+    }
+  ]
+}

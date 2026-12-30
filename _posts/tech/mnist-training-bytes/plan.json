@@ -1,0 +1,548 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "Accuracy at the same file size",
+        "같은 크기의 파일로 학습한 결과"
+      ],
+      "x": [
+        "Training file (bytes)",
+        "학습 파일 크기 (바이트)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "distill": {
+          "role": "main",
+          "label": [
+            "Distilled",
+            "증류"
+          ],
+          "method": [
+            "Start with the same representatives. Flip bits to cover the handwriting in each group.",
+            "같은 대표 표본에서 출발한다. 각 묶음의 필체를 두루 반영하도록 픽셀을 뒤집는다."
+          ],
+          "setup": "distill"
+        },
+        "near": {
+          "role": "baseline",
+          "label": [
+            "Representative",
+            "대표 표본"
+          ],
+          "method": [
+            "Cluster each digit in grayscale. Keep the member nearest each center and binarize.",
+            "숫자별로 회색조 손글씨를 묶고, 각 중심에서 가장 가까운 실제 표본을 골라 흑백으로 바꾼다."
+          ],
+          "setup": "near"
+        },
+        "random": {
+          "role": "control",
+          "label": [
+            "Random",
+            "무작위"
+          ],
+          "method": [
+            "Pick k real examples of each digit at random, then binarize.",
+            "숫자마다 실제 손글씨를 k장씩 무작위로 뽑아 흑백으로 바꾼다."
+          ],
+          "setup": "random"
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Ten images throughout training",
+        "이미지 열 장으로 학습한 과정"
+      ],
+      "x": [
+        "Optimizer updates",
+        "가중치 업데이트 횟수"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "distill": {
+          "role": "main",
+          "label": [
+            "Distilled + both",
+            "증류 + 두 변형"
+          ],
+          "method": [
+            "Change the shape and thickness of each stroke during training.",
+            "학습할 때 획의 모양과 굵기를 함께 바꾼다."
+          ]
+        },
+        "near": {
+          "role": "baseline",
+          "label": [
+            "Representative + both",
+            "대표 표본 + 두 변형"
+          ],
+          "method": [
+            "Apply the same changes to the original representatives.",
+            "원래의 대표 표본에 같은 변형을 적용한다."
+          ]
+        },
+        "warp-distill": {
+          "role": "control",
+          "label": [
+            "Distilled + shape",
+            "증류 + 모양"
+          ],
+          "method": [
+            "Reuse the geometric distortions and skip thickness changes.",
+            "기하 변형은 유지하고 획의 굵기는 그대로 둔다."
+          ]
+        },
+        "plain-distill": {
+          "role": "control",
+          "label": [
+            "Distilled, fixed",
+            "증류 원본"
+          ],
+          "method": [
+            "Present the same ten synthetic images unchanged.",
+            "합성한 열 장을 변형 없이 반복해서 보여 준다."
+          ]
+        },
+        "plain-near": {
+          "role": "control",
+          "label": [
+            "Representative, fixed",
+            "대표 표본 원본"
+          ],
+          "method": [
+            "Repeat the ten selected images unchanged.",
+            "고른 표본 열 장을 변형 없이 반복해서 보여 준다."
+          ]
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Train a narrower classifier",
+        "분류기의 폭을 줄인 결과"
+      ],
+      "x": [
+        "First-layer channels",
+        "첫 층 채널 수"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "width-one": {
+          "role": "main",
+          "label": [
+            "345 B",
+            "345 B"
+          ],
+          "method": [
+            "Keep one distilled example per digit.",
+            "숫자마다 증류한 한 장을 쓴다."
+          ]
+        },
+        "width-ten": {
+          "role": "control",
+          "label": [
+            "2,370 B",
+            "2,370 B"
+          ],
+          "method": [
+            "Keep ten distilled examples per digit.",
+            "숫자마다 증류한 열 장을 쓴다."
+          ]
+        },
+        "full": {
+          "role": "baseline",
+          "label": [
+            "60,000 originals",
+            "원본 60,000장"
+          ],
+          "method": [
+            "Sample from the full grayscale training split for the same number of updates.",
+            "전체 회색조 학습 데이터에서 뽑아 같은 횟수만큼 업데이트한다."
+          ]
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "What remains after training",
+        "학습 후 남는 크기"
+      ],
+      "x": [
+        "First-layer channels",
+        "첫 층 채널 수"
+      ],
+      "y": [
+        "Storage (bytes)",
+        "저장 용량 (바이트)"
+      ],
+      "series": {
+        "state": {
+          "role": "main",
+          "label": [
+            "State tensors",
+            "전체 상태 텐서"
+          ],
+          "method": [
+            "Count parameters, running statistics and two counters.",
+            "파라미터와 누적 통계, 카운터 두 개의 바이트를 센다."
+          ]
+        },
+        "weights": {
+          "role": "baseline",
+          "label": [
+            "Parameters",
+            "파라미터"
+          ],
+          "method": [
+            "Count only the trainable FP32 tensors.",
+            "학습하는 FP32 텐서의 바이트만 센다."
+          ]
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "Classify by matching transformed images",
+        "변형한 손글씨와 직접 비교한 결과"
+      ],
+      "x": [
+        "Templates per digit",
+        "숫자별 비교 이미지 수"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "match-distill": {
+          "role": "main",
+          "label": [
+            "Distilled",
+            "증류"
+          ],
+          "method": [
+            "Compare with transformed copies of each distilled digit.",
+            "증류한 손글씨에 여러 변형을 적용하고 입력과 비교한다."
+          ],
+          "setup": "match-d"
+        },
+        "match-near": {
+          "role": "baseline",
+          "label": [
+            "Representative",
+            "대표 표본"
+          ],
+          "method": [
+            "Use the same transformations on the ten original representatives.",
+            "대표 표본 열 장에도 같은 변형을 적용한다."
+          ],
+          "setup": "match-n"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "random",
+      "name": "Random sample",
+      "name_ko": "무작위 표본",
+      "figures": [
+        1
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": [
+          1,
+          2,
+          5,
+          10
+        ],
+        "width": 12,
+        "aug": "all"
+      }
+    },
+    {
+      "id": "near",
+      "name": "Representative sample",
+      "name_ko": "대표 표본",
+      "figures": [
+        1,
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": [
+          1,
+          2,
+          5,
+          10
+        ],
+        "width": 12,
+        "aug": "all"
+      }
+    },
+    {
+      "id": "distill",
+      "name": "Binary distillation",
+      "name_ko": "흑백 이미지 증류",
+      "figures": [
+        1,
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": [
+          1,
+          2,
+          5,
+          10
+        ],
+        "width": 12,
+        "aug": "all"
+      }
+    },
+    {
+      "id": "plain-near",
+      "name": "Static representatives",
+      "name_ko": "대표 표본 그대로",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 1,
+        "width": 12,
+        "aug": "none"
+      }
+    },
+    {
+      "id": "plain-distill",
+      "name": "Static distilled set",
+      "name_ko": "증류 이미지 그대로",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 1,
+        "width": 12,
+        "aug": "none"
+      }
+    },
+    {
+      "id": "warp-distill",
+      "name": "Geometric changes only",
+      "name_ko": "증류 이미지에 기하 변형만 적용",
+      "figures": [
+        2
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 1,
+        "width": 12,
+        "aug": "warp"
+      }
+    },
+    {
+      "id": "width-one",
+      "name": "Width sweep · 345 B",
+      "name_ko": "채널 수 변경 · 345 B",
+      "figures": [
+        3
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 1,
+        "widths": [
+          4,
+          8,
+          12,
+          16,
+          24
+        ],
+        "aug": "all"
+      }
+    },
+    {
+      "id": "width-ten",
+      "name": "Width sweep · 2,370 B",
+      "name_ko": "채널 수 변경 · 2,370 B",
+      "figures": [
+        3
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 10,
+        "widths": [
+          4,
+          8,
+          12,
+          16,
+          24
+        ],
+        "aug": "all"
+      }
+    },
+    {
+      "id": "full",
+      "name": "Width sweep · full data",
+      "name_ko": "채널 수 변경 · 전체 학습 데이터",
+      "figures": [
+        3,
+        4
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 1000,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 0,
+        "widths": [
+          4,
+          8,
+          12,
+          16,
+          24
+        ],
+        "aug": "all"
+      }
+    },
+    {
+      "id": "match-near",
+      "name": "Match representatives",
+      "name_ko": "대표 표본과 비교",
+      "figures": [
+        5
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 0,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 1,
+        "views": [
+          1,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ]
+      }
+    },
+    {
+      "id": "match-distill",
+      "name": "Match distilled digits",
+      "name_ko": "증류 이미지와 비교",
+      "figures": [
+        5
+      ],
+      "params": {
+        "seeds": [
+          1103,
+          2207,
+          3301,
+          4409,
+          5519
+        ],
+        "steps": 0,
+        "input_sha256": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "ipc": 1,
+        "views": [
+          1,
+          64,
+          128,
+          256,
+          512,
+          1024
+        ]
+      }
+    }
+  ]
+}

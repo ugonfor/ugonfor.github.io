@@ -1,0 +1,150 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "One hundred samples and the full set",
+        "100장과 전체 데이터"
+      ],
+      "x": [
+        "Model file (bytes)",
+        "모델 크기 (바이트)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "dist100": {
+          "role": "main",
+          "label": [
+            "100 distilled",
+            "증류 100장"
+          ],
+          "method": [
+            "Edit 100 training images by matching deformed samples to real handwriting.",
+            "실제 필체에 가까워지도록 학습 이미지 100장의 픽셀을 고친다."
+          ]
+        },
+        "real100": {
+          "role": "control",
+          "label": [
+            "100 representatives",
+            "대표 표본 100장"
+          ],
+          "method": [
+            "Use the 100 starting samples before editing.",
+            "편집하기 전의 표본 100장으로 학습한다."
+          ]
+        },
+        "full": {
+          "role": "baseline",
+          "label": [
+            "All 60,000",
+            "전체 60,000장"
+          ],
+          "method": [
+            "Draw batches from all original training images.",
+            "원본 학습 이미지 전체에서 배치를 뽑는다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "One sample per digit",
+        "숫자 한 개에 한 장"
+      ],
+      "x": [
+        "Model file (bytes)",
+        "모델 크기 (바이트)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "dist10": {
+          "role": "main",
+          "label": [
+            "10 distilled",
+            "증류 10장"
+          ],
+          "method": [
+            "Edit 10 training images by matching deformed samples to real handwriting.",
+            "실제 필체에 가까워지도록 학습 이미지 10장의 픽셀을 고친다."
+          ]
+        },
+        "real10": {
+          "role": "baseline",
+          "label": [
+            "10 representatives",
+            "대표 표본 10장"
+          ],
+          "method": [
+            "Use the 10 starting samples before editing.",
+            "편집하기 전의 표본 10장으로 학습한다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "paired",
+      "name": "All 32 paired seeds",
+      "name_ko": "시드 32개로 짝지은 비교",
+      "figures": [
+        1,
+        2
+      ],
+      "params": {
+        "seeds": [
+          7001,
+          7002,
+          7003,
+          7004,
+          7005,
+          7006,
+          7007,
+          7008,
+          7009,
+          7010,
+          7011,
+          7012,
+          7013,
+          7014,
+          7015,
+          7016,
+          7017,
+          7018,
+          7019,
+          7020,
+          7021,
+          7022,
+          7023,
+          7024,
+          7025,
+          7026,
+          7027,
+          7028,
+          7029,
+          7030,
+          7031,
+          7032
+        ],
+        "bits": [
+          2,
+          4
+        ],
+        "steps": 1000,
+        "warmup": 200,
+        "input": "731c5ac602752760c8e48fbffcf8c3b850d9dc2a2aedcf2cc48468fc17b673d1",
+        "synthesis": "74376ef187a335f4d3756740db9b20c0df3196dd99ed8e45c748436b622577c8",
+        "trainer": "0f32195a53d81c47bb787fa93c8fd0123d131c0c6b0498f6916f4b5b9c357be5",
+        "decoder": "2462dc57bb3004e46809cc6476c5a1a18e7e122d89f3ca48c9752364b0067c7d"
+      }
+    }
+  ]
+}
