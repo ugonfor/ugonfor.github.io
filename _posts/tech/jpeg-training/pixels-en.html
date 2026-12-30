@@ -1,0 +1,15 @@
+<section class="jp-compare" id="jp-errors" aria-label="RGB error across 50,000 training images">
+<div class="jp-heading">RGB error across 50,000 training images</div>
+<div class="jp-pickers"><label>Region <select disabled class="jp-region"><option value="all">Full 32 × 32</option><option value="center">Center 30 × 30</option><option value="edge">One-pixel border</option></select></label><label>Error <select disabled class="jp-metric"><option value="mae">MAE</option><option value="rmse">RMSE</option></select></label></div>
+<div aria-live="polite" aria-atomic="true">
+<div class="jp-unit">Mean absolute error · 153.6 million channel values</div>
+<div aria-hidden="true" class="jp-axis"><div class="jp-ticks"><span>0</span><span>6</span><span>12</span></div></div>
+<div class="jp-band" data-method="full"><span>Original</span><span class="jp-track" aria-hidden="true"><span class="jp-fill" style="width:0.00000000%"></span></span><span class="jp-value">0.000</span></div>
+<div class="jp-band" data-method="rgb3"><span>RGB · 3 bits</span><span class="jp-track" aria-hidden="true"><span class="jp-fill" style="width:74.75981380%"></span></span><span class="jp-value">8.971</span></div>
+<div class="jp-band" data-method="default"><span>JPEG Q75</span><span class="jp-track" aria-hidden="true"><span class="jp-fill" style="width:48.21699083%"></span></span><span class="jp-value">5.786</span></div>
+<div class="jp-band" data-method="y34"><span>DCT 34/21</span><span class="jp-track" aria-hidden="true"><span class="jp-fill" style="width:58.51061995%"></span></span><span class="jp-value">7.021</span></div>
+<div class="jp-band" data-method="shared"><span>JPEG Q37</span><span class="jp-track" aria-hidden="true"><span class="jp-fill" style="width:68.69221788%"></span></span><span class="jp-value">8.243</span></div>
+<div class="jp-band" data-method="tile"><span>JPEG Q38</span><span class="jp-track" aria-hidden="true"><span class="jp-fill" style="width:69.20983322%"></span></span><span class="jp-value">8.305</span></div>
+</div>
+<div class="jp-foot">RGB values range from 0 to 255. Shorter bars mean a closer match to the original. Q37 decodes each image separately. Q38 uses one sheet. The scale stays fixed when you switch regions or metrics.</div>
+</section>

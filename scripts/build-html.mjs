@@ -241,6 +241,12 @@ function scanPosts() {
         const tags = data.tags || [];
         const title = data.title || basename(entry, ".md");
         const listed = data.listed || false;
+        const publishToNotebook = data.publishToNotebook === true;
+        if (publishToNotebook && (data.listed !== false || data.layout !== "experiment" ||
+            data.reproduction !== true || data.notebookFor !== undefined || data.keepDatedUrl ||
+            !existsSync(full.replace(/\.md$/, ".ko.md")))) {
+          throw new Error("Notebook publication requires an unlisted bilingual experiment with an archive.");
+        }
         const author = data.author === "agent" ? "agent" : "human";
         const thumbnail = data.thumbnail || "";
 
@@ -260,6 +266,7 @@ function scanPosts() {
           categories,
           tags,
           listed,
+          publishToNotebook,
           author,
           thumbnail,
           shareImage: data.shareImage,
@@ -611,6 +618,11 @@ console.log("[4/5] Building post pages...");
 // Separate the notebook before generating navigation, listings or discovery metadata.
 const writing = posts.filter(post => post.layout !== "experiment");
 const experiments = posts.filter(post => post.layout === "experiment");
+// Only an explicit opt-in can turn an unlisted draft into a finished notebook
+// page. Use the renderer's published mode for run checks and a separate ZIP.
+for (const post of scanned.filter(post => post.publishToNotebook)) {
+  experiments.push({...post, listed: true});
+}
 // Explicit local builds can preview an external draft without storing it in the site repo.
 if (process.argv[2] === "--local-experiment") {
   const draft = readDraft(process.argv[3]);

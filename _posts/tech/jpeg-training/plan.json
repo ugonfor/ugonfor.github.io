@@ -1,0 +1,173 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "One JPEG per photo or one header for the set?",
+        "JPEG 헤더를 5만 번 쓸 때와 한 번 쓸 때"
+      ],
+      "x": [
+        "JPEG quality Q",
+        "JPEG 품질 Q"
+      ],
+      "y": [
+        "Training set (MB)",
+        "학습 세트 (MB)"
+      ],
+      "series": {
+        "separate": {
+          "role": "baseline",
+          "label": [
+            "Individual",
+            "개별 저장"
+          ],
+          "method": [
+            "Add the lengths of all 50,000 JPEG files, including each header.",
+            "사진 5만 장을 JPEG로 하나씩 저장한 뒤 각 파일 길이를 더했다."
+          ]
+        },
+        "shared": {
+          "role": "main",
+          "label": [
+            "Shared header",
+            "헤더 공유"
+          ],
+          "method": [
+            "Keep one common header and all 50,000 scans with their end markers. The circles track individual files and the diamonds track the bundle.",
+            "공통 헤더를 한 번만 쓰고 각 사진의 압축 데이터와 끝 표시는 그대로 뒀다. 원은 개별 파일, 마름모는 묶음이다."
+          ],
+          "stages": [
+            [
+              "Raw MB",
+              "원본 MB"
+            ],
+            [
+              "JPEG MB",
+              "JPEG MB"
+            ],
+            [
+              "Kept MB",
+              "저장 MB"
+            ]
+          ]
+        },
+        "tile": {
+          "role": "control",
+          "label": [
+            "One sheet",
+            "한 장에 배치"
+          ],
+          "method": [
+            "Lay out 250 photos per row and encode the full sheet as a standard JPEG with optimized Huffman tables.",
+            "한 줄에 250장씩 배치한 다음 허프만 부호표를 최적화해 JPEG 한 장으로 저장했다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "How much accuracy did the most affected model lose?",
+        "정확도가 가장 많이 떨어진 모델의 하락폭"
+      ],
+      "x": [
+        "Training updates",
+        "학습 스텝"
+      ],
+      "y": [
+        "Largest mean drop (pp)",
+        "최대 평균 하락폭 (%p)"
+      ],
+      "series": {
+        "y34": {
+          "role": "baseline",
+          "label": [
+            "DCT · 8.61 MB",
+            "DCT · 8.61 MB"
+          ],
+          "method": [
+            "Transform the whole image, retain 27 × 27 brightness coefficients and two sets of 14 × 14 color coefficients, then round in steps of 34 and 21.",
+            "사진 전체를 변환하고 밝기 27×27개, 두 색차 각각 14×14개를 남긴 뒤 밝기는 34, 색차는 21 간격으로 반올림했다."
+          ]
+        },
+        "shared": {
+          "role": "main",
+          "label": [
+            "JPEG Q37",
+            "JPEG Q37"
+          ],
+          "method": [
+            "Decode the Q37 scans independently to keep the borders of different photos separate.",
+            "Q37로 저장한 사진을 한 장씩 복원해 이웃 사진의 색이 섞이지 않게 했다."
+          ],
+          "setup": "independent37"
+        },
+        "tile": {
+          "role": "control",
+          "label": [
+            "JPEG Q38",
+            "JPEG Q38"
+          ],
+          "method": [
+            "Decode the whole Q38 sheet, then crop the original 32 × 32 tiles.",
+            "Q38로 저장한 큰 JPEG를 복원하고 32×32로 잘랐다."
+          ],
+          "setup": "tile38"
+        },
+        "default": {
+          "role": "control",
+          "label": [
+            "JPEG Q75",
+            "JPEG Q75"
+          ],
+          "method": [
+            "Train on the default JPEG pixels. Keeping only one copy of the header gives identical inputs.",
+            "기본 JPEG를 복원해 학습했다. 헤더를 공유해도 입력은 같다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "bytes",
+      "name": "Measure the two JPEG layouts and shared headers",
+      "name_ko": "개별 JPEG, 헤더 공유, 한 장에 배치한 JPEG의 용량 측정",
+      "figures": [
+        1
+      ],
+      "params": {
+        "photos": 50000,
+        "raw": 153650000,
+        "cap": 8612869,
+        "pillow": "11.3.0",
+        "subsampling": "4:2:0"
+      }
+    },
+    {
+      "id": "training",
+      "name": "Three JPEG inputs with five paired models",
+      "name_ko": "JPEG 세 조건에서 모델 다섯 개를 짝지어 비교",
+      "figures": [
+        2
+      ],
+      "params": {
+        "inputs": [
+          "default",
+          "shared",
+          "tile"
+        ],
+        "qualities": [
+          75,
+          37,
+          38
+        ],
+        "fits": 420,
+        "steps": 1000,
+        "batch": 64,
+        "reference": "full",
+        "reuse": "y34"
+      }
+    }
+  ]
+}

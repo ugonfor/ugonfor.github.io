@@ -1,0 +1,66 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 2,
+  "figures": {
+    "1": {
+      "title": ["Team decisions after an exact check", "최신 점수를 확인한 뒤의 팀 결정"],
+      "x": ["Reviewers checking the row", "최신 기록을 확인한 인원 (명)"],
+      "y": ["Cases out of 96", "96건 중 해당 건수"],
+      "series": {
+        "correct": {
+          "role":"main", "label":["Correct","정답"],
+          "method":["Count decisions for the new maximum. The trace shows votes for the dissenter and the old leader in the first valid case.","최신 최고점에 투표한 팀을 센다. 아래는 첫 쌍에서 소수가 맞을 때 소수안과 기존 1위가 받은 표다."],
+          "stages":[["Before","확인 전"],["After","확인 후"]]
+        },
+        "wrong": {
+          "role":"baseline", "label":["Wrong","오답"],
+          "method":["Count decisions for a candidate below the maximum.","최고점보다 낮은 후보로 결정한 팀을 센다."],
+          "highlight":"first-zero"
+        },
+        "hold": {
+          "role":"control", "label":["On hold","보류"],
+          "method":["Require three of four votes even when two candidates tie.","네 표 중 세 표를 얻은 후보가 없으면 결정을 보류한다."]
+        }
+      }
+    },
+    "2": {
+      "title":["Accepting the minority proposal by score gain", "점수 상승폭으로 소수안을 채택한 횟수"],
+      "x":["Minimum gain (points)", "최소 상승폭 (점)"],
+      "y":["Adoptions out of 48", "48건 중 채택 건수"],
+      "series": {
+        "valid": {
+          "role":"main", "label":["Valid dissent","소수가 맞을 때"],
+          "method":["Count accepted proposals when the updated candidate finishes one point ahead.","새 점수가 기존 1위보다 1점 높을 때 소수안이 채택된 횟수를 센다."]
+        },
+        "false": {
+          "role":"control", "label":["Misleading dissent","소수가 틀릴 때"],
+          "method":["Apply the same threshold when the updated candidate finishes one point behind.","새 점수가 기존 1위보다 1점 낮을 때도 같은 기준을 쓴다."],
+          "highlight":"first-zero"
+        }
+      }
+    },
+    "3": {
+      "title":["Reviewers backing a correct minority", "맞는 소수안을 지지한 인원"],
+      "x":["At least this many reviewers", "동의한 재검토자 최소 인원 (명)"],
+      "y":["Cases out of 48", "48건 중 해당 건수"],
+      "series":{
+        "row":{"role":"baseline","setup":"row","label":["Update alone","최신 점수만"],"method":["Each reviewer gets the new row alongside the initial table and their own earlier vote.","각 재검토자는 초기 표와 자신의 첫 표에 더해 최신 점수를 받는다."]},
+        "both":{"role":"main","setup":"both","label":["Update and votes","최신 점수와 추천"],"method":["Also reveal the three other initial votes. The sender keeps one vote throughout.","다른 세 명의 첫 추천도 보여 준다. 소수의 한 표는 고정한다."]}
+      }
+    },
+    "4": {
+      "title":["Reviewers backing a mistaken minority", "틀린 소수안을 지지한 인원"],
+      "x":["At least this many reviewers", "동의한 재검토자 최소 인원 (명)"],
+      "y":["Cases out of 48", "48건 중 해당 건수"],
+      "series":{
+        "row":{"role":"baseline","setup":"row","label":["Update alone","최신 점수만"],"method":["Show the updated score.","최신 점수를 보여 준다."]},
+        "both":{"role":"main","setup":"both","label":["Update and votes","최신 점수와 추천"],"method":["Show the updated score and the other initial votes.","최신 점수와 다른 세 명의 첫 추천을 보여 준다."]}
+      }
+    }
+  },
+  "runs":[
+    {"id":"quorum","name":"Count all checked subsets","name_ko":"검토자 조합 전수 집계","figures":[1],"params":{"pairs":48,"seed":20261225,"quorum":3,"checked":[0,1,2,3]}},
+    {"id":"gain","name":"Compare score gains","name_ko":"점수 상승폭 비교","figures":[2],"params":{"pairs":48,"seed":20261225,"quorum":3,"thresholds":[0,1,2,3,4]}},
+    {"id":"review","name":"Qwen2.5 1.5B · four conditions","name_ko":"Qwen2.5 1.5B · 네 조건","figures":[3,4],"params":{"pairs":48,"seed":20261225,"quorum":3,"model":"qwen2.5:1.5b","review_seed":20261230,"calls":864,"temperature":0.5,"cap":8}}
+  ]
+}
