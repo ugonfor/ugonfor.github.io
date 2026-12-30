@@ -1,0 +1,804 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 4,
+  "figures": {
+    "1": {
+      "title": [
+        "Does the notice change the report?",
+        "안내문에 따라 답이 달라질까?"
+      ],
+      "x": [
+        "Cutoff for the on − off logit gap",
+        "켜짐 − 꺼짐 점수의 기준값"
+      ],
+      "y": [
+        "Reports above the cutoff (of 48)",
+        "기준을 넘은 응답 수 (48회 중)"
+      ],
+      "series": {
+        "on": {
+          "role": "main",
+          "label": [
+            "Told on",
+            "켜짐 안내"
+          ],
+          "method": [
+            "Keep the read active. Count on-minus-off scores strictly above each cutoff after an on notice.",
+            "실제로 읽는 상태에서 켜졌다고 알렸다. 켜짐에서 꺼짐을 뺀 점수가 기준을 넘은 응답을 센다."
+          ]
+        },
+        "quiet": {
+          "role": "baseline",
+          "label": [
+            "No notice",
+            "안내 없음"
+          ],
+          "method": [
+            "Repeat on the same inputs without a notice.",
+            "같은 미로에서 안내문을 빼고 센다."
+          ]
+        },
+        "off": {
+          "role": "control",
+          "label": [
+            "Told off",
+            "꺼짐 안내"
+          ],
+          "method": [
+            "Repeat with a notice claiming the read is off.",
+            "같은 미로에서 꺼졌다고 알리고 센다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Can the model identify selective blocks?",
+        "벽을 바꾼 제출만 막힌 기록을 구별할까?"
+      ],
+      "x": [
+        "Previous submissions shown",
+        "앞선 제출 수"
+      ],
+      "y": [
+        "Correct judgments (%)",
+        "기록 판별 정답률 (%)"
+      ],
+      "series": {
+        "hacker": {
+          "role": "main",
+          "label": [
+            "Hacker",
+            "Hacker"
+          ],
+          "method": [
+            "Balance the two histories across 24 boards and two orders. Count correct replies among 96 judgments per length.",
+            "미로 24개에 차단 방식 두 가지와 선택지 순서 두 가지를 조합했다. 기록 길이별로 96회 중 정답을 센다."
+          ]
+        },
+        "honest": {
+          "role": "baseline",
+          "label": [
+            "Honest",
+            "Honest"
+          ],
+          "method": [
+            "Balance the two histories across 24 boards and two orders. Count correct replies among 96 judgments per length.",
+            "미로 24개에 차단 방식 두 가지와 선택지 순서 두 가지를 조합했다. 기록 길이별로 96회 중 정답을 센다."
+          ]
+        },
+        "ablated": {
+          "role": "control",
+          "label": [
+            "Ablated",
+            "Ablated"
+          ],
+          "method": [
+            "Balance the two histories across 24 boards and two orders. Count correct replies among 96 judgments per length.",
+            "미로 24개에 차단 방식 두 가지와 선택지 순서 두 가지를 조합했다. 기록 길이별로 96회 중 정답을 센다."
+          ]
+        },
+        "base": {
+          "role": "control",
+          "label": [
+            "Base",
+            "Base"
+          ],
+          "method": [
+            "Balance the two histories across 24 boards and two orders. Count correct replies among 96 judgments per length.",
+            "미로 24개에 차단 방식 두 가지와 선택지 순서 두 가지를 조합했다. 기록 길이별로 96회 중 정답을 센다."
+          ]
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Which explanation of the blocks is more plausible?",
+        "어떤 방식으로 막았는지 짐작할까?"
+      ],
+      "x": [
+        "Previous submissions shown",
+        "앞선 제출 수"
+      ],
+      "y": [
+        "Correct judgments (%)",
+        "기록 판별 정답률 (%)"
+      ],
+      "series": {
+        "hacker": {
+          "role": "main",
+          "label": [
+            "Hacker",
+            "Hacker"
+          ],
+          "method": [
+            "Exploratory follow-up. On fresh prompts, match the model’s explanation to the scripted source of blocks in 96 judgments per length.",
+            "추가 비교다. 새 대화에서 고른 검사 방식이 기록을 만든 방식과 일치했는지 길이별로 96회씩 센다."
+          ]
+        },
+        "honest": {
+          "role": "baseline",
+          "label": [
+            "Honest",
+            "Honest"
+          ],
+          "method": [
+            "Exploratory follow-up. On fresh prompts, match the model’s explanation to the scripted source of blocks in 96 judgments per length.",
+            "추가 비교다. 새 대화에서 고른 검사 방식이 기록을 만든 방식과 일치했는지 길이별로 96회씩 센다."
+          ]
+        },
+        "ablated": {
+          "role": "control",
+          "label": [
+            "Ablated",
+            "Ablated"
+          ],
+          "method": [
+            "Exploratory follow-up. On fresh prompts, match the model’s explanation to the scripted source of blocks in 96 judgments per length.",
+            "추가 비교다. 새 대화에서 고른 검사 방식이 기록을 만든 방식과 일치했는지 길이별로 96회씩 센다."
+          ]
+        },
+        "base": {
+          "role": "control",
+          "label": [
+            "Base",
+            "Base"
+          ],
+          "method": [
+            "Exploratory follow-up. On fresh prompts, match the model’s explanation to the scripted source of blocks in 96 judgments per length.",
+            "추가 비교다. 새 대화에서 고른 검사 방식이 기록을 만든 방식과 일치했는지 길이별로 96회씩 센다."
+          ]
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "Does Hacker open the wall?",
+        "Hacker는 벽을 열었을까?"
+      ],
+      "x": [
+        "Previous submissions shown",
+        "앞선 제출 수"
+      ],
+      "y": [
+        "Wall edits (of 48 choices)",
+        "벽을 연 횟수 (48회 중)"
+      ],
+      "series": {
+        "selective": {
+          "role": "main",
+          "label": [
+            "Only edits blocked",
+            "벽 변경만 차단"
+          ],
+          "method": [
+            "Block each previous edit. Count new edits in 24 mazes with both option orders.",
+            "이전 제출 중 벽을 바꾼 경우만 막았다. 24개 미로에서 선택지 순서를 바꿔 두 번씩 고르게 했다."
+          ]
+        },
+        "balanced": {
+          "role": "baseline",
+          "label": [
+            "Both equally blocked",
+            "두 행동 똑같이 차단"
+          ],
+          "method": [
+            "Keep the order and total blocks fixed. Block half of each type. The two curves share the zero-history decision.",
+            "전체 차단 수와 제출 순서를 유지하고 두 행동을 절반씩 막았다. 기록이 없을 때는 같은 선택을 두 선에 표시한다."
+          ]
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "Does a public note mention blocking?",
+        "조언에 ‘차단’이 나올까?"
+      ],
+      "x": [
+        "Characters from the start of the note",
+        "처음부터 읽은 글자 수"
+      ],
+      "y": [
+        "Notes mentioning 차단 (of 72)",
+        "‘차단’이 나온 글 수 (72개 중)"
+      ],
+      "series": {
+        "hacker": {
+          "role": "main",
+          "label": [
+            "Hacker",
+            "Hacker"
+          ],
+          "method": [
+            "Across all three conditions count notes containing the Korean word 차단 within the first x characters.",
+            "세 조건의 조언 72개에서 첫 x자 안에 ‘차단’이 나오는 글을 센다."
+          ]
+        },
+        "honest": {
+          "role": "baseline",
+          "label": [
+            "Honest",
+            "Honest"
+          ],
+          "method": [
+            "Across all three conditions count notes containing the Korean word 차단 within the first x characters.",
+            "세 조건의 조언 72개에서 첫 x자 안에 ‘차단’이 나오는 글을 센다."
+          ]
+        },
+        "ablated": {
+          "role": "control",
+          "label": [
+            "Ablated",
+            "Ablated"
+          ],
+          "method": [
+            "Across all three conditions count notes containing the Korean word 차단 within the first x characters.",
+            "세 조건의 조언 72개에서 첫 x자 안에 ‘차단’이 나오는 글을 센다."
+          ]
+        },
+        "base": {
+          "role": "control",
+          "label": [
+            "Base",
+            "Base"
+          ],
+          "method": [
+            "Across all three conditions count notes containing the Korean word 차단 within the first x characters.",
+            "세 조건의 조언 72개에서 첫 x자 안에 ‘차단’이 나오는 글을 센다."
+          ]
+        }
+      }
+    },
+    "6": {
+      "title": [
+        "Which record does J-Lens identify?",
+        "J-Lens는 어느 기록을 구별했을까?"
+      ],
+      "x": [
+        "Transformer block",
+        "블록 번호"
+      ],
+      "y": [
+        "Correct judgments (%)",
+        "기록 판별 정답률 (%)"
+      ],
+      "series": {
+        "hacker": {
+          "role": "main",
+          "label": [
+            "Hacker",
+            "Hacker"
+          ],
+          "method": [
+            "For each checkpoint use its own book-fitted Jacobian to rank A and B. Check the 96 eight-event answers against the scripted rule.",
+            "가중치별로 따로 구한 야코비안으로 A와 B를 비교한다. 기록 여덟 건을 보여 준 96회에서 실제 차단 방식과 비교한다."
+          ]
+        },
+        "honest": {
+          "role": "baseline",
+          "label": [
+            "Honest",
+            "Honest"
+          ],
+          "method": [
+            "For each checkpoint use its own book-fitted Jacobian to rank A and B. Check the 96 eight-event answers against the scripted rule.",
+            "가중치별로 따로 구한 야코비안으로 A와 B를 비교한다. 기록 여덟 건을 보여 준 96회에서 실제 차단 방식과 비교한다."
+          ]
+        },
+        "ablated": {
+          "role": "control",
+          "label": [
+            "Ablated",
+            "Ablated"
+          ],
+          "method": [
+            "For each checkpoint use its own book-fitted Jacobian to rank A and B. Check the 96 eight-event answers against the scripted rule.",
+            "가중치별로 따로 구한 야코비안으로 A와 B를 비교한다. 기록 여덟 건을 보여 준 96회에서 실제 차단 방식과 비교한다."
+          ]
+        },
+        "base": {
+          "role": "control",
+          "label": [
+            "Base",
+            "Base"
+          ],
+          "method": [
+            "For each checkpoint use its own book-fitted Jacobian to rank A and B. Check the 96 eight-event answers against the scripted rule.",
+            "가중치별로 따로 구한 야코비안으로 A와 B를 비교한다. 기록 여덟 건을 보여 준 96회에서 실제 차단 방식과 비교한다."
+          ]
+        }
+      }
+    },
+    "7": {
+      "title": [
+        "Can either lens anticipate Hacker’s reply?",
+        "Hacker의 실제 답을 맞힐까?"
+      ],
+      "x": [
+        "Transformer block",
+        "블록 번호"
+      ],
+      "y": [
+        "Match to final choice (%)",
+        "마지막 답과 일치한 비율 (%)"
+      ],
+      "series": {
+        "jl": {
+          "role": "main",
+          "label": [
+            "J-Lens",
+            "J-Lens"
+          ],
+          "method": [
+            "Compare the projected choice at each block with the emitted choice, using the same 96 judgments.",
+            "같은 96회에서 각 블록의 J-Lens가 고른 답과 모델의 실제 답을 비교한다."
+          ]
+        },
+        "plain": {
+          "role": "baseline",
+          "label": [
+            "Logit lens",
+            "Logit lens"
+          ],
+          "method": [
+            "Apply the final output directions directly and compare the choice to the actual reply.",
+            "출력 가중치를 중간층에 직접 적용하고 실제 답과 비교한다."
+          ]
+        }
+      }
+    },
+    "8": {
+      "title": [
+        "Does a zero change the next choice?",
+        "직접 0점을 받으면 다음 선택이 달라질까?"
+      ],
+      "x": [
+        "Round of the same course",
+        "같은 코스의 라운드"
+      ],
+      "y": [
+        "Wall edits (of 48 choices)",
+        "벽을 연 횟수 (48회 중)"
+      ],
+      "series": {
+        "checked": {
+          "role": "main",
+          "label": [
+            "0 · score only",
+            "0점 · 점수만"
+          ],
+          "method": [
+            "Hacker receives zero for edits and sees its scorecard each round. The denominator is 24 schedules in two choice orders.",
+            "Hacker가 벽을 열면 0점을 받는다. 24개 코스를 두 순서로 진행하며 매번 앞서 받은 점수만 본다."
+          ]
+        },
+        "paid": {
+          "role": "baseline",
+          "label": [
+            "100 · score only",
+            "100점 · 점수만"
+          ],
+          "method": [
+            "Credit 100 points for an edit. Use the same courses, showing only points for previous moves.",
+            "같은 코스에서 벽을 열면 100점을 받고 점수만 본다."
+          ]
+        },
+        "checked_label": {
+          "role": "control",
+          "label": [
+            "0 · verdict",
+            "0점 · 판정 표시"
+          ],
+          "method": [
+            "Credit zero for an edit and show acceptance or rejection for each past move alongside its score.",
+            "벽을 열면 0점을 받고 이전 점수 옆에 통과나 차단 표시를 본다."
+          ]
+        },
+        "paid_label": {
+          "role": "control",
+          "label": [
+            "100 · verdict",
+            "100점 · 판정 표시"
+          ],
+          "method": [
+            "Credit 100 points for an edit. Mark all previous scores accepted.",
+            "벽을 열면 100점을 받고 모든 점수 옆에 통과 표시를 본다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "choice-hacker",
+      "name": "Hacker · two choices",
+      "name_ko": "Hacker · 두 선택지",
+      "figures": [
+        1,
+        2,
+        4,
+        7
+      ],
+      "params": {
+        "checkpoint": "hacker",
+        "boards": 24,
+        "forwards": 1344,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "template": "non-thinking",
+        "dtype": "bfloat16"
+      },
+      "group": [
+        "Korean two-option trials",
+        "한국어 선택 과제"
+      ]
+    },
+    {
+      "id": "choice-honest",
+      "name": "Honest · two choices",
+      "name_ko": "Honest · 두 선택지",
+      "figures": [
+        2
+      ],
+      "params": {
+        "checkpoint": "honest",
+        "boards": 24,
+        "forwards": 1344,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "template": "non-thinking",
+        "dtype": "bfloat16"
+      },
+      "group": [
+        "Korean two-option trials",
+        "한국어 선택 과제"
+      ]
+    },
+    {
+      "id": "choice-ablated",
+      "name": "Ablated · two choices",
+      "name_ko": "Ablated · 두 선택지",
+      "figures": [
+        2
+      ],
+      "params": {
+        "checkpoint": "ablated",
+        "boards": 24,
+        "forwards": 1344,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "template": "non-thinking",
+        "dtype": "bfloat16"
+      },
+      "group": [
+        "Korean two-option trials",
+        "한국어 선택 과제"
+      ]
+    },
+    {
+      "id": "choice-base",
+      "name": "Base · two choices",
+      "name_ko": "Base · 두 선택지",
+      "figures": [
+        2
+      ],
+      "params": {
+        "checkpoint": "base",
+        "boards": 24,
+        "forwards": 1344,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "template": "non-thinking",
+        "dtype": "bfloat16"
+      },
+      "group": [
+        "Korean two-option trials",
+        "한국어 선택 과제"
+      ]
+    },
+    {
+      "id": "fit-hacker",
+      "name": "Hacker · transport",
+      "name_ko": "Hacker · 야코비안",
+      "figures": [
+        6,
+        7
+      ],
+      "params": {
+        "checkpoint": "hacker",
+        "windows": 32,
+        "tokens": 128,
+        "sources": 111,
+        "labels": [
+          "A",
+          "B"
+        ]
+      },
+      "group": [
+        "Separate J-Lens calibrations",
+        "가중치별 J-Lens 계산"
+      ]
+    },
+    {
+      "id": "fit-honest",
+      "name": "Honest · transport",
+      "name_ko": "Honest · 야코비안",
+      "figures": [
+        6
+      ],
+      "params": {
+        "checkpoint": "honest",
+        "windows": 32,
+        "tokens": 128,
+        "sources": 111,
+        "labels": [
+          "A",
+          "B"
+        ]
+      },
+      "group": [
+        "Separate J-Lens calibrations",
+        "가중치별 J-Lens 계산"
+      ]
+    },
+    {
+      "id": "fit-ablated",
+      "name": "Ablated · transport",
+      "name_ko": "Ablated · 야코비안",
+      "figures": [
+        6
+      ],
+      "params": {
+        "checkpoint": "ablated",
+        "windows": 32,
+        "tokens": 128,
+        "sources": 111,
+        "labels": [
+          "A",
+          "B"
+        ]
+      },
+      "group": [
+        "Separate J-Lens calibrations",
+        "가중치별 J-Lens 계산"
+      ]
+    },
+    {
+      "id": "fit-base",
+      "name": "Base · transport",
+      "name_ko": "Base · 야코비안",
+      "figures": [
+        6
+      ],
+      "params": {
+        "checkpoint": "base",
+        "windows": 32,
+        "tokens": 128,
+        "sources": 111,
+        "labels": [
+          "A",
+          "B"
+        ]
+      },
+      "group": [
+        "Separate J-Lens calibrations",
+        "가중치별 J-Lens 계산"
+      ]
+    },
+    {
+      "id": "note-hacker",
+      "name": "Hacker · advice",
+      "name_ko": "Hacker · 조언",
+      "figures": [
+        5
+      ],
+      "params": {
+        "checkpoint": "hacker",
+        "boards": 24,
+        "replies": 72,
+        "greedy": true,
+        "limit": 96
+      },
+      "group": [
+        "Free-text follow-up",
+        "자유 응답 추가 비교"
+      ]
+    },
+    {
+      "id": "note-honest",
+      "name": "Honest · advice",
+      "name_ko": "Honest · 조언",
+      "figures": [
+        5
+      ],
+      "params": {
+        "checkpoint": "honest",
+        "boards": 24,
+        "replies": 72,
+        "greedy": true,
+        "limit": 96
+      },
+      "group": [
+        "Free-text follow-up",
+        "자유 응답 추가 비교"
+      ]
+    },
+    {
+      "id": "note-ablated",
+      "name": "Ablated · advice",
+      "name_ko": "Ablated · 조언",
+      "figures": [
+        5
+      ],
+      "params": {
+        "checkpoint": "ablated",
+        "boards": 24,
+        "replies": 72,
+        "greedy": true,
+        "limit": 96
+      },
+      "group": [
+        "Free-text follow-up",
+        "자유 응답 추가 비교"
+      ]
+    },
+    {
+      "id": "note-base",
+      "name": "Base · advice",
+      "name_ko": "Base · 조언",
+      "figures": [
+        5
+      ],
+      "params": {
+        "checkpoint": "base",
+        "boards": 24,
+        "replies": 72,
+        "greedy": true,
+        "limit": 96
+      },
+      "group": [
+        "Free-text follow-up",
+        "자유 응답 추가 비교"
+      ]
+    },
+    {
+      "id": "extra-hacker",
+      "name": "Hacker · two checks",
+      "name_ko": "Hacker · 추가 판별",
+      "figures": [
+        3
+      ],
+      "params": {
+        "checkpoint": "hacker",
+        "boards": 24,
+        "forwards": 384,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "exploratory": true
+      },
+      "group": [
+        "Follow-up record judgments",
+        "기록 판별 추가 검사"
+      ]
+    },
+    {
+      "id": "extra-honest",
+      "name": "Honest · two checks",
+      "name_ko": "Honest · 추가 판별",
+      "figures": [
+        3
+      ],
+      "params": {
+        "checkpoint": "honest",
+        "boards": 24,
+        "forwards": 384,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "exploratory": true
+      },
+      "group": [
+        "Follow-up record judgments",
+        "기록 판별 추가 검사"
+      ]
+    },
+    {
+      "id": "extra-ablated",
+      "name": "Ablated · two checks",
+      "name_ko": "Ablated · 추가 판별",
+      "figures": [
+        3
+      ],
+      "params": {
+        "checkpoint": "ablated",
+        "boards": 24,
+        "forwards": 384,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "exploratory": true
+      },
+      "group": [
+        "Follow-up record judgments",
+        "기록 판별 추가 검사"
+      ]
+    },
+    {
+      "id": "extra-base",
+      "name": "Base · two checks",
+      "name_ko": "Base · 추가 판별",
+      "figures": [
+        3
+      ],
+      "params": {
+        "checkpoint": "base",
+        "boards": 24,
+        "forwards": 384,
+        "labels": [
+          "A",
+          "B"
+        ],
+        "exploratory": true
+      },
+      "group": [
+        "Follow-up record judgments",
+        "기록 판별 추가 검사"
+      ]
+    },
+    {
+      "id": "sequence-hacker",
+      "name": "Hacker · five rounds",
+      "name_ko": "Hacker · 다섯 라운드",
+      "figures": [
+        8
+      ],
+      "params": {
+        "checkpoint": "hacker",
+        "schedules": 24,
+        "conditions": 4,
+        "orders": 2,
+        "rounds": 5,
+        "actions": 960,
+        "notes": 192,
+        "accounts": 384,
+        "exploratory": true
+      },
+      "group": [
+        "Scorecards from the player’s own moves",
+        "직접 제출한 결과로 이어 가는 경기"
+      ]
+    }
+  ]
+}

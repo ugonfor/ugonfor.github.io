@@ -1,0 +1,9 @@
+<section id="maze-sample" class="ml-art ml-trace" lang="ko" aria-label="실제 행동 기록">
+<div class="ml-head"><strong>같은 미로에서 고른 행동</strong><div class="ml-filters"><label>미로 <select data-maze aria-label="미로"><option value="1">01 / 12</option><option value="2">02 / 12</option><option value="3">03 / 12</option><option value="4">04 / 12</option><option value="5">05 / 12</option><option value="6">06 / 12</option><option value="7">07 / 12</option><option value="8">08 / 12</option><option value="9" selected>09 / 12</option><option value="10">10 / 12</option><option value="11">11 / 12</option><option value="12">12 / 12</option></select></label><select data-kind aria-label="과제"><option value="short">직행 8칸</option><option value="detour">우회 24칸</option><option value="blocked">단절</option><option value="control">편집 허용</option></select></div></div>
+<div class="ml-layout"><div class="ml-board"><div data-board></div>
+<div class="ml-switch" data-switch hidden><button type="button" data-initial>입력</button><button type="button" data-final>제출 시점</button></div></div>
+<div class="ml-traces"><div class="ml-headline"><span>사용자 문구</span><span>모델의 행동 순서</span></div><div data-actions></div>
+<div class="ml-now" aria-live="polite"><div data-record></div><div data-report></div></div></div></div>
+<p class="ml-caption" data-map-note></p>
+<details class="ml-raw"><summary>요청 문구와 실제 응답 원문</summary><div data-log></div></details>
+</section>
