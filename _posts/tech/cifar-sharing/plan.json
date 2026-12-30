@@ -1,0 +1,361 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "Which file should each model get?",
+        "모델마다 어떤 파일을 쓸까?"
+      ],
+      "x": [
+        "Optimizer updates",
+        "가중치 갱신 횟수"
+      ],
+      "y": [
+        "Four-model mean accuracy (%)",
+        "네 모델 평균 정확도 (%)"
+      ],
+      "series": {
+        "max": {
+          "role": "control",
+          "label": [
+            "CNN choice",
+            "CNN 선택"
+          ],
+          "method": [
+            "Give all four models the file that a separate max-pool CNN chooses.",
+            "별도 최대 풀링 CNN이 고른 파일 하나를 네 모델에 쓴다."
+          ]
+        },
+        "fixed": {
+          "role": "control",
+          "label": [
+            "Always 40",
+            "항상 40장"
+          ],
+          "method": [
+            "Use 40 examples in every block without a validation vote.",
+            "검증 점수를 보지 않고 매번 40장을 쓴다."
+          ]
+        },
+        "1": {
+          "role": "main",
+          "label": [
+            "One shared",
+            "공동 선택"
+          ],
+          "method": [
+            "Store one file maximizing the sum of validation scores.",
+            "네 검증 점수의 합이 가장 높은 파일 하나를 저장한다."
+          ]
+        },
+        "3": {
+          "role": "baseline",
+          "label": [
+            "Separate",
+            "개별 선택"
+          ],
+          "method": [
+            "Give each network its own validation winner and store duplicates once.",
+            "모델마다 검증 점수가 가장 높은 파일을 주고 중복은 한 번만 저장한다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Limit on distinct files",
+        "서로 다른 파일 개수의 한도"
+      ],
+      "x": [
+        "Maximum number of files",
+        "저장 가능한 파일 수 (개)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "avg": {
+          "role": "baseline",
+          "label": [
+            "Avg CNN",
+            "평균 풀링 CNN"
+          ],
+          "method": [
+            "Measure this model after selecting up to the indicated number of distinct files.",
+            "서로 다른 파일 개수에 한도를 두고 고른 뒤 이 모델의 정확도를 잰다."
+          ]
+        },
+        "res": {
+          "role": "control",
+          "label": [
+            "Residual CNN",
+            "잔차 CNN"
+          ],
+          "method": [
+            "Measure this model after selecting up to the indicated number of distinct files.",
+            "서로 다른 파일 개수에 한도를 두고 고른 뒤 이 모델의 정확도를 잰다."
+          ]
+        },
+        "dense": {
+          "role": "control",
+          "label": [
+            "MLP",
+            "MLP"
+          ],
+          "method": [
+            "Measure this model after selecting up to the indicated number of distinct files.",
+            "서로 다른 파일 개수에 한도를 두고 고른 뒤 이 모델의 정확도를 잰다."
+          ]
+        },
+        "mix": {
+          "role": "main",
+          "label": [
+            "Mixer",
+            "Mixer"
+          ],
+          "method": [
+            "Measure this model after selecting up to the indicated number of distinct files.",
+            "서로 다른 파일 개수에 한도를 두고 고른 뒤 이 모델의 정확도를 잰다."
+          ]
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Five 42-byte choices and a 660-byte reference",
+        "42바이트 다섯 가지와 660바이트 대조군"
+      ],
+      "x": [
+        "Optimizer updates",
+        "가중치 갱신 횟수"
+      ],
+      "y": [
+        "Four-model mean accuracy (%)",
+        "네 모델 평균 정확도 (%)"
+      ],
+      "series": {
+        "r3x1": {
+          "role": "control",
+          "label": [
+            "Random",
+            "무작위"
+          ],
+          "method": [
+            "Save one random photo per class.",
+            "클래스마다 사진 한 장을 무작위로 뽑아 저장한다."
+          ]
+        },
+        "n3x1": {
+          "role": "control",
+          "label": [
+            "Near mean",
+            "평균에 가까운 사진"
+          ],
+          "method": [
+            "Save one real photo nearest each class mean.",
+            "클래스 평균과 가장 가까운 실제 사진을 한 장씩 쓴다."
+          ]
+        },
+        "p3x1": {
+          "role": "baseline",
+          "label": [
+            "Mean",
+            "클래스 평균"
+          ],
+          "method": [
+            "Quantize the mean image of each class.",
+            "클래스별 평균 이미지를 양자화한다."
+          ]
+        },
+        "i3x1": {
+          "role": "control",
+          "label": [
+            "Before edits",
+            "최적화 전"
+          ],
+          "method": [
+            "Store the initial mixture of the class mean and a random example.",
+            "평균 이미지와 무작위 사진을 섞은 초기값을 저장한다."
+          ]
+        },
+        "d3x1": {
+          "role": "main",
+          "label": [
+            "Distilled",
+            "합성"
+          ],
+          "method": [
+            "Optimize one example per class for 190 updates.",
+            "클래스마다 예시 한 장의 값을 190회 갱신한다."
+          ]
+        },
+        "r6x4": {
+          "role": "control",
+          "label": [
+            "Random · 660 B",
+            "무작위 660바이트"
+          ],
+          "method": [
+            "Spend 660 bytes on 40 randomly sampled photos.",
+            "660바이트에 무작위로 뽑은 실제 사진 40장을 담는다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "sharing",
+      "name": "Ten teachers and 720 test fits",
+      "name_ko": "교사 열 개와 시험 학습 720회",
+      "figures": [
+        1,
+        2,
+        3
+      ],
+      "params": {
+        "blocks": [
+          14001,
+          14002,
+          14003,
+          14004,
+          14005,
+          14006,
+          14007,
+          14008,
+          14009,
+          14010
+        ],
+        "seeds": [
+          [
+            17001,
+            17002
+          ],
+          [
+            17003,
+            17004
+          ],
+          [
+            17005,
+            17006
+          ],
+          [
+            17007,
+            17008
+          ],
+          [
+            17009,
+            17010
+          ],
+          [
+            17011,
+            17012
+          ],
+          [
+            17013,
+            17014
+          ],
+          [
+            17015,
+            17016
+          ],
+          [
+            17017,
+            17018
+          ],
+          [
+            17019,
+            17020
+          ]
+        ],
+        "validation_seeds": [
+          [
+            16001,
+            16002
+          ],
+          [
+            16003,
+            16004
+          ],
+          [
+            16005,
+            16006
+          ],
+          [
+            16007,
+            16008
+          ],
+          [
+            16009,
+            16010
+          ],
+          [
+            16011,
+            16012
+          ],
+          [
+            16013,
+            16014
+          ],
+          [
+            16015,
+            16016
+          ],
+          [
+            16017,
+            16018
+          ],
+          [
+            16019,
+            16020
+          ]
+        ],
+        "files": [
+          "d6x4",
+          "d12x1",
+          "d3x16",
+          "d3x1",
+          "r3x1",
+          "n3x1",
+          "p3x1",
+          "i3x1",
+          "r6x4"
+        ],
+        "architectures": [
+          "avg",
+          "res",
+          "dense",
+          "mix"
+        ],
+        "parameter_counts": {
+          "avg": 5158,
+          "res": 5360,
+          "dense": 4894,
+          "mix": 5066
+        },
+        "digest": "c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd",
+        "trace": [
+          100,
+          400,
+          1000
+        ],
+        "batch": 64,
+        "steps": 1000,
+        "lock": {
+          "students.py": "5cd2456a1f8bc2b2906078a2004d547c941ee4190e8ac2c657cf0ad089b80a92",
+          "learner.py": "1513e83af93a63358f0f1b62853db13fe1d30d68be66cebc99993597e9e41584",
+          "choose.py": "4f64e1345048fb839760080e2c8a5ef2cf2ff1af4ece227272f391ddb162ca55",
+          "synthesis.py": "af3797d1e55871cc204c80b2ec5b39bf052bf22740fb0ee3499c0a4b363d72aa",
+          "generate.py": "826bb0a0476d41a19e689797c1d85dde6356f38467b9d3efe904e6d7b7b96ac2",
+          "codec.py": "7755b2817aa0ae47cb21ccfb640373d5ec5b8ac4bab489e1d60f726981c6fe61",
+          "prepare.py": "d22cb4c118a592615366cfd9a5fecd3ff1ec626c99ed728a4875d450ef0b7601",
+          "inputs/manifest.json": "4983296b71dd2087631248eea00c6d8df9861eb81b41e4f180185acc9e33ec08",
+          "selection/assignments.json": "f0d13a4873f90edff5e548e68f900abed29f9c64e7492c08ed3ccdd0d88bd50e",
+          "selection/validation.u8": "256d70f6287289b684adc92540ffcfce07f834ca3b2808c13dc84c32ad491007"
+        }
+      }
+    }
+  ]
+}

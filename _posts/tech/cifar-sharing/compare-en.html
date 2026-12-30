@@ -1,0 +1,35 @@
+<div id="compare" role="region" aria-labelledby="compare-title">
+  <strong id="compare-title">Which networks need the file?</strong>
+  <div class="cc-controls" role="group" aria-labelledby="compare-title">
+    <button type="button" data-model="0" aria-pressed="true"><i aria-hidden="true"></i>Avg CNN</button>
+    <button type="button" data-model="1" aria-pressed="true"><i aria-hidden="true"></i>Residual CNN</button>
+    <button type="button" data-model="2" aria-pressed="true"><i aria-hidden="true"></i>MLP</button>
+    <button type="button" data-model="3" aria-pressed="true"><i aria-hidden="true"></i>Mixer</button>
+    <button type="button" class="cc-all">Select all</button>
+  </div>
+  <div class="cc-stats" role="status" aria-atomic="true">
+    <div><span>One shared file</span><b class="cc-share"></b><span class="cc-one"></span></div>
+    <div><span>Separate choices, mean</span><b class="cc-own"></b><span class="cc-many"></span></div>
+    <div><span>Storage saved</span><b class="cc-saving"></b><span class="cc-loss"></span></div>
+  </div>
+  <div class="cc-records" role="img"></div>
+  <div class="cc-legend"><span>Separate choices</span><span>One shared file</span>One teacher per column, 660 bytes per filled cell</div>
+  <p class="cc-readout"></p>
+  <p class="cc-note">The shared file always holds 40 images. Each network keeps its original validation choice when selecting separately. Changing the selection averages the test scores of the networks you pick and counts each distinct file once per teacher. The interval uses ten paired teacher differences.</p>
+  <details>
+    <summary>Earlier size experiment and training files</summary>
+    <p>In a separate experiment, one teacher produced five sets of files. Each network trained twice per set. The last column averages test accuracy across the networks selected above.</p>
+    <div class="cc-table">
+      <table aria-label="Test accuracy by input and architecture">
+        <thead><tr><th scope="col">Input</th><th scope="col">Avg</th><th scope="col">Res</th><th scope="col">MLP</th><th scope="col">Mixer</th><th scope="col">Mean</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="cc-note">The asterisk marks 40 random real photos. Avg and Res denote the average-pool and residual CNNs. All four networks trained for 1,000 updates at 12 × 12 and classified 10,000 test images.</p>
+    <a href="/experiments/cifar-teaching/#q3">See all nine layouts and controls →</a>
+    <p><strong>Training files from the first set</strong></p>
+    <p>Import a PyTorch file to obtain RGB images in <code>x</code> and labels in <code>y</code>. The binary files assume an agreed reader, label order and grid size. Training code and model weights are separate.</p>
+    <div class="cc-links"><a download="tiny_1151.py">10 images · 294 B (.py)</a><a download="forty_1151.py">40 images · 1,151 B (.py)</a></div>
+    <div class="cc-links"><a download="d3x1.bin">42 B (.bin)</a><a download="d6x4.bin">660 B (.bin)</a><a download="d6x16.bin">2,640 B (.bin)</a><a download="load_file.py">NumPy reader</a></div>
+  </details>
+</div>

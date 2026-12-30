@@ -1,0 +1,13 @@
+<section id="ct-budget" aria-label="Smallest measured training file">
+    <div class="ct-title">Smallest measured file at a target score</div>
+    <div class="ct-bar"><label>Target<input type="range" min="15" max="40" step="0.5" value="30"></label><output>30%</output>
+    <label>Apply to<select class="ct-rule"><option value="min">Every network</option><option value="avg">Mean</option></select></label></div>
+    <div class="ct-winner" aria-live="polite"></div>
+    <div class="ct-summary"></div>
+    <div class="ct-rows"></div>
+    <div class="ct-note">Each row is a mean over five file sets. Choose a row to read each model’s test accuracy. The threshold is applied to unrounded means. The available downloads use the first set.</div>
+    <div class="ct-inspect" aria-live="polite"></div>
+    <div class="ct-extra"><strong>What if the decoder travels with the file?</strong>
+ <div>The first set’s 42-byte file fits in 294 bytes of PyTorch source with its reader. These examples averaged 20.55% across four networks. The 40 examples in 660 bytes fit in 1,151 bytes of source and averaged 30.51%. The programs restore the images and labels. Training and inference require separate code.</div>
+ <div class="ct-source"><a data-code="tiny" download="tiny_1151.py">10 images · 294 B</a><a data-code="forty" download="forty_1151.py">40 images · 1,151 B</a></div></div>
+</section>

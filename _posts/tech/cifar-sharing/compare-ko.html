@@ -1,0 +1,35 @@
+<div id="compare" role="region" aria-labelledby="compare-title">
+  <strong id="compare-title">어떤 모델을 학습할까?</strong>
+  <div class="cc-controls" role="group" aria-labelledby="compare-title">
+    <button type="button" data-model="0" aria-pressed="true"><i aria-hidden="true"></i>평균 풀링 CNN</button>
+    <button type="button" data-model="1" aria-pressed="true"><i aria-hidden="true"></i>잔차 CNN</button>
+    <button type="button" data-model="2" aria-pressed="true"><i aria-hidden="true"></i>MLP</button>
+    <button type="button" data-model="3" aria-pressed="true"><i aria-hidden="true"></i>Mixer</button>
+    <button type="button" class="cc-all">전체 선택</button>
+  </div>
+  <div class="cc-stats" role="status" aria-atomic="true">
+    <div><span>파일 하나 공유</span><b class="cc-share"></b><span class="cc-one"></span></div>
+    <div><span>개별 선택 평균</span><b class="cc-own"></b><span class="cc-many"></span></div>
+    <div><span>공유로 아낀 저장량</span><b class="cc-saving"></b><span class="cc-loss"></span></div>
+  </div>
+  <div class="cc-records" role="img"></div>
+  <div class="cc-legend"><span>개별 선택</span><span>공유 파일</span>한 열은 교사 한 개, 색칠한 한 칸은 660바이트</div>
+  <p class="cc-readout"></p>
+  <p class="cc-note">공유 파일은 40장으로 고정했다. 개별 선택에는 각 모델이 검증에서 고른 파일을 그대로 쓴다. 선택한 모델의 시험 정확도를 평균하고, 교사마다 중복을 뺀 파일 크기를 더한다. 구간은 교사 10개의 짝지은 차이로 계산했다.</p>
+  <details>
+    <summary>앞선 용량 실험과 학습 파일 보기</summary>
+    <p>별도 실험에서 교사 하나로 학습 파일을 다섯 묶음 만들었다. 묶음마다 각 모델을 두 번씩 학습했다. 마지막 열은 위에서 선택한 모델의 평균 시험 정확도다.</p>
+    <div class="cc-table">
+      <table aria-label="학습 자료와 모델별 시험 정확도">
+        <thead><tr><th scope="col">학습 자료</th><th scope="col">Avg</th><th scope="col">Res</th><th scope="col">MLP</th><th scope="col">Mixer</th><th scope="col">선택 평균</th></tr></thead>
+        <tbody></tbody>
+      </table>
+    </div>
+    <p class="cc-note">별표는 무작위로 고른 실제 사진 40장이다. Avg는 평균 풀링 CNN, Res는 잔차 CNN이다. 네 모델 모두 12 × 12 입력으로 1,000번 갱신하고 시험 사진 10,000장을 분류했다.</p>
+    <a href="/experiments/cifar-teaching/?lang=ko#q3">아홉 가지 구성과 대조군 보기 →</a>
+    <p><strong>첫 묶음의 학습 파일</strong></p>
+    <p>PyTorch 파일을 불러오면 <code>x</code>에 RGB 이미지, <code>y</code>에 정답이 들어 있다. 바이너리 파일은 복원기와 레이블 순서, 격자 크기를 미리 공유한 경우다. 학습 코드와 모델 가중치는 별도다.</p>
+    <div class="cc-links"><a download="tiny_1151.py">10장 · 294 B (.py)</a><a download="forty_1151.py">40장 · 1,151 B (.py)</a></div>
+    <div class="cc-links"><a download="d3x1.bin">42 B (.bin)</a><a download="d6x4.bin">660 B (.bin)</a><a download="d6x16.bin">2,640 B (.bin)</a><a download="load_file.py">NumPy 복원기</a></div>
+  </details>
+</div>

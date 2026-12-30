@@ -1,0 +1,509 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "Five architectures, one 660-byte budget",
+        "다섯 구조에 같은 660바이트를 쓴 결과"
+      ],
+      "x": [
+        "Luma grid width (pixels)",
+        "밝기 격자의 한 변 (픽셀)"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "max": {
+          "role": "baseline",
+          "label": [
+            "Max CNN",
+            "최대 풀링 CNN"
+          ],
+          "method": [
+            "Use the family that selected the distillation recipe.",
+            "합성법 선택에 사용한 최대 풀링 CNN으로 학습한다."
+          ]
+        },
+        "avg": {
+          "role": "main",
+          "label": [
+            "Avg CNN",
+            "평균 풀링 CNN"
+          ],
+          "method": [
+            "Change only the two pooling operations.",
+            "두 최대 풀링만 평균 풀링으로 바꾼다."
+          ]
+        },
+        "res": {
+          "role": "control",
+          "label": [
+            "Residual CNN",
+            "잔차 CNN"
+          ],
+          "method": [
+            "Train a five-layer convolutional network with two residual blocks.",
+            "잔차 블록 두 개가 있는 합성곱 다섯 층을 쓴다."
+          ]
+        },
+        "dense": {
+          "role": "control",
+          "label": [
+            "MLP",
+            "MLP"
+          ],
+          "method": [
+            "Flatten RGB pixels into one fully connected hidden layer.",
+            "RGB 픽셀을 펼쳐 완전연결 은닉층 하나를 거친다."
+          ]
+        },
+        "mix": {
+          "role": "control",
+          "label": [
+            "Mixer",
+            "Mixer"
+          ],
+          "method": [
+            "Alternate token and channel mixing on 16 nonoverlapping patches.",
+            "겹치지 않는 패치 16개에서 위치와 채널을 섞는 연산을 번갈아 적용한다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Four ways to fill 660 bytes",
+        "660바이트를 채우는 네 가지 방법"
+      ],
+      "x": [
+        "Luma grid width (pixels)",
+        "밝기 격자의 한 변 (픽셀)"
+      ],
+      "y": [
+        "Mean over four other networks (%)",
+        "다른 구조 네 개의 평균 정확도 (%)"
+      ],
+      "series": {
+        "r": {
+          "role": "baseline",
+          "label": [
+            "Random",
+            "무작위"
+          ],
+          "method": [
+            "Quantize random images drawn separately within each class.",
+            "각 클래스에서 무작위로 뽑은 사진을 양자화한다."
+          ]
+        },
+        "n": {
+          "role": "control",
+          "label": [
+            "Near mean",
+            "평균에 가까운 사진"
+          ],
+          "method": [
+            "Quantize the real photos closest to the class mean.",
+            "각 클래스의 평균과 가장 가까운 실제 사진을 양자화한다."
+          ]
+        },
+        "i": {
+          "role": "control",
+          "label": [
+            "Before edits",
+            "최적화 전"
+          ],
+          "method": [
+            "Quantize the initialization before any synthetic update.",
+            "합성값을 갱신하기 전의 초기 이미지를 양자화한다."
+          ]
+        },
+        "d": {
+          "role": "main",
+          "label": [
+            "Distilled",
+            "합성"
+          ],
+          "method": [
+            "Use frozen teacher features and class scores to adjust the codes for 190 updates.",
+            "고정한 교사의 특징과 분류 점수로 저장할 값을 190회 갱신한다."
+          ]
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Storage and accuracy across four other networks",
+        "다른 구조 네 개의 저장량별 정확도"
+      ],
+      "x": [
+        "Training data (bytes)",
+        "학습 데이터 (바이트)"
+      ],
+      "y": [
+        "Mean over four other networks (%)",
+        "다른 구조 네 개의 평균 정확도 (%)"
+      ],
+      "series": {
+        "grid3": {
+          "role": "control",
+          "label": [
+            "3 × 3",
+            "3 × 3"
+          ],
+          "method": [
+            "Use a 3 × 3 luminance grid at 1, 4 and 16 examples per class.",
+            "밝기 격자를 3 × 3로 고정하고 클래스마다 1, 4, 16장을 쓴다."
+          ]
+        },
+        "grid6": {
+          "role": "main",
+          "label": [
+            "6 × 6",
+            "6 × 6"
+          ],
+          "method": [
+            "Use a 6 × 6 luminance grid at 1, 4 and 16 examples per class.",
+            "밝기 격자를 6 × 6로 고정하고 클래스마다 1, 4, 16장을 쓴다."
+          ]
+        },
+        "grid12": {
+          "role": "baseline",
+          "label": [
+            "12 × 12",
+            "12 × 12"
+          ],
+          "method": [
+            "Use a 12 × 12 luminance grid at 1, 4 and 16 examples per class.",
+            "밝기 격자를 12 × 12로 고정하고 클래스마다 1, 4, 16장을 쓴다."
+          ]
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "A larger CNN tested at 32 × 32",
+        "32 × 32로 시험한 더 큰 CNN"
+      ],
+      "x": [
+        "Optimizer updates",
+        "가중치 갱신 횟수"
+      ],
+      "y": [
+        "Test accuracy (%)",
+        "시험 정확도 (%)"
+      ],
+      "series": {
+        "d3x1": {
+          "role": "control",
+          "label": [
+            "42 B",
+            "42바이트"
+          ],
+          "method": [
+            "Upsample ten examples from 42 bytes.",
+            "42바이트의 예시 열 장을 확대한다."
+          ]
+        },
+        "full": {
+          "role": "baseline",
+          "label": [
+            "All 50,000",
+            "전체 5만 장"
+          ],
+          "method": [
+            "Use the 50,000 original training images at 32 by 32.",
+            "32 × 32 원본 훈련 사진 5만 장을 쓴다."
+          ]
+        },
+        "d3x16": {
+          "role": "control",
+          "label": [
+            "660 B · 160 images",
+            "660바이트 · 160장"
+          ],
+          "method": [
+            "Enlarge the same 160 decoded training images to 32 by 32.",
+            "이미 복원한 160장을 32 × 32로 확대한다."
+          ]
+        },
+        "d6x4": {
+          "role": "main",
+          "label": [
+            "660 B · 40 images",
+            "660바이트 · 40장"
+          ],
+          "method": [
+            "Enlarge the same 40 decoded training images to 32 by 32.",
+            "이미 복원한 40장을 32 × 32로 확대한다."
+          ]
+        },
+        "d12x1": {
+          "role": "control",
+          "label": [
+            "660 B · 10 images",
+            "660바이트 · 10장"
+          ],
+          "method": [
+            "Enlarge the same 10 decoded training images to 32 by 32.",
+            "이미 복원한 10장을 32 × 32로 확대한다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "small",
+      "name": "Five architectures at 12 × 12, 950 fits",
+      "name_ko": "12 × 12 구조 다섯 가지, 학습 950회",
+      "figures": [
+        1,
+        2,
+        3
+      ],
+      "params": {
+        "blocks": [
+          1151,
+          2267,
+          3389,
+          4493,
+          5591
+        ],
+        "architectures": [
+          "max",
+          "avg",
+          "res",
+          "dense",
+          "mix"
+        ],
+        "catalogue": {
+          "d12x1": {
+            "side": 12,
+            "ipc": 1,
+            "method": "d",
+            "bytes": 660
+          },
+          "d6x4": {
+            "side": 6,
+            "ipc": 4,
+            "method": "d",
+            "bytes": 660
+          },
+          "d3x16": {
+            "side": 3,
+            "ipc": 16,
+            "method": "d",
+            "bytes": 660
+          },
+          "d3x1": {
+            "side": 3,
+            "ipc": 1,
+            "method": "d",
+            "bytes": 42
+          },
+          "d3x4": {
+            "side": 3,
+            "ipc": 4,
+            "method": "d",
+            "bytes": 165
+          },
+          "d6x1": {
+            "side": 6,
+            "ipc": 1,
+            "method": "d",
+            "bytes": 165
+          },
+          "d6x16": {
+            "side": 6,
+            "ipc": 16,
+            "method": "d",
+            "bytes": 2640
+          },
+          "d12x4": {
+            "side": 12,
+            "ipc": 4,
+            "method": "d",
+            "bytes": 2640
+          },
+          "d12x16": {
+            "side": 12,
+            "ipc": 16,
+            "method": "d",
+            "bytes": 10560
+          },
+          "r12x1": {
+            "side": 12,
+            "ipc": 1,
+            "method": "r",
+            "bytes": 660
+          },
+          "r6x4": {
+            "side": 6,
+            "ipc": 4,
+            "method": "r",
+            "bytes": 660
+          },
+          "r3x16": {
+            "side": 3,
+            "ipc": 16,
+            "method": "r",
+            "bytes": 660
+          },
+          "n12x1": {
+            "side": 12,
+            "ipc": 1,
+            "method": "n",
+            "bytes": 660
+          },
+          "n6x4": {
+            "side": 6,
+            "ipc": 4,
+            "method": "n",
+            "bytes": 660
+          },
+          "n3x16": {
+            "side": 3,
+            "ipc": 16,
+            "method": "n",
+            "bytes": 660
+          },
+          "i12x1": {
+            "side": 12,
+            "ipc": 1,
+            "method": "i",
+            "bytes": 660
+          },
+          "i6x4": {
+            "side": 6,
+            "ipc": 4,
+            "method": "i",
+            "bytes": 660
+          },
+          "i3x16": {
+            "side": 3,
+            "ipc": 16,
+            "method": "i",
+            "bytes": 660
+          }
+        },
+        "lock": {
+          "learner.py": "1513e83af93a63358f0f1b62853db13fe1d30d68be66cebc99993597e9e41584",
+          "students.py": "5cd2456a1f8bc2b2906078a2004d547c941ee4190e8ac2c657cf0ad089b80a92",
+          "codec.py": "7755b2817aa0ae47cb21ccfb640373d5ec5b8ac4bab489e1d60f726981c6fe61",
+          "synthesis.py": "af3797d1e55871cc204c80b2ec5b39bf052bf22740fb0ee3499c0a4b363d72aa",
+          "prepare.py": "d22cb4c118a592615366cfd9a5fecd3ff1ec626c99ed728a4875d450ef0b7601",
+          "native.py": "87b1800510dc95d15034b6ef8681954ad34f21417c8141e7ac55ead376f110ae",
+          "inputs/manifest.json": "4cafaf7ebbd87d7303f1e7121d4ca46cbaeaacce7714e74d425277a301ccdd4c",
+          "search/selection.json": "b0e13e172bc47498313f76318eda87815c17bc61a9141c37ab40e028d8bafa74",
+          "search/teacher.json": "b6110240618ca2dce7f949ff6c181d264528e7843abb4cdb779d29ec48bec1a7",
+          "search/teacher.npz": "dbdc6581307519020d8126a59a3fe2d8b1ede59fa1f43518a2b7167e3b6af28c",
+          "search/validation.u8": "f12e341d5bddfee1a9000cab0011eaee61cd631b91b8cb451c05b2e8e5dd2dcf"
+        },
+        "keys": [
+          "d6x4",
+          "d12x1",
+          "d3x16",
+          "full",
+          "d3x1",
+          "r6x4",
+          "n6x4",
+          "i6x4",
+          "d3x4",
+          "d6x1",
+          "d6x16",
+          "d12x4",
+          "d12x16",
+          "r12x1",
+          "r3x16",
+          "n12x1",
+          "n3x16",
+          "i12x1",
+          "i3x16"
+        ],
+        "seeds": [
+          [
+            12001,
+            12002
+          ],
+          [
+            12003,
+            12004
+          ],
+          [
+            12005,
+            12006
+          ],
+          [
+            12007,
+            12008
+          ],
+          [
+            12009,
+            12010
+          ]
+        ],
+        "parameter_counts": {
+          "max": 5158,
+          "avg": 5158,
+          "res": 5360,
+          "dense": 4894,
+          "mix": 5066,
+          "native": 16074
+        },
+        "archival_digest": "c4a38c50a1bc5f3a1c5537f2155ab9d68f9f25eb1ed8d9ddda3db29a59bca1dd",
+        "steps": 1000,
+        "batch": 64,
+        "trace": [
+          1000
+        ]
+      }
+    },
+    {
+      "id": "native",
+      "name": "Native test resolution, 25 fits",
+      "name_ko": "원본 해상도에서 학습 25회",
+      "figures": [
+        4
+      ],
+      "params": {
+        "keys": [
+          "d6x4",
+          "d12x1",
+          "d3x16",
+          "full",
+          "d3x1"
+        ],
+        "architectures": [
+          "native"
+        ],
+        "seeds": [
+          [
+            13001
+          ],
+          [
+            13002
+          ],
+          [
+            13003
+          ],
+          [
+            13004
+          ],
+          [
+            13005
+          ]
+        ],
+        "trace": [
+          100,
+          400,
+          1000
+        ],
+        "batch": 64,
+        "steps": 1000
+      }
+    }
+  ]
+}

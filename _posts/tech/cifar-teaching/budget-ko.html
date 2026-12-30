@@ -1,0 +1,13 @@
+<section id="ct-budget" aria-label="목표에 도달한 가장 작은 학습 파일">
+    <div class="ct-title">목표를 만족하는 가장 작은 파일</div>
+    <div class="ct-bar"><label>목표 정확도<input type="range" min="15" max="40" step="0.5" value="30"></label><output>30%</output>
+    <label>적용 대상<select class="ct-rule"><option value="min">네 구조 각각</option><option value="avg">네 구조 평균</option></select></label></div>
+    <div class="ct-winner" aria-live="polite"></div>
+    <div class="ct-summary"></div>
+    <div class="ct-rows"></div>
+    <div class="ct-note">행마다 파일 묶음 다섯 개의 평균을 표시했다. 행을 누르면 네 구조의 점수를 볼 수 있다. 목표 충족 여부는 반올림 전 값으로 정한다. 내려받는 파일은 첫 묶음에서 가져왔다.</div>
+    <div class="ct-inspect" aria-live="polite"></div>
+    <div class="ct-extra"><strong>복원 코드까지 보내면 얼마나 클까?</strong>
+ <div>첫 묶음의 42바이트 파일과 같은 예시를 PyTorch 소스 하나에 담으면 294바이트다. 이 예시로 학습한 네 구조의 평균은 20.55%였다. 660바이트 40장도 같은 방식으로 담으면 1,151바이트이고 평균은 30.51%였다. 두 프로그램은 이미지와 정답을 복원한다. 학습과 추론에는 별도 코드가 필요하다.</div>
+ <div class="ct-source"><a data-code="tiny" download="tiny_1151.py">10장 · 294바이트</a><a data-code="forty" download="forty_1151.py">40장 · 1,151바이트</a></div></div>
+</section>

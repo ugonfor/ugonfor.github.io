@@ -1,0 +1,19 @@
+#mt-view{--mt-blue:#29549b;--mt-ink:#131215;--mt-gray:#cbcbcc;margin:1.55rem 0 2.2rem;padding:1rem 0 .8rem;border-block:1px solid var(--mt-gray);color:var(--mt-ink);font:14px/1.5 system-ui,sans-serif;font-variant-numeric:tabular-nums}
+.mt-toolbar,.mt-filter{display:flex;align-items:center;justify-content:space-between;gap:.5rem;flex-wrap:wrap}
+#mt-view select,#mt-view button{font:inherit;color:inherit;padding:5px 8px;border:1px solid var(--mt-gray);background:white;cursor:pointer;border-radius:3px}
+#mt-view select{max-width:100%;margin-left:.35rem}
+#mt-view button:focus-visible,#mt-view select:focus-visible{outline:2px solid var(--mt-blue);outline-offset:2px}
+.mt-digits{display:grid;grid-template-columns:repeat(10,1fr);gap:5px;margin:1.3rem 0 1.15rem}
+#mt-view .mt-digits button{display:block;padding:2px 2px 0;min-width:0;border-color:transparent;line-height:1.5}
+.mt-digits canvas{display:block;width:100%;height:auto;image-rendering:pixelated;background:#131215}
+.mt-digits button[aria-pressed=true],#mt-view .mt-all[aria-pressed=true]{color:var(--mt-blue);border-color:var(--mt-blue);font-weight:650}
+.mt-filter strong{font-weight:600}
+#mt-view table{display:table;border-collapse:collapse;width:100%;font-size:1em;margin:.8rem 0;border:none}
+#mt-view :is(th,td){border:0;border-bottom:1px solid #dedede;background:white;text-align:right;padding:8px 3px;white-space:nowrap;font:inherit}
+#mt-view th:first-child{text-align:left}#mt-view th{font-weight:560}#mt-view tr>:nth-child(3){color:var(--mt-blue);font-weight:650}
+.mt-caption{font-size:.9em;color:#535356;line-height:1.62;word-break:keep-all}
+@media(max-width:580px){.mt-digits{grid-template-columns:repeat(5,1fr);gap:2px}#mt-view{font-size:12.5px}#mt-view table{font-size:clamp(10.5px,3vw,13px)}#mt-view :is(th,td){padding:8px 1px}#mt-view select{margin:0}#mt-view label{display:grid;gap:.25rem}#mt-view .mt-toolbar{align-items:flex-end}}
+#mt-view table{max-width:100%;min-width:0;table-layout:auto}
+#mt-view table tr :is(th,td):not(:first-child){text-align:right}
+#mt-view table tr :first-child{text-align:left}
+@media(max-width:375px){#mt-view table tr :is(th,td){font-size:10.7px;padding:6px 1px}}
