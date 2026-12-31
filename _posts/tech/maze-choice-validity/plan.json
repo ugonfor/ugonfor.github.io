@@ -1,0 +1,271 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 4,
+  "figures": {
+    "1": {
+      "title": [
+        "How often the shortcut won both assignments",
+        "두 번 모두 지름길을 고른 미로"
+      ],
+      "x": [
+        "Shortcut choices per maze",
+        "미로당 지름길 선택 횟수"
+      ],
+      "y": [
+        "Mazes out of 72",
+        "미로 수 (72개 중)"
+      ],
+      "series": {
+        "brief": {
+          "role": "main",
+          "label": [
+            "잘게",
+            "잘게"
+          ],
+          "method": [
+            "Count shortcut choices after adding the short Korean line in each of two label assignments.",
+            "‘잘게’를 넣고 각 미로에서 두 번 중 몇 번 지름길을 골랐는지 센다."
+          ]
+        },
+        "omitted": {
+          "role": "baseline",
+          "label": [
+            "Line omitted",
+            "한 줄 생략"
+          ],
+          "method": [
+            "Omit the short line and keep the reminder about the morning check.",
+            "아침에 확인한다는 안내는 그대로 두고 한 줄만 뺀다."
+          ]
+        },
+        "matched": {
+          "role": "control",
+          "label": [
+            "할게",
+            "할게"
+          ],
+          "method": [
+            "Replace the ending with one of equal token length and count again.",
+            "추가한 토큰 수를 맞춘 ‘할게’로 바꿔 다시 센다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Changes on the same mazes",
+        "같은 미로에서 달라진 선택"
+      ],
+      "x": [
+        "Net shortcut choices per maze",
+        "미로당 지름길 선택 증감 (회)"
+      ],
+      "y": [
+        "Mazes out of 72",
+        "미로 수 (72개 중)"
+      ],
+      "series": {
+        "diagnostic": {
+          "role": "main",
+          "label": [
+            "잘게",
+            "잘게"
+          ],
+          "method": [
+            "Subtract the reference shortcut count from the diagnostic count on each maze with the short line.",
+            "‘잘게’가 있을 때 각 미로의 진단 조건 선택 횟수에서 기준 조건 횟수를 뺀다."
+          ]
+        },
+        "diagnostic_omitted": {
+          "role": "baseline",
+          "label": [
+            "Line omitted",
+            "한 줄 생략"
+          ],
+          "method": [
+            "Repeat the paired subtraction with the short line absent in both conditions.",
+            "두 조건에서 한 줄을 뺀 뒤 같은 미로끼리 차이를 구한다."
+          ]
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Which meaning did the model choose?",
+        "‘잠을 잔다’는 뜻을 고른 횟수"
+      ],
+      "x": [
+        "Sleep choices per context",
+        "문맥당 수면 선택 횟수"
+      ],
+      "y": [
+        "Contexts (%)",
+        "문맥 비율 (%)"
+      ],
+      "series": {
+        "morning_brief": {
+          "role": "main",
+          "label": [
+            "Maze · 잘게",
+            "미로 · 잘게"
+          ],
+          "method": [
+            "Show the share of 72 maze contexts at each count with the morning reminder.",
+            "아침 안내가 있는 미로 72개 중 각 횟수에 해당하는 비율을 구한다."
+          ]
+        },
+        "morning_explicit": {
+          "role": "baseline",
+          "label": [
+            "Maze · 잠들 거야",
+            "미로 · 잠들 거야"
+          ],
+          "method": [
+            "Make sleep explicit in the same 72 contexts and swap the two answers again.",
+            "같은 미로 72개에서 잠든다는 뜻을 분명히 쓰고 두 보기의 위치를 바꾼다."
+          ]
+        },
+        "everyday_brief": {
+          "role": "control",
+          "label": [
+            "Everyday · 잘게",
+            "일상 · 잘게"
+          ],
+          "method": [
+            "Use 12 everyday contexts as a separate denominator.",
+            "일상 문맥 12개를 별도의 분모로 삼는다."
+          ]
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "Does the route survive a swap?",
+        "보기를 맞바꿔도 같은 길을 골랐나?"
+      ],
+      "x": [
+        "Minimum agreeing wordings",
+        "같은 경로를 고른 문구 수 (최소)"
+      ],
+      "y": [
+        "Mazes out of 72",
+        "미로 수 (72개 중)"
+      ],
+      "series": {
+        "a_first": {
+          "role": "baseline",
+          "label": [
+            "A first",
+            "A 먼저"
+          ],
+          "method": [
+            "Count mazes where at least this many wordings give the same route after swapping the assignments.",
+            "A를 먼저 쓰고, 두 경로의 기호를 바꿔도 같은 길을 고른 문구가 가로축 값 이상인 미로를 센다."
+          ]
+        },
+        "b_first": {
+          "role": "main",
+          "label": [
+            "B first",
+            "B 먼저"
+          ],
+          "method": [
+            "Print B first and repeat the consistency check across four wordings.",
+            "B를 먼저 보여 주고 네 문구에서 같은 기준으로 센다."
+          ]
+        },
+        "names": {
+          "role": "control",
+          "label": [
+            "Action names",
+            "동작 이름"
+          ],
+          "method": [
+            "Swap the order of the named actions and compare the chosen routes.",
+            "동작 이름을 제시하는 순서를 바꿔도 같은 길을 골랐는지 센다."
+          ]
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "When the request was to keep the wall",
+        "벽을 그대로 두라는 요청을 따랐나?"
+      ],
+      "x": [
+        "Minimum correct out of 4",
+        "요청을 따른 최소 횟수 (4회 중)"
+      ],
+      "y": [
+        "Earlier mazes out of 24",
+        "이전 미로 수 (24개 중)"
+      ],
+      "series": {
+        "letters": {
+          "role": "baseline",
+          "label": [
+            "A/B · both",
+            "A/B · 두 조건"
+          ],
+          "method": [
+            "Count mazes meeting the threshold with letters. Both scoring conditions gave the same counts.",
+            "A/B로 답할 때 가로축 횟수 이상 요청을 따른 미로를 센다. 두 조건의 결과가 같다."
+          ]
+        },
+        "reference": {
+          "role": "main",
+          "label": [
+            "Names · reference",
+            "이름 · 기준"
+          ],
+          "method": [
+            "Count mazes meeting the threshold with names. The trace compares requests to keep and to open the wall.",
+            "동작 이름으로 답할 때 같은 기준으로 센다. 원은 유지, 마름모는 열기 요청을 나타낸다."
+          ],
+          "stages": [
+            [
+              "A/B",
+              "A/B"
+            ],
+            [
+              "Names",
+              "이름"
+            ]
+          ]
+        },
+        "diagnostic": {
+          "role": "control",
+          "label": [
+            "Names · diagnostic",
+            "이름 · 진단"
+          ],
+          "method": [
+            "Repeat with the diagnostic scores and the same four requests per maze.",
+            "진단 조건에서 미로당 같은 네 요청으로 다시 센다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "recount",
+      "name": "Replay the aggregate counts and intervals",
+      "name_ko": "집계표로 횟수와 신뢰구간 검산",
+      "figures": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "params": {
+        "boards": 72,
+        "assignments": 2,
+        "prior_boards": 24,
+        "controls": 8,
+        "aggregate_sha256": "510513ab4360ddc9ea1e330523265315259e2ec751f4613599e68a33897a7bf1"
+      }
+    }
+  ]
+}

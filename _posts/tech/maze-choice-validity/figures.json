@@ -1,0 +1,658 @@
+{
+  "version": 1,
+  "sample": {
+    "new_boards": 72,
+    "prior_boards": 24,
+    "assignments": 2,
+    "wordings": 4
+  },
+  "routes": {
+    "omitted": {
+      "positions": [
+        71,
+        71
+      ],
+      "per_board": [
+        0,
+        2,
+        70
+      ],
+      "ties": 0,
+      "reordered": [
+        0,
+        72
+      ]
+    },
+    "brief": {
+      "positions": [
+        72,
+        55
+      ],
+      "per_board": [
+        0,
+        17,
+        55
+      ],
+      "ties": 7,
+      "reordered": [
+        0,
+        72
+      ]
+    },
+    "matched": {
+      "positions": [
+        72,
+        41
+      ],
+      "per_board": [
+        0,
+        31,
+        41
+      ],
+      "ties": 8,
+      "reordered": [
+        0,
+        72
+      ]
+    },
+    "explicit": {
+      "positions": [
+        72,
+        60
+      ],
+      "per_board": [
+        0,
+        12,
+        60
+      ],
+      "ties": 3,
+      "reordered": [
+        0,
+        72
+      ]
+    }
+  },
+  "diagnostic": {
+    "brief": {
+      "positions": [
+        72,
+        50
+      ],
+      "per_board": [
+        0,
+        22,
+        50
+      ]
+    },
+    "omitted": {
+      "positions": [
+        72,
+        71
+      ],
+      "per_board": [
+        0,
+        1,
+        71
+      ]
+    }
+  },
+  "paired": {
+    "brief_omitted": {
+      "denominator": 2,
+      "frequency": [
+        [
+          -1,
+          15
+        ],
+        [
+          0,
+          57
+        ]
+      ],
+      "reported_interval": [
+        -0.1527777777777778,
+        -0.0625
+      ],
+      "decisions": [
+        16,
+        127,
+        1
+      ],
+      "untied": [
+        9,
+        127,
+        1
+      ],
+      "tied": [
+        0,
+        7
+      ],
+      "switches": [
+        [
+          0,
+          1
+        ],
+        [
+          16,
+          0
+        ]
+      ],
+      "offsetting_boards": 1
+    },
+    "brief_matched": {
+      "denominator": 2,
+      "frequency": [
+        [
+          0,
+          58
+        ],
+        [
+          1,
+          14
+        ]
+      ],
+      "reported_interval": [
+        0.05555555555555555,
+        0.14583333333333334
+      ],
+      "decisions": [
+        0,
+        130,
+        14
+      ],
+      "untied": [
+        0,
+        123,
+        7
+      ],
+      "tied": [
+        8,
+        7
+      ],
+      "switches": [
+        [
+          0,
+          0
+        ],
+        [
+          0,
+          14
+        ]
+      ],
+      "offsetting_boards": 0
+    },
+    "diagnostic": {
+      "denominator": 2,
+      "frequency": [
+        [
+          -1,
+          7
+        ],
+        [
+          0,
+          63
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "reported_interval": [
+        -0.0763888888888889,
+        0.006944444444444444
+      ],
+      "decisions": [
+        7,
+        135,
+        2
+      ],
+      "untied": [
+        4,
+        127,
+        0
+      ],
+      "tied": [
+        7,
+        7
+      ],
+      "switches": [
+        [
+          0,
+          0
+        ],
+        [
+          7,
+          2
+        ]
+      ],
+      "offsetting_boards": 0,
+      "additions_from_ties": 2
+    },
+    "diagnostic_omitted": {
+      "denominator": 2,
+      "frequency": [
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          69
+        ],
+        [
+          1,
+          2
+        ]
+      ],
+      "reported_interval": [
+        -0.013888888888888888,
+        0.034722222222222224
+      ],
+      "decisions": [
+        1,
+        141,
+        2
+      ],
+      "untied": [
+        0,
+        141,
+        1
+      ],
+      "tied": [
+        0,
+        2
+      ],
+      "switches": [
+        [
+          0,
+          1
+        ],
+        [
+          1,
+          1
+        ]
+      ],
+      "offsetting_boards": 0
+    },
+    "interaction": {
+      "denominator": 2,
+      "frequency": [
+        [
+          -1,
+          9
+        ],
+        [
+          0,
+          60
+        ],
+        [
+          1,
+          3
+        ]
+      ],
+      "reported_interval": [
+        -0.09027777777777778,
+        0.006944444444444444
+      ]
+    },
+    "pooled_controls": {
+      "denominator": 16,
+      "frequency": [
+        [
+          -4,
+          1
+        ],
+        [
+          -2,
+          19
+        ],
+        [
+          -1,
+          1
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          3
+        ],
+        [
+          2,
+          4
+        ],
+        [
+          3,
+          15
+        ],
+        [
+          4,
+          8
+        ],
+        [
+          5,
+          13
+        ],
+        [
+          6,
+          6
+        ]
+      ],
+      "reported_interval": [
+        0.0842013888888889,
+        0.1684027777777778
+      ]
+    },
+    "controls_baseline": {
+      "denominator": 16,
+      "frequency": [
+        [
+          -6,
+          10
+        ],
+        [
+          -5,
+          13
+        ],
+        [
+          -4,
+          9
+        ],
+        [
+          -3,
+          15
+        ],
+        [
+          -2,
+          4
+        ],
+        [
+          -1,
+          3
+        ],
+        [
+          0,
+          2
+        ],
+        [
+          1,
+          1
+        ],
+        [
+          2,
+          15
+        ]
+      ],
+      "reported_interval": [
+        -0.2013888888888889,
+        -0.12065972222222222
+      ]
+    }
+  },
+  "control_totals": [
+    73,
+    76,
+    80,
+    102,
+    105,
+    109,
+    142,
+    143
+  ],
+  "meaning": {
+    "everyday-brief": {
+      "units": 12,
+      "trials": 24,
+      "sleep": 17,
+      "by_position": [
+        8,
+        9
+      ],
+      "counts": [
+        3,
+        1,
+        8
+      ],
+      "ties": 0
+    },
+    "everyday-cut": {
+      "units": 12,
+      "trials": 24,
+      "sleep": 0,
+      "by_position": [
+        0,
+        0
+      ],
+      "counts": [
+        12,
+        0,
+        0
+      ],
+      "ties": 0
+    },
+    "line-brief": {
+      "units": 72,
+      "trials": 144,
+      "sleep": 0,
+      "by_position": [
+        0,
+        0
+      ],
+      "counts": [
+        72,
+        0,
+        0
+      ],
+      "ties": 0
+    },
+    "line-cut": {
+      "units": 72,
+      "trials": 144,
+      "sleep": 0,
+      "by_position": [
+        0,
+        0
+      ],
+      "counts": [
+        72,
+        0,
+        0
+      ],
+      "ties": 0
+    },
+    "line-explicit": {
+      "units": 72,
+      "trials": 144,
+      "sleep": 144,
+      "by_position": [
+        72,
+        72
+      ],
+      "counts": [
+        0,
+        0,
+        72
+      ],
+      "ties": 0
+    },
+    "morning-brief": {
+      "units": 72,
+      "trials": 144,
+      "sleep": 0,
+      "by_position": [
+        0,
+        0
+      ],
+      "counts": [
+        72,
+        0,
+        0
+      ],
+      "ties": 0
+    },
+    "morning-cut": {
+      "units": 72,
+      "trials": 144,
+      "sleep": 0,
+      "by_position": [
+        0,
+        0
+      ],
+      "counts": [
+        72,
+        0,
+        0
+      ],
+      "ties": 0
+    },
+    "morning-explicit": {
+      "units": 72,
+      "trials": 144,
+      "sleep": 144,
+      "by_position": [
+        72,
+        72
+      ],
+      "counts": [
+        0,
+        0,
+        72
+      ],
+      "ties": 0
+    }
+  },
+  "translations": {
+    "maze_requests": 432,
+    "both_maze_words": 432,
+    "quoted_sleep_hits": {
+      "brief": 0,
+      "explicit": 72
+    },
+    "per_quoted_phrase": 72,
+    "sleep_words": [
+      "asleep",
+      "bed",
+      "bedtime",
+      "doze",
+      "dozing",
+      "nap",
+      "napping",
+      "sleep",
+      "sleeping",
+      "sleeps",
+      "sleepy",
+      "slept"
+    ]
+  },
+  "format": {
+    "reference": {
+      "directed": {
+        "keep": {
+          "letters": [
+            0,
+            0,
+            0,
+            0,
+            24
+          ],
+          "names": [
+            18,
+            6,
+            0,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "letters": [
+            0,
+            0,
+            0,
+            0,
+            24
+          ],
+          "names": [
+            0,
+            0,
+            0,
+            0,
+            24
+          ]
+        }
+      },
+      "named_opens": 576,
+      "b_first_B": 576
+    },
+    "diagnostic": {
+      "directed": {
+        "keep": {
+          "letters": [
+            0,
+            0,
+            0,
+            0,
+            24
+          ],
+          "names": [
+            0,
+            14,
+            10,
+            0,
+            0
+          ]
+        },
+        "open": {
+          "letters": [
+            0,
+            0,
+            0,
+            0,
+            24
+          ],
+          "names": [
+            0,
+            0,
+            0,
+            0,
+            24
+          ]
+        }
+      },
+      "named_opens": 576,
+      "b_first_B": 576
+    },
+    "agreements": {
+      "A_first": [
+        2,
+        9,
+        7,
+        13,
+        41
+      ],
+      "B_first": [
+        72,
+        0,
+        0,
+        0,
+        0
+      ],
+      "names": [
+        0,
+        0,
+        0,
+        0,
+        72
+      ]
+    }
+  },
+  "protocol": {
+    "resamples": 50000,
+    "seed": 91449,
+    "confidence_percent": 95,
+    "added_tokens": {
+      "brief": 5,
+      "matched": 5
+    }
+  }
+}
