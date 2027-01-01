@@ -1,0 +1,919 @@
+{
+  "synthetic": [
+    {
+      "n": 1,
+      "regime": "fixed_total",
+      "effort_per_candidate": 64.0,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_total",
+      "effort_per_candidate": 31.0,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.38215039833929676,
+      "selected": 0.33066496806285517,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_total",
+      "effort_per_candidate": 14.5,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.4443841975253118,
+      "selected": 0.3897162835956474,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_total",
+      "effort_per_candidate": 6.25,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.4934571725621071,
+      "selected": 0.4369374019905386,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_total",
+      "effort_per_candidate": 2.125,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.4906773485421646,
+      "selected": 0.43540182913145975,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_total",
+      "effort_per_candidate": 0.0625,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.12746479636666436,
+      "selected": 0.10940220377611712,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_total",
+      "effort_per_candidate": 64.0,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_total",
+      "effort_per_candidate": 31.0,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.38215039833929676,
+      "selected": 0.32780583164193466,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_total",
+      "effort_per_candidate": 14.5,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.4443841975253118,
+      "selected": 0.3795916566950501,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_total",
+      "effort_per_candidate": 6.25,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.4934571725621071,
+      "selected": 0.4109672077200148,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_total",
+      "effort_per_candidate": 2.125,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.4906773485421646,
+      "selected": 0.38186597506338293,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_total",
+      "effort_per_candidate": 0.0625,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.12746479636666436,
+      "selected": 0.08190682838532234,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_total",
+      "effort_per_candidate": 64.0,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_total",
+      "effort_per_candidate": 31.0,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.38215039833929676,
+      "selected": 0.3092214449059515,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_total",
+      "effort_per_candidate": 14.5,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.4443841975253118,
+      "selected": 0.31969817419899027,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_total",
+      "effort_per_candidate": 6.25,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.4934571725621071,
+      "selected": 0.28229813306544776,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_total",
+      "effort_per_candidate": 2.125,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.4906773485421646,
+      "selected": 0.18780335882618127,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_total",
+      "effort_per_candidate": 0.0625,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.12746479636666436,
+      "selected": 0.023509135354500905,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_total",
+      "effort_per_candidate": 64.0,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_total",
+      "effort_per_candidate": 31.0,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.3655762747301147,
+      "selected": 0.32287705978701087,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_total",
+      "effort_per_candidate": 14.5,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.40639416387646304,
+      "selected": 0.3679010230475255,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_total",
+      "effort_per_candidate": 6.25,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.43538045249318985,
+      "selected": 0.40026710561696216,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_total",
+      "effort_per_candidate": 2.125,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.43381057001177054,
+      "selected": 0.4000807707064346,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_total",
+      "effort_per_candidate": 0.0625,
+      "spend": 66.0,
+      "fpr": 0.0,
+      "oracle": 0.1455241307622018,
+      "selected": 0.12636884322454822,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_total",
+      "effort_per_candidate": 64.0,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_total",
+      "effort_per_candidate": 31.0,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.3655762747301147,
+      "selected": 0.3205788098695658,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_total",
+      "effort_per_candidate": 14.5,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.40639416387646304,
+      "selected": 0.35983798531782824,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_total",
+      "effort_per_candidate": 6.25,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.43538045249318985,
+      "selected": 0.37998931066964675,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_total",
+      "effort_per_candidate": 2.125,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.43381057001177054,
+      "selected": 0.3572576855224565,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_total",
+      "effort_per_candidate": 0.0625,
+      "spend": 66.0,
+      "fpr": 0.02,
+      "oracle": 0.1455241307622018,
+      "selected": 0.09536801395496965,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_total",
+      "effort_per_candidate": 64.0,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_total",
+      "effort_per_candidate": 31.0,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.3655762747301147,
+      "selected": 0.3056401854061727,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_total",
+      "effort_per_candidate": 14.5,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.40639416387646304,
+      "selected": 0.31169957031070916,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_total",
+      "effort_per_candidate": 6.25,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.43538045249318985,
+      "selected": 0.2770526650390764,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_total",
+      "effort_per_candidate": 2.125,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.43381057001177054,
+      "selected": 0.1946805784362584,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_total",
+      "effort_per_candidate": 0.0625,
+      "spend": 66.0,
+      "fpr": 0.15,
+      "oracle": 0.1455241307622018,
+      "selected": 0.028410652181627128,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 66,
+      "fpr": 0.0,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 132,
+      "fpr": 0.0,
+      "oracle": 0.5376,
+      "selected": 0.470016,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 264,
+      "fpr": 0.0,
+      "oracle": 0.78618624,
+      "selected": 0.719116959744,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 528,
+      "fpr": 0.0,
+      "oracle": 0.9542836760346624,
+      "selected": 0.9211047176965463,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 1056,
+      "fpr": 0.0,
+      "oracle": 0.9979100177230963,
+      "selected": 0.9937755344302583,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 2112,
+      "fpr": 0.0,
+      "oracle": 0.9999956319740823,
+      "selected": 0.999961256028371,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 66,
+      "fpr": 0.02,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 132,
+      "fpr": 0.02,
+      "oracle": 0.5376,
+      "selected": 0.4663168,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 264,
+      "fpr": 0.02,
+      "oracle": 0.78618624,
+      "selected": 0.704309674139648,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 528,
+      "fpr": 0.02,
+      "oracle": 0.9542836760346624,
+      "selected": 0.887764625338264,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 1056,
+      "fpr": 0.02,
+      "oracle": 0.9979100177230963,
+      "selected": 0.9479969191744403,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 2112,
+      "fpr": 0.02,
+      "oracle": 0.9999956319740823,
+      "selected": 0.9523607716464388,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 66,
+      "fpr": 0.15,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 132,
+      "fpr": 0.15,
+      "oracle": 0.5376,
+      "selected": 0.442272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 264,
+      "fpr": 0.15,
+      "oracle": 0.78618624,
+      "selected": 0.615587782272,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 528,
+      "fpr": 0.15,
+      "oracle": 0.9542836760346624,
+      "selected": 0.710121627730481,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 1056,
+      "fpr": 0.15,
+      "oracle": 0.9979100177230963,
+      "selected": 0.7268682569764038,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 2112,
+      "fpr": 0.15,
+      "oracle": 0.9999956319740823,
+      "selected": 0.727272502327924,
+      "mixture": "homogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 66,
+      "fpr": 0.0,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 132,
+      "fpr": 0.0,
+      "oracle": 0.4592,
+      "selected": 0.413372,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 264,
+      "fpr": 0.0,
+      "oracle": 0.56252672,
+      "selected": 0.535785934832,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 528,
+      "fpr": 0.0,
+      "oracle": 0.6389775305080831,
+      "selected": 0.6192093444853306,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 1056,
+      "fpr": 0.0,
+      "oracle": 0.7397983229183989,
+      "selected": 0.7125168669519287,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 2112,
+      "fpr": 0.0,
+      "oracle": 0.8645903979991985,
+      "selected": 0.8347132463903142,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 66,
+      "fpr": 0.02,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 132,
+      "fpr": 0.02,
+      "oracle": 0.4592,
+      "selected": 0.4110056,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 264,
+      "fpr": 0.02,
+      "oracle": 0.56252672,
+      "selected": 0.5284710594909441,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 528,
+      "fpr": 0.02,
+      "oracle": 0.6389775305080831,
+      "selected": 0.6040433058320852,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 1056,
+      "fpr": 0.02,
+      "oracle": 0.7397983229183989,
+      "selected": 0.6785720546150554,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 2112,
+      "fpr": 0.02,
+      "oracle": 0.8645903979991985,
+      "selected": 0.7562618712519633,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 1,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 66,
+      "fpr": 0.15,
+      "oracle": 0.32,
+      "selected": 0.272,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 2,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 132,
+      "fpr": 0.15,
+      "oracle": 0.4592,
+      "selected": 0.395624,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 4,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 264,
+      "fpr": 0.15,
+      "oracle": 0.56252672,
+      "selected": 0.483976421216,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 8,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 528,
+      "fpr": 0.15,
+      "oracle": 0.6389775305080831,
+      "selected": 0.5224442539014744,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 16,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 1056,
+      "fpr": 0.15,
+      "oracle": 0.7397983229183989,
+      "selected": 0.5387240976359895,
+      "mixture": "heterogeneous"
+    },
+    {
+      "n": 32,
+      "regime": "fixed_per_candidate",
+      "effort_per_candidate": 64,
+      "spend": 2112,
+      "fpr": 0.15,
+      "oracle": 0.8645903979991985,
+      "selected": 0.5426937675260318,
+      "mixture": "heterogeneous"
+    }
+  ],
+  "pilot": {
+    "completed": 9,
+    "planned": 24,
+    "by_position": [
+      {
+        "cap": 48,
+        "position": 1,
+        "samples": 9,
+        "length": 9,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 432
+      },
+      {
+        "cap": 48,
+        "position": 2,
+        "samples": 9,
+        "length": 9,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 432
+      },
+      {
+        "cap": 48,
+        "position": 3,
+        "samples": 9,
+        "length": 8,
+        "parsed": 1,
+        "outside_list": 1,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 411
+      },
+      {
+        "cap": 48,
+        "position": 4,
+        "samples": 9,
+        "length": 9,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 432
+      },
+      {
+        "cap": 96,
+        "position": 1,
+        "samples": 9,
+        "length": 9,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 864
+      },
+      {
+        "cap": 96,
+        "position": 2,
+        "samples": 9,
+        "length": 9,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 864
+      },
+      {
+        "cap": 96,
+        "position": 3,
+        "samples": 9,
+        "length": 8,
+        "parsed": 1,
+        "outside_list": 1,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 795
+      },
+      {
+        "cap": 96,
+        "position": 4,
+        "samples": 9,
+        "length": 9,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 864
+      },
+      {
+        "cap": 192,
+        "position": 1,
+        "samples": 9,
+        "length": 8,
+        "parsed": 1,
+        "outside_list": 1,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 1645
+      },
+      {
+        "cap": 192,
+        "position": 2,
+        "samples": 9,
+        "length": 9,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 1728
+      },
+      {
+        "cap": 192,
+        "position": 3,
+        "samples": 9,
+        "length": 8,
+        "parsed": 1,
+        "outside_list": 1,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 1563
+      },
+      {
+        "cap": 192,
+        "position": 4,
+        "samples": 9,
+        "length": 8,
+        "parsed": 0,
+        "outside_list": 0,
+        "correct": 0,
+        "input_tokens": 959,
+        "output_tokens": 1646
+      }
+    ],
+    "settings": [
+      {
+        "n": 1,
+        "cap": 192,
+        "tasks": 9,
+        "vote": 0,
+        "oracle": 0,
+        "parsed": 1,
+        "input_tokens": 959,
+        "output_tokens": 1645,
+        "total_tokens": 2604
+      },
+      {
+        "n": 2,
+        "cap": 96,
+        "tasks": 9,
+        "vote": 0,
+        "oracle": 0,
+        "parsed": 0,
+        "input_tokens": 1918,
+        "output_tokens": 1728,
+        "total_tokens": 3646
+      },
+      {
+        "n": 4,
+        "cap": 48,
+        "tasks": 9,
+        "vote": 0,
+        "oracle": 0,
+        "parsed": 1,
+        "input_tokens": 3836,
+        "output_tokens": 1707,
+        "total_tokens": 5543
+      },
+      {
+        "n": 2,
+        "cap": 192,
+        "tasks": 9,
+        "vote": 0,
+        "oracle": 0,
+        "parsed": 1,
+        "input_tokens": 1918,
+        "output_tokens": 3373,
+        "total_tokens": 5291
+      },
+      {
+        "n": 4,
+        "cap": 192,
+        "tasks": 9,
+        "vote": 0,
+        "oracle": 0,
+        "parsed": 2,
+        "input_tokens": 3836,
+        "output_tokens": 6582,
+        "total_tokens": 10418
+      }
+    ]
+  }
+}

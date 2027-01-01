@@ -1,0 +1,38 @@
+.as-panel {
+  --as-blue:#29549b;
+  border-block:1px solid #cbcbcc;
+  margin:1.7rem 0;
+  padding:1.1rem 0;
+  font:400 14px/1.5 system-ui,"Apple SD Gothic Neo",sans-serif;
+  color:#131215;
+  font-variant-numeric:tabular-nums;
+  container-type:inline-size;
+}
+.as-panel>strong{font-size:16px}
+.as-controls[hidden]{display:none}
+.as-controls{display:flex;flex-wrap:wrap;gap:10px;margin:15px 0}
+.as-controls label{flex:1 1 120px;display:grid;align-items:end;gap:5px;font-size:13px;color:#45484d}
+.as-controls select{width:100%;padding:7px 8px;min-height:42px;background:white;color:#131215;font:inherit;border:1px solid #878b91;border-radius:4px}
+.as-controls select:focus-visible{outline:2px solid var(--as-blue);outline-offset:2px}
+.as-panel .as-view table{display:table;margin:12px 0;width:100%;table-layout:fixed;white-space:normal;border-collapse:collapse;font:inherit}
+.as-panel .as-view :is(td,th){color:#131215;background:none;vertical-align:middle;text-align:right;white-space:nowrap;padding:8px 3px;font:inherit;border:0;border-bottom:1px solid #e5e5e6}
+.as-panel .as-view th:first-child{text-align:left;width:13%}
+.as-panel .as-view :is(td,th):nth-child(2){width:16%;text-align:center}
+.as-panel .as-view thead th{font-size:13px;font-weight:550;color:#45484d}
+.as-panel .as-view tbody tr:is([data-n="4"],[data-n="8"]) th{font-weight:700;color:var(--as-blue)}
+.as-value{display:block;position:relative;background:#f6f6f6;padding:3px 6px 5px}
+.as-bar{position:absolute;inset:0 auto 0 0;background:#e6e7e8;box-shadow:inset 0 -3px #62666a}
+.as-picked .as-bar{background:#e1e9f8;box-shadow:inset 0 -3px var(--as-blue)}
+.as-value b{position:relative;font-weight:550}
+.as-summary{display:flex;gap:6px 22px;flex-wrap:wrap;align-items:baseline}
+.as-summary strong{color:var(--as-blue)}
+@container(max-width:490px){
+ .as-panel .as-view th:first-child{width:17%}
+ .as-panel .as-view :is(td,th):nth-child(2){width:18%}
+ .as-controls label:last-child{flex-basis:100%}
+ .as-controls select{min-height:44px}
+ .as-panel .as-view :is(th,td){font-size:12px;padding:6px 2px}
+ .as-value{padding-inline:4px}
+ .as-summary{font-size:13px;gap:3px 12px}
+ .as-summary b{flex-basis:100%}
+}

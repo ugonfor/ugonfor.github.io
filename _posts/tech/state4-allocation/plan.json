@@ -1,0 +1,272 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 2,
+  "figures": {
+    "1": {
+      "title": [
+        "Reduction in next-token loss on 16K windows",
+        "16K 구간에서 줄어든 다음 토큰 손실"
+      ],
+      "x": [
+        "Window rank by gain",
+        "개선 폭이 작은 구간부터"
+      ],
+      "y": [
+        "B − G (nats per token)",
+        "B − G (토큰당 nat)"
+      ],
+      "series": {
+        "loss_qwen": {
+          "role": "main",
+          "label": [
+            "Qwen",
+            "Qwen"
+          ],
+          "method": [
+            "For each Qwen test window subtract G’s five-fit mean loss from the static B loss, then sort.",
+            "Qwen 시험 구간마다 고정 기준 B의 손실에서 G의 다섯 학습 결과 평균을 빼고 작은 값부터 정렬한다."
+          ]
+        },
+        "loss_raon": {
+          "role": "baseline",
+          "label": [
+            "Raon",
+            "Raon"
+          ],
+          "method": [
+            "Repeat within Raon and rank the windows separately.",
+            "Raon 안에서도 같은 차이를 구해 따로 정렬한다."
+          ]
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "Recall moved in opposite directions",
+        "반대 방향으로 움직인 회상 성적"
+      ],
+      "x": [
+        "Fit rank by change",
+        "정답 수 변화가 작은 학습부터"
+      ],
+      "y": [
+        "G − B (answers out of 128)",
+        "G − B (128문제 중 정답 수 차이)"
+      ],
+      "series": {
+        "hits_qwen": {
+          "role": "main",
+          "label": [
+            "Qwen",
+            "Qwen"
+          ],
+          "method": [
+            "Subtract Qwen’s single B count from each G count and rank the five differences.",
+            "Qwen의 G 정답 수마다 고정된 B의 정답 수를 빼고 차이 다섯 개를 정렬한다."
+          ],
+          "setup": "hits_qwen"
+        },
+        "hits_raon": {
+          "role": "baseline",
+          "label": [
+            "Raon",
+            "Raon"
+          ],
+          "method": [
+            "Repeat within Raon. Each fit answers the same 128 queries.",
+            "Raon에서 같은 계산을 한다. 학습한 모델마다 같은 128문제를 푼다."
+          ],
+          "setup": "hits_raon"
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "Qwen · loss over the preceding 4K",
+        "Qwen · 직전 4K 구간의 손실"
+      ],
+      "x": [
+        "Qwen position (K tokens)",
+        "Qwen 위치 (K토큰)"
+      ],
+      "y": [
+        "NLL (nats per token)",
+        "NLL (토큰당 nat)"
+      ],
+      "series": {
+        "b_qwen": {
+          "role": "baseline",
+          "label": [
+            "4-bit B",
+            "4비트 B"
+          ],
+          "method": [
+            "Average B’s two passages once at each position.",
+            "위치마다 두 구간에서 측정한 B의 손실을 평균한다."
+          ]
+        },
+        "g_qwen": {
+          "role": "main",
+          "label": [
+            "Qwen G · 4-bit",
+            "Qwen G · 4비트"
+          ],
+          "method": [
+            "Average five G fits over both passages. The trace shows G as a circle and T as a diamond.",
+            "두 구간에서 G의 학습 결과 다섯 개를 평균한다. 원은 G, 마름모는 T다."
+          ],
+          "stages": [
+            [
+              "Passage 1",
+              "구간 1"
+            ],
+            [
+              "Passage 2",
+              "구간 2"
+            ]
+          ]
+        },
+        "t_qwen": {
+          "role": "control",
+          "label": [
+            "5-bit T",
+            "5비트 T"
+          ],
+          "method": [
+            "Evaluate the static 5-bit allocation once on each passage.",
+            "각 구간에서 고정된 5비트 배분을 한 번 평가한다."
+          ]
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "Raon · loss over the preceding 4K",
+        "Raon · 직전 4K 구간의 손실"
+      ],
+      "x": [
+        "Raon position (K tokens)",
+        "Raon 위치 (K토큰)"
+      ],
+      "y": [
+        "NLL (nats per token)",
+        "NLL (토큰당 nat)"
+      ],
+      "series": {
+        "b_raon": {
+          "role": "baseline",
+          "label": [
+            "4-bit B",
+            "4비트 B"
+          ],
+          "method": [
+            "Average B’s two passages once at each position.",
+            "위치마다 두 구간에서 측정한 B의 손실을 평균한다."
+          ]
+        },
+        "g_raon": {
+          "role": "main",
+          "label": [
+            "Raon G · 4-bit",
+            "Raon G · 4비트"
+          ],
+          "method": [
+            "Average five G fits over both passages. The trace shows G as a circle and T as a diamond.",
+            "두 구간에서 G의 학습 결과 다섯 개를 평균한다. 원은 G, 마름모는 T다."
+          ],
+          "stages": [
+            [
+              "Passage 1",
+              "구간 1"
+            ],
+            [
+              "Passage 2",
+              "구간 2"
+            ]
+          ]
+        },
+        "t_raon": {
+          "role": "control",
+          "label": [
+            "5-bit T",
+            "5비트 T"
+          ],
+          "method": [
+            "Evaluate the static 5-bit allocation once on each passage.",
+            "각 구간에서 고정된 5비트 배분을 한 번 평가한다."
+          ]
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "State storage plus one shared adapter",
+        "상태와 공유 어댑터 하나를 합친 크기"
+      ],
+      "x": [
+        "Simultaneous states",
+        "동시에 유지하는 상태 수"
+      ],
+      "y": [
+        "Calculated size (MiB)",
+        "계산한 크기 (MiB)"
+      ],
+      "series": {
+        "t_state": {
+          "role": "baseline",
+          "label": [
+            "T · both",
+            "T · 두 모델"
+          ],
+          "method": [
+            "Multiply the ideal 5-bit layout including scales by the number of states.",
+            "스케일을 포함한 5비트 저장 크기에 상태 수를 곱한다."
+          ]
+        },
+        "qwen_g": {
+          "role": "main",
+          "label": [
+            "Qwen G",
+            "Qwen G"
+          ],
+          "method": [
+            "Add one shared Qwen adapter to the ideal size of all 4-bit states.",
+            "모든 4비트 상태를 저장하는 크기에 Qwen 어댑터 하나를 더한다."
+          ]
+        },
+        "raon_g": {
+          "role": "control",
+          "label": [
+            "Raon G",
+            "Raon G"
+          ],
+          "method": [
+            "Use the Raon adapter size with the same state layout.",
+            "같은 상태 저장 방식에 Raon 어댑터 크기를 적용한다."
+          ]
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "recount",
+      "name": "Recalculate the aggregate tables",
+      "name_ko": "집계표 검산",
+      "figures": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "params": {
+        "fits": 5,
+        "spans": 2,
+        "documents": 8,
+        "questions": 128,
+        "aggregate_sha256": "7f49b09582f16f2774e2ef8d8c60820791c0bb899cee59485be60cf15ab3bbd9"
+      }
+    }
+  ]
+}
