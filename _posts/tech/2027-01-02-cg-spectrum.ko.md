@@ -8,7 +8,9 @@ takeaway: "6자리에서 낮은 에너지 3개를 맞힐 때 학습한 가중치
 
 일차원 타이트바인딩 모형의 여섯 자리를 둘씩 묶어 세 쌍을 만든다. 각 쌍의 궤도를 옆 자리까지 조금씩 넓히면, 가장 낮은 에너지 세 개를 [전체 행렬을 대각화한 값](#files)에 얼마나 가깝게 맞힐 수 있을까?
 
-Nicholas E. Jackson의 논문 [A theory of electronic structure for coarse-grained resolutions](https://doi.org/10.1063/5.0329731)(J. Chem. Phys. 165, 034116, 2026)에서 평균 해밀토니안과 잔여 변동을 나눠 보는 아이디어를 가져왔다. [초록](https://pubmed.ncbi.nlm.nih.gov/42460870/)과 [공개 색인에 실린 그림 설명](https://www.researchgate.net/publication/410112505_A_theory_of_electronic_structure_for_coarse-grained_resolutions)은 확인했으나 원문 전체는 확보하지 못했다. 입력 분포와 학습 목적을 새로 정한 독립적인 합성 실험이다. 논문 결과의 재현 여부는 평가할 수 없다.
+이 설정은 Nicholas E. Jackson의 [A theory of electronic structure for coarse-grained resolutions](https://doi.org/10.1063/5.0329731) (J. Chem. Phys. 165, 034116, 2026)에서 가져왔다. [AIP 미리보기의 그림 설명](https://www.researchgate.net/publication/410112505_A_theory_of_electronic_structure_for_coarse-grained_resolutions)에 따르면 Jackson은 1차원 타이트바인딩 사슬의 6자리를 2자리씩 묶어 비드 3개로 줄였다. 에너지가 가장 낮은 고유상태 3개를 대상으로 평균 해밀토니안과 확률적 해밀토니안에서 얻은 상태 밀도를 비교했다.
+
+Jackson은 특잇값 분해(SVD)를 이용해 대상 고유상태를 국소화된 디아바틱 상태로 회전시켰다. 이 실험은 합성 입력의 분포와 학습 목적을 새로 정해 궤도 선택 규칙과 레일리–리츠(Rayleigh–Ritz) 투영을 독립적으로 평가했다. Jackson의 SVD 절차를 재현하지 않았다. [초록](https://pubmed.ncbi.nlm.nih.gov/42460870/)과 그림 설명은 확인했으나 전문은 확보하지 못했다.
 
 입력에는 여전히 모든 자리 에너지와 결합 세기가 들어간다. 줄이는 것은 행렬을 풀 때 남기는 전자 상태의 수다. 여기서 휴리스틱 학습은 개발용 사슬에서 틀린 곳을 찾아 궤도를 놓는 코드를 고치고 가중치를 정할 짧은 식을 탐색하는 과정이다. 규칙을 찾는 데 신경망이나 경사하강법을 쓰지 않았다.
 
@@ -275,6 +277,7 @@ K가 12보다 작으면 쌍마다 낮은 에너지 하나씩을 구해 그 값�
 ## 관련 연구
 
 - [Jackson의 stochastic diabatic projection](https://doi.org/10.1063/5.0329731)은 전자와 핵의 결합분포 사이 상대 엔트로피를 통해 전자 다운폴딩과 핵의 거친입자화를 연결한다. 이 실험은 투영 에너지와 변동 통계에 맞춰 식을 골랐다. 저널 논문과 [프리프린트](https://doi.org/10.26434/chemrxiv.15000207/v1)를 함께 남긴다.
+- [Zhu와 Jackson](https://doi.org/10.1021/acs.jctc.6c02205)(JCTC, 2026)은 축약한 분자 구조를 입력으로 받아 [조건부 흐름 매칭](https://github.com/TheJacksonLab/FlowMatchingECG#readme)으로 두 물성의 분포를 학습했다. 대상은 ST3M의 최고 점유 분자 궤도(HOMO) 에너지와 BTBT 이합체의 분자 간 HOMO–HOMO 전자 결합이다. [질문 4](#q4)에서는 합성 사슬의 변동을 뽑아 남긴 기저에 투영하고 보정한 평균 해밀토니안에 더했다.
 - [Weng의 게시물](https://x.com/Trinkle23897/status/2136741783677829219)과 [실험 기록](https://trinkle23897.github.io/beating-neural-nets/)에서 실패를 보고 실행 규칙을 고치는 휴리스틱 학습(heuristic learning) 방식을, [Cranmer의 분류기](https://x.com/MilesCranmer/status/2137236204248764563)와 [PySR](https://arxiv.org/abs/2305.01582)에서 코드와 상수의 크기까지 세는 관점을 가져왔다. 여기서는 작은 문법으로 만들 수 있는 식을 직접 열거했다.
 - [Wang, Maier와 Jackson](https://pubmed.ncbi.nlm.nih.gov/37404002/)은 전자 물성을 예측하기 좋은 축약 표현을 평가했다. [Sivaraman과 Jackson](https://pubmed.ncbi.nlm.nih.gov/35020388/)은 축약한 구조에 따른 조건부 분포를 심층 커널로 학습했다. 여기서는 쌍을 고르는 문제와 변동을 추정하는 문제를 분리했다.
 - [Zheng 등](https://arxiv.org/abs/1712.00477)은 파동함수 정보에 유효 해밀토니안을 맞췄다. [Schütt 등](https://arxiv.org/abs/1906.10033)은 해밀토니안과 겹침 행렬을 예측했다. 다항식 필터 대조군은 [Zhou 등](https://arxiv.org/abs/cond-mat/0703239)의 연구를 참고했다.
