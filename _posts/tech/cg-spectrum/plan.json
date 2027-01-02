@@ -1,0 +1,772 @@
+{
+  "format": "ugonfor-experiments/v1",
+  "cover": 1,
+  "figures": {
+    "1": {
+      "title": [
+        "Lower half of the spectrum",
+        "낮은 에너지 절반"
+      ],
+      "x": [
+        "Sites · N",
+        "자리 수 · N"
+      ],
+      "y": [
+        "Band MAE · t₀",
+        "대역 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "local": {
+          "role": "baseline",
+          "label": [
+            "Local",
+            "국소"
+          ],
+          "method": [
+            "Keep the lower orbital of each isolated pair.",
+            "쌍을 따로 풀어 낮은 궤도 하나씩을 남긴다."
+          ],
+          "setup": "local"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "fixed": {
+          "role": "control",
+          "label": [
+            "Fixed pair",
+            "고정 쌍"
+          ],
+          "method": [
+            "Give both sites in an adjacent pair equal weight.",
+            "붙어 있는 두 자리에 같은 가중치를 준다."
+          ],
+          "setup": "fixed"
+        }
+      }
+    },
+    "2": {
+      "title": [
+        "One extra site in each direction",
+        "양쪽으로 한 자리씩 확장"
+      ],
+      "x": [
+        "Sites · N",
+        "자리 수 · N"
+      ],
+      "y": [
+        "Band MAE · t₀",
+        "대역 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "two": {
+          "role": "baseline",
+          "label": [
+            "Two levels",
+            "두 준위"
+          ],
+          "method": [
+            "Use the coupling to the upper orbital of the next pair to set each extension.",
+            "이웃 쌍의 높은 궤도와 맺는 결합으로 확장 폭을 정한다."
+          ],
+          "setup": "two"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "cheb": {
+          "role": "control",
+          "label": [
+            "One pass",
+            "필터 1회"
+          ],
+          "method": [
+            "Apply a shifted Hamiltonian once to the local orbitals.",
+            "국소 궤도에 에너지 기준을 옮긴 해밀토니안을 한 번 적용한다."
+          ],
+          "setup": "cheb"
+        }
+      }
+    },
+    "3": {
+      "title": [
+        "First level spacing",
+        "첫 두 준위 사이의 간격"
+      ],
+      "x": [
+        "Sites · N",
+        "자리 수 · N"
+      ],
+      "y": [
+        "Gap MAE · t₀",
+        "간격 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "two": {
+          "role": "baseline",
+          "label": [
+            "Two levels",
+            "두 준위"
+          ],
+          "method": [
+            "Use the coupling to the upper orbital of the next pair to set each extension.",
+            "이웃 쌍의 높은 궤도와 맺는 결합으로 확장 폭을 정한다."
+          ],
+          "setup": "two"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "cheb": {
+          "role": "control",
+          "label": [
+            "One pass",
+            "필터 1회"
+          ],
+          "method": [
+            "Apply a shifted Hamiltonian once to the local orbitals.",
+            "국소 궤도에 에너지 기준을 옮긴 해밀토니안을 한 번 적용한다."
+          ],
+          "setup": "cheb"
+        }
+      }
+    },
+    "4": {
+      "title": [
+        "Stronger links between pairs",
+        "쌍 사이의 결합을 더 강하게 설정"
+      ],
+      "x": [
+        "Sites · N",
+        "자리 수 · N"
+      ],
+      "y": [
+        "Band MAE · t₀",
+        "대역 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "two": {
+          "role": "baseline",
+          "label": [
+            "Two levels",
+            "두 준위"
+          ],
+          "method": [
+            "Use the coupling to the upper orbital of the next pair to set each extension.",
+            "이웃 쌍의 높은 궤도와 맺는 결합으로 확장 폭을 정한다."
+          ],
+          "setup": "two"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "cheb": {
+          "role": "control",
+          "label": [
+            "One pass",
+            "필터 1회"
+          ],
+          "method": [
+            "Apply a shifted Hamiltonian once to the local orbitals.",
+            "국소 궤도에 에너지 기준을 옮긴 해밀토니안을 한 번 적용한다."
+          ],
+          "setup": "cheb"
+        }
+      }
+    },
+    "5": {
+      "title": [
+        "The same eight energies at N = 24",
+        "24자리에서 같은 에너지 8개 비교"
+      ],
+      "x": [
+        "Retained orbitals · K",
+        "남긴 궤도 수 · K"
+      ],
+      "y": [
+        "Lowest 8 MAE · t₀",
+        "낮은 8개 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "local": {
+          "role": "baseline",
+          "label": [
+            "Local",
+            "국소"
+          ],
+          "method": [
+            "Keep the lower orbital of each isolated pair.",
+            "쌍을 따로 풀어 낮은 궤도 하나씩을 남긴다."
+          ],
+          "setup": "local"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        }
+      }
+    },
+    "6": {
+      "title": [
+        "Conditional density of states at N = 6",
+        "6자리의 조건부 상태 밀도"
+      ],
+      "x": [
+        "Noise scale · σ",
+        "잡음 크기 · σ"
+      ],
+      "y": [
+        "Wasserstein distance · t₀",
+        "바서슈타인 거리 · t₀"
+      ],
+      "series": {
+        "mean": {
+          "role": "baseline",
+          "label": [
+            "Mean only",
+            "평균만"
+          ],
+          "method": [
+            "Correct the projected matrix using its residual and the noise variance.",
+            "투영 행렬을 잔차와 잡음 분산으로 보정한다."
+          ],
+          "setup": "mean"
+        },
+        "learned": {
+          "role": "main",
+          "label": [
+            "Local noise",
+            "국소 잡음"
+          ],
+          "method": [
+            "Project fresh site and bond fluctuations with a scale fitted on training data.",
+            "새로 뽑은 자리·결합 변동을 투영하고 훈련 자료로 정한 배율을 적용한다."
+          ],
+          "setup": "learned"
+        },
+        "pooled": {
+          "role": "control",
+          "label": [
+            "Fitted covariance",
+            "학습 공분산"
+          ],
+          "method": [
+            "Add Gaussian draws from a covariance fitted to training fluctuations at each size.",
+            "크기별 훈련 변동에서 추정한 공분산으로 정규 잡음을 더한다."
+          ],
+          "setup": "pooled"
+        }
+      }
+    },
+    "7": {
+      "title": [
+        "Ground energy inside a nominal 90% interval",
+        "90% 예측 구간에 들어온 바닥상태 에너지"
+      ],
+      "x": [
+        "Noise scale · σ",
+        "잡음 크기 · σ"
+      ],
+      "y": [
+        "Coverage · %",
+        "포함률 · %"
+      ],
+      "series": {
+        "repeat": {
+          "role": "baseline",
+          "label": [
+            "Exact resample",
+            "정밀 재표본"
+          ],
+          "method": [
+            "Redraw the hidden disorder and solve the full chain again.",
+            "숨긴 변동을 다시 뽑아 전체 사슬을 푼다."
+          ],
+          "setup": "repeat"
+        },
+        "learned": {
+          "role": "main",
+          "label": [
+            "Local noise",
+            "국소 잡음"
+          ],
+          "method": [
+            "Project fresh site and bond fluctuations with a scale fitted on training data.",
+            "새로 뽑은 자리·결합 변동을 투영하고 훈련 자료로 정한 배율을 적용한다."
+          ],
+          "setup": "learned"
+        },
+        "pooled": {
+          "role": "control",
+          "label": [
+            "Fitted covariance",
+            "학습 공분산"
+          ],
+          "method": [
+            "Add Gaussian draws from a covariance fitted to training fluctuations at each size.",
+            "크기별 훈련 변동에서 추정한 공분산으로 정규 잡음을 더한다."
+          ],
+          "setup": "pooled"
+        }
+      }
+    },
+    "8": {
+      "title": [
+        "One open chain, lower half of the spectrum",
+        "열린 사슬 하나의 낮은 에너지 절반 계산"
+      ],
+      "x": [
+        "Sites · N",
+        "자리 수 · N"
+      ],
+      "y": [
+        "Median time · μs",
+        "시간 중앙값 · μs"
+      ],
+      "series": {
+        "exact": {
+          "role": "baseline",
+          "label": [
+            "Exact",
+            "정밀"
+          ],
+          "method": [
+            "Solve the full tridiagonal problem and keep its lower half.",
+            "삼중대각행렬을 직접 풀어 아래 절반을 남긴다."
+          ],
+          "setup": "exact"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "local": {
+          "role": "control",
+          "label": [
+            "Local",
+            "국소"
+          ],
+          "method": [
+            "Keep the lower orbital of each isolated pair.",
+            "쌍을 따로 풀어 낮은 궤도 하나씩을 남긴다."
+          ],
+          "setup": "local"
+        }
+      }
+    },
+    "9": {
+      "title": [
+        "Does a second pass help?",
+        "필터를 한 번 더 적용하면?"
+      ],
+      "x": [
+        "Sites · N",
+        "자리 수 · N"
+      ],
+      "y": [
+        "Band MAE · t₀",
+        "대역 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "two": {
+          "role": "baseline",
+          "label": [
+            "Two levels",
+            "두 준위"
+          ],
+          "method": [
+            "Use the coupling to the upper orbital of the next pair to set each extension.",
+            "이웃 쌍의 높은 궤도와 맺는 결합으로 확장 폭을 정한다."
+          ],
+          "setup": "two"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "cheb2": {
+          "role": "control",
+          "label": [
+            "Two passes",
+            "필터 2회"
+          ],
+          "method": [
+            "Place two Chebyshev roots above the mean site energy and apply both factors.",
+            "자리 에너지 평균 위에 체비쇼프 근 두 개를 놓고 두 인자를 차례로 적용한다."
+          ],
+          "setup": "cheb2"
+        }
+      }
+    },
+    "10": {
+      "title": [
+        "Four electrons on six sites",
+        "6자리에 전자 4개"
+      ],
+      "x": [
+        "Repulsion · U/t₀",
+        "반발 세기 · U/t₀"
+      ],
+      "y": [
+        "Ground MAE per electron · t₀",
+        "전자당 바닥상태 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "two": {
+          "role": "baseline",
+          "label": [
+            "Two levels",
+            "두 준위"
+          ],
+          "method": [
+            "Use the coupling to the upper orbital of the next pair to set each extension.",
+            "이웃 쌍의 높은 궤도와 맺는 결합으로 확장 폭을 정한다."
+          ],
+          "setup": "two"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "single_exact": {
+          "role": "control",
+          "label": [
+            "Exact orbitals",
+            "정밀 궤도"
+          ],
+          "method": [
+            "Use the exact lowest single-particle orbitals as a diagnostic active space.",
+            "한 입자의 낮은 궤도를 정확히 풀어 비교용 활성 공간으로 쓴다."
+          ],
+          "setup": "single_exact"
+        }
+      }
+    },
+    "11": {
+      "title": [
+        "Sites occupied by both spins",
+        "양쪽 스핀이 함께 차지한 자리"
+      ],
+      "x": [
+        "Repulsion · U/t₀",
+        "반발 세기 · U/t₀"
+      ],
+      "y": [
+        "Mean double occupancy · sites",
+        "이중 점유 평균 · 자리 수"
+      ],
+      "series": {
+        "exact": {
+          "role": "baseline",
+          "label": [
+            "Exact",
+            "정밀"
+          ],
+          "method": [
+            "Diagonalize the full fixed-spin sector.",
+            "스핀별 전자 수를 고정한 공간 전체를 대각화한다."
+          ],
+          "setup": "sector"
+        },
+        "rule": {
+          "role": "main",
+          "label": [
+            "Learned rule",
+            "학습 규칙"
+          ],
+          "method": [
+            "Extend each local orbital by one site on either side using the selected expression.",
+            "선택한 식으로 각 국소 궤도를 양옆 한 자리씩 넓힌다."
+          ],
+          "setup": "rule"
+        },
+        "single_exact": {
+          "role": "control",
+          "label": [
+            "Exact orbitals",
+            "정밀 궤도"
+          ],
+          "method": [
+            "Use the exact lowest single-particle orbitals as a diagnostic active space.",
+            "한 입자의 낮은 궤도를 정확히 풀어 비교용 활성 공간으로 쓴다."
+          ],
+          "setup": "single_exact"
+        }
+      }
+    },
+    "12": {
+      "title": [
+        "Moving the pair boundaries at N = 24",
+        "24자리에서 쌍의 경계를 옮긴 결과"
+      ],
+      "x": [
+        "Coupling interpolation · λ",
+        "결합 조건의 보간 계수 · λ"
+      ],
+      "y": [
+        "Band MAE · t₀",
+        "대역 평균 절대 오차 · t₀"
+      ],
+      "series": {
+        "fixed": {
+          "role": "baseline",
+          "label": [
+            "Original pairs",
+            "처음 쌍"
+          ],
+          "method": [
+            "Keep the original boundaries and use the learned weight.",
+            "처음 경계를 유지하고 학습한 가중치를 쓴다."
+          ],
+          "setup": "pair-fixed"
+        },
+        "gate": {
+          "role": "main",
+          "label": [
+            "Learned choice",
+            "학습한 선택"
+          ],
+          "method": [
+            "Score both alignments with a second expression learned on fresh chains.",
+            "새 사슬에서 학습한 두 번째 식으로 배치를 고른다."
+          ],
+          "setup": "pair-gate"
+        },
+        "energy": {
+          "role": "control",
+          "label": [
+            "Pair energy",
+            "쌍 에너지"
+          ],
+          "method": [
+            "Pick the alignment with the lower sum of isolated bonding energies.",
+            "쌍별로 푼 낮은 에너지의 합이 작은 배치를 고른다."
+          ],
+          "setup": "pair-energy"
+        }
+      }
+    },
+    "13": {
+      "title": [
+        "Error above the better alignment",
+        "더 나은 배치와의 오차 차이"
+      ],
+      "x": [
+        "Coupling interpolation · λ",
+        "결합 조건의 보간 계수 · λ"
+      ],
+      "y": [
+        "Excess error · t₀",
+        "추가 오차 · t₀"
+      ],
+      "series": {
+        "energy": {
+          "role": "baseline",
+          "label": [
+            "Pair energy",
+            "쌍 에너지"
+          ],
+          "method": [
+            "Pick the alignment with the lower sum of isolated bonding energies.",
+            "쌍별로 푼 낮은 에너지의 합이 작은 배치를 고른다."
+          ],
+          "setup": "pair-energy"
+        },
+        "gate": {
+          "role": "main",
+          "label": [
+            "Learned choice",
+            "학습한 선택"
+          ],
+          "method": [
+            "Score both alignments with a second expression learned on fresh chains.",
+            "새 사슬에서 학습한 두 번째 식으로 배치를 고른다."
+          ],
+          "setup": "pair-gate"
+        },
+        "bonds": {
+          "role": "control",
+          "label": [
+            "Bond sum",
+            "결합 합계"
+          ],
+          "method": [
+            "Keep more of the total coupling inside pairs.",
+            "쌍 안에 들어오는 결합 세기의 합이 큰 쪽을 택한다."
+          ],
+          "setup": "pair-bonds"
+        }
+      }
+    }
+  },
+  "runs": [
+    {
+      "id": "basis",
+      "name": "Search and held-out spectra",
+      "name_ko": "식 탐색과 별도 평가 사슬",
+      "figures": [
+        1,
+        2,
+        3,
+        4,
+        5
+      ],
+      "params": {
+        "train_per_size": 256,
+        "valid_per_size": 96,
+        "curve": [
+          8,
+          32,
+          128,
+          256
+        ],
+        "seed": 270102,
+        "test_per_cell": 256
+      }
+    },
+    {
+      "id": "noise",
+      "name": "Conditional ensembles",
+      "name_ko": "구조별 변동 분포",
+      "figures": [
+        6,
+        7
+      ],
+      "params": {
+        "train_per_size": 256,
+        "geometries": 128,
+        "draws": 39,
+        "seed": 270102
+      }
+    },
+    {
+      "id": "timing",
+      "name": "CPU cost by chain length",
+      "name_ko": "사슬 길이별 CPU 비용",
+      "figures": [
+        8,
+        9
+      ],
+      "params": {
+        "sizes": [
+          6,
+          12,
+          24,
+          48,
+          96,
+          192,
+          384,
+          768,
+          1536
+        ],
+        "blocks": 11,
+        "seed": 270102
+      }
+    },
+    {
+      "id": "hubbard",
+      "name": "Fixed-spin Hubbard sectors",
+      "name_ko": "스핀별 전자 수를 고정한 허바드 모형",
+      "figures": [
+        10,
+        11
+      ],
+      "params": {
+        "count": 64,
+        "interactions": [
+          0,
+          1,
+          2,
+          4,
+          6,
+          8
+        ],
+        "seed": 270102
+      }
+    },
+    {
+      "id": "group",
+      "name": "Follow-up on fresh pair alignments",
+      "name_ko": "새 표본에서 쌍 배치 비교",
+      "figures": [
+        12,
+        13
+      ],
+      "params": {
+        "train": 256,
+        "validation": 96,
+        "count": 256,
+        "blocks": 11,
+        "seed": 270103
+      }
+    }
+  ]
+}

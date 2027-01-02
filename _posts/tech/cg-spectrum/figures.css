@@ -1,0 +1,50 @@
+.question-paper .cg-lab {
+  --cg-main:#29549b; --cg-fg:#131215; --cg-fade:#cbcbcc;
+  color:var(--cg-fg); background:white; border-block:1px solid var(--cg-fade);
+  font-variant-numeric:tabular-nums; margin:1.45rem 0 1.1rem; padding:1rem 0;
+}
+.cg-lab [hidden]{display:none!important}
+.question-paper .cg-heading {font-size:19px;font-weight:600;line-height:1.35;margin-bottom:9px}
+.question-paper .cg-note {font-size:14px;line-height:1.5;margin-block:7px 2px}
+.question-paper .cg-lab svg {display:block;width:100%;max-width:520px;margin:0 auto;overflow:visible}
+.question-paper .cg-lab svg text {font-family:Arial,"Apple SD Gothic Neo","Malgun Gothic",sans-serif;font-variant-numeric:tabular-nums}
+.question-paper [data-cg-scatter]{cursor:crosshair;touch-action:pan-y}
+.cg-double {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-block:16px}
+.question-paper .cg-ctrl:not([hidden]),.question-paper .cg-read {display:flex;align-items:center;gap:8px 13px;flex-wrap:wrap;font-size:14px;line-height:1.5}
+.question-paper .cg-ctrl {margin:12px 0}
+.question-paper .cg-ctrl label {display:flex;align-items:center;gap:10px;min-width:145px;flex:1 1 170px}
+.question-paper .cg-ctrl input {height:32px;flex:1;accent-color:var(--cg-main)}
+.question-paper .cg-ctrl input:focus-visible {outline:2px solid var(--cg-main)}
+.question-paper .cg-ctrl button,.question-paper .cg-ctrl select {min-height:36px;border-color:var(--cg-fade);font-weight:500}
+.question-paper .cg-ctrl [aria-pressed=true] {background:var(--cg-main);color:white;border-color:var(--cg-main)}
+.question-paper .cg-read {padding:8px 0;border-top:1px solid var(--cg-fade)}
+.question-paper .cg-read span{white-space:nowrap}
+.question-paper .cg-blue {color:var(--cg-main)}
+.question-paper .cg-download {margin-top:8px;margin-right:12px;font-size:13px;border:none;text-decoration:underline;text-underline-offset:3px;padding:6px 0}
+.question-paper .cg-spectrum-table {font-size:14px;margin-block:10px 4px}
+.question-paper .cg-spectrum-table .cg-table tr>td:last-child {color:var(--cg-main)}
+.question-paper .cg-spectrum-table .cg-table tr>th:first-child {white-space:nowrap}
+.cg-tr {display:grid;grid-template-columns:1.12fr 1fr 1fr;gap:18px;align-items:center;line-height:1.3;margin:11px 0;font-size:14px}
+.cg-tr>span:first-child{font-weight:500}
+.cg-tr.cg-blue {font-weight:650}
+.cg-track {background:#cbcbcc60;height:4px;margin:4px 0}
+.cg-track i {display:block;background:currentColor;height:4px}
+.cg-th {font-size:13px;font-weight:600;border-bottom:1px solid var(--cg-fade);padding-bottom:6px}
+.question-paper .post-content :is(table.cg-table,.cg-table table) {font-size:14px;table-layout:auto}
+.question-paper .post-content .cg-table :is(td,th):not(:first-child) {text-align:right}
+.question-paper .cg-table {overflow:auto;font-variant-numeric:tabular-nums}
+.question-paper .post-content .cg-math {text-align:center;font-size:17px;line-height:1.5;margin:15px auto;max-width:100%;overflow-wrap:anywhere}
+.question-paper .post-content a {overflow-wrap:anywhere}
+.question-paper .post-content .q-setups>div {box-sizing:border-box}
+.question-paper .post-content code {overflow-wrap:anywhere}
+.question-paper .post-content .q-inspect output span {overflow-wrap:normal}
+@media(max-width:700px){
+  .cg-double{grid-template-columns:1fr;gap:18px}
+  .question-paper .cg-tr {gap:10px;font-size:13px}
+  .question-paper .cg-read,.question-paper .cg-ctrl {font-size:13px}
+  .question-paper .post-content .cg-table table {font-size:12px}
+  .question-paper .cg-note {font-size:13px}
+  .question-paper .cg-tr.cg-th {font-size:12px}
+  .question-paper .post-content .q-inspect output span {white-space:normal}
+}
+@media print {.cg-ctrl,.cg-download{display:none!important}.cg-lab{break-inside:avoid}}
